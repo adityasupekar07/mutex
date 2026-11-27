@@ -55,3 +55,18 @@ This document tracks every milestone and file delivered in `caption-studio`.
 4. **Protected Workspace & UI Integration**
    - Updated `src/components/AuthForm.tsx` to authenticate against `/api/auth/login` and `/api/auth/register` with loading & error states.
    - Added `src/components/SignOutButton.tsx` and protected `src/app/dashboard/page.tsx` via `getCurrentUser()` (redirects unauthenticated users to `/login`).
+
+---
+
+## Day 3 — AI Transcription Backend (`FFmpeg` + `Whisper`)
+**Status:** Completed
+
+### What Was Delivered
+1. **Shared Caption Types (`src/types/captions.ts`)**
+   - Defined `CaptionSegment`, `CaptionStyle`, `DEFAULT_CAPTION_STYLE`, and `TranscriptionResponse`.
+2. **Safe FFmpeg Audio Extraction (`src/lib/ffmpeg.ts`)**
+   - Added `withTempDir()` for isolated temporary directories with guaranteed `finally` cleanup.
+   - Added `extractAudioToMp3()` using `execFile` (no shell interpolation) to extract compact 16 kHz mono MP3 audio, with `NoAudioStreamError` detection for silent videos.
+3. **Transcription API Route (`src/app/api/transcribe/route.ts`)**
+   - Enforces authenticated session (`getCurrentUser()`), `OPENAI_API_KEY` validation, MIME-to-extension mapping, 100 MB video upload limit, and 25 MB Whisper audio limit.
+   - Calls OpenAI `whisper-1` with `response_format: "verbose_json"` and `timestamp_granularities: ["segment"]`, returning normalized `{ text, language, duration, segments }`.

@@ -1,0 +1,170 @@
+import fs from "node:fs";
+import fsp from "node:fs/promises";
+import path from "node:path";
+import { NextResponse } from "next/server";
+import OpenAI from "openai";
+import { getCurrentUser } from "@/lib/auth";
+import {
+  extractAudioToMp3,
+  NoAudioStreamError,
+  withTempDir,
+} from "@/lib/ffmpeg";
+import type { CaptionSegment, TranscriptionResponse } from "@/types/captions";
+
+const MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100 MB
+const MAX_WHISPER_AUDIO_BYTES = 25 * 1024 * 1024; // 25 MB Whisper limit
+
+const MIME_TO_EXT: Record<string, string> = {
+  "video/mp4": ".mp4",
+  "video/webm": ".webm",
+  "video/quicktime": ".mov",
+};
+
+export async function POST(req: Request) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: "Please sign in to generate captions." },
+        { status: 401 }
+      );
+    }
+
+    const apiKey = process.env.OPENAI_API_KEY?.trim();
+    if (!apiKey || apiKey === "your_actual_api_key_here") {
+      return NextResponse.json(
+        {
+          error:
+            "OpenAI API key is not configured on the server. Add OPENAI_API_KEY to .env.local and restart the server.",
+        },
+        { status: 500 }
+      );
+    }
+
+    const formData = await req.formData();
+    const uploaded = formData.get("file");
+
+    if (!(uploaded instanceof File)) {
+      return NextResponse.json(
+        { error: "No video file was provided." },
+        { status: 400 }
+      );
+    }
+
+    const ext = MIME_TO_EXT[uploaded.type];
+    if (!ext) {
+      return NextResponse.json(
+        { error: "Unsupported file type. Please upload an MP4, WebM, or MOV video." },
+        { status: 400 }
+      );
+    }
+
+    if (uploaded.size === 0) {
+      return NextResponse.json(
+        { error: "The uploaded file is empty." },
+        { status: 400 }
+      );
+    }
+
+    if (uploaded.size > MAX_VIDEO_BYTES) {
+      return NextResponse.json(
+        { error: "Video exceeds the 100 MB maximum upload limit." },
+        { status: 413 }
+      );
+    }
+
+    const openai = new OpenAI({ apiKey });
+
+    const result: TranscriptionResponse = await withTempDir(async (tempDir) => {
+      const inputPath = path.join(tempDir, `input${ext}`);
+      const audioPath = path.join(tempDir, "audio.mp3");
+
+      const bytes = Buffer.from(await uploaded.arrayBuffer());
+      await fsp.writeFile(inputPath, bytes);
+
+      await extractAudioToMp3(inputPath, audioPath);
+
+      const audioStat = await fsp.stat(audioPath);
+      if (audioStat.size === 0) {
+        throw new NoAudioStreamError();
+      }
+      if (audioStat.size > MAX_WHISPER_AUDIO_BYTES) {
+        return Promise.reject(
+          new Error(
+            "Extracted audio exceeds Whisper's 25 MB limit. Please upload a shorter video."
+          )
+        );
+      }
+
+      const transcription = await openai.audio.transcriptions.create({
+        file: fs.createReadStream(audioPath),
+        model: "whisper-1",
+        response_format: "verbose_json",
+        timestamp_granularities: ["segment"],
+      });
+
+      const rawSegments =
+        (transcription as unknown as {
+          segments?: Array<{
+            id?: number;
+            start?: number;
+            end?: number;
+            text?: string;
+          }>;
+        }).segments ?? [];
+
+      const segments: CaptionSegment[] = rawSegments
+        .map((seg, idx) => ({
+          id: typeof seg.id === "number" ? seg.id : idx,
+          start: typeof seg.start === "number" ? seg.start : 0,
+          end: typeof seg.end === "number" ? seg.end : 0,
+          text: (seg.text ?? "").trim(),
+        }))
+        .filter((seg) => seg.text.length > 0);
+
+      const verboseMeta = transcription as unknown as {
+        language?: string;
+        duration?: number;
+      };
+
+      return {
+        text: transcription.text ?? "",
+        language: verboseMeta.language,
+        duration: verboseMeta.duration,
+        segments,
+      };
+    });
+
+    return NextResponse.json(result);
+  } catch (error) {
+    if (error instanceof NoAudioStreamError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    if (error instanceof OpenAI.APIError) {
+      if (error.status === 401) {
+        return NextResponse.json(
+          { error: "Invalid OpenAI API key configured on the server." },
+          { status: 500 }
+        );
+      }
+      if (error.status === 429) {
+        return NextResponse.json(
+          { error: "OpenAI rate limit or quota exceeded. Please try again later." },
+          { status: 429 }
+        );
+      }
+      return NextResponse.json(
+        { error: "Transcription service returned an error. Please try again." },
+        { status: 502 }
+      );
+    }
+
+    console.error("Transcribe route error:", error);
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to transcribe the uploaded video.";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
