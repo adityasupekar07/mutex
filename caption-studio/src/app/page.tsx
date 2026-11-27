@@ -3,6 +3,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import ShowcaseCollage from "@/components/ShowcaseCollage";
 import ShareShowcase from "@/components/ShareShowcase";
+import PipelineDiagram from "@/components/PipelineDiagram";
 import Footer from "@/components/Footer";
 
 export default function HomePage() {
@@ -260,6 +261,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <PipelineDiagram />
 
       <Footer />
     </div>
