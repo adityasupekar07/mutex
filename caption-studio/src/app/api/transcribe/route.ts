@@ -24,6 +24,102 @@ const MIME_TO_EXT: Record<string, string> = {
   "video/quicktime": ".mov",
 };
 
+function getTranscriptionProvider() {
+  const openaiKey = process.env.OPENAI_API_KEY?.trim();
+  if (openaiKey && openaiKey !== "your_actual_api_key_here") {
+    return { kind: "openai" as const, apiKey: openaiKey };
+  }
+
+  const groqKey = process.env.GROQ_API_KEY?.trim();
+  if (groqKey) {
+    return { kind: "groq" as const, apiKey: groqKey };
+  }
+
+  const openrouterKey = process.env.OPENROUTER_API_KEY?.trim();
+  if (openrouterKey) {
+    return { kind: "openrouter" as const, apiKey: openrouterKey };
+  }
+
+  return null;
+}
+
+async function transcribeWithOpenRouter(
+  audioPath: string,
+  apiKey: string
+): Promise<TranscriptionResponse> {
+  const audioBytes = await fsp.readFile(audioPath);
+  const b64 = audioBytes.toString("base64");
+
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "google/gemini-2.5-flash",
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: 'Transcribe the speech in this audio accurately. Return ONLY valid JSON in this exact shape: {"text": "full transcript", "language": "en", "segments": [{"id": 0, "start": 0.0, "end": 2.5, "text": "segment text"}]}.',
+            },
+            {
+              type: "input_audio",
+              input_audio: { data: b64, format: "mp3" },
+            },
+          ],
+        },
+      ],
+    }),
+  });
+
+  if (!res.ok) {
+    const errBody = (await res.json().catch(() => ({}))) as {
+      error?: { message?: string };
+    };
+    throw new Error(
+      errBody.error?.message ??
+        `OpenRouter transcription failed with status ${res.status}.`
+    );
+  }
+
+  const data = (await res.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const rawContent = data.choices?.[0]?.message?.content ?? "";
+  const jsonMatch = rawContent.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    return { text: rawContent.trim(), segments: [] };
+  }
+
+  const parsed = JSON.parse(jsonMatch[0]) as {
+    text?: string;
+    language?: string;
+    segments?: Array<{
+      id?: number;
+      start?: number;
+      end?: number;
+      text?: string;
+    }>;
+  };
+
+  return {
+    text: parsed.text ?? "",
+    language: parsed.language,
+    segments: (parsed.segments ?? [])
+      .map((seg, idx) => ({
+        id: typeof seg.id === "number" ? seg.id : idx,
+        start: Number(seg.start ?? 0),
+        end: Number(seg.end ?? 0),
+        text: (seg.text ?? "").trim(),
+      }))
+      .filter((seg) => seg.text.length > 0),
+  };
+}
+
 export async function POST(req: Request) {
   try {
     const user = await getCurrentUser();
@@ -42,12 +138,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const apiKey = process.env.OPENAI_API_KEY?.trim();
-    if (!apiKey || apiKey === "your_actual_api_key_here") {
+    const provider = getTranscriptionProvider();
+    if (!provider) {
       return NextResponse.json(
         {
           error:
-            "OpenAI API key is not configured on the server. Add OPENAI_API_KEY to .env.local and restart the server.",
+            "No transcription API key configured. Add GROQ_API_KEY (free), OPENAI_API_KEY, or OPENROUTER_API_KEY to .env.local and restart the server.",
         },
         { status: 500 }
       );
@@ -85,8 +181,6 @@ export async function POST(req: Request) {
       );
     }
 
-    const openai = new OpenAI({ apiKey });
-
     const result: TranscriptionResponse = await withTempDir(async (tempDir) => {
       const inputPath = path.join(tempDir, `input${ext}`);
       const audioPath = path.join(tempDir, "audio.mp3");
@@ -110,9 +204,22 @@ export async function POST(req: Request) {
         );
       }
 
+      if (provider.kind === "openrouter") {
+        return transcribeWithOpenRouter(audioPath, provider.apiKey);
+      }
+
+      const openai = new OpenAI({
+        apiKey: provider.apiKey,
+        baseURL:
+          provider.kind === "groq"
+            ? "https://api.groq.com/openai/v1"
+            : undefined,
+      });
+
       const transcription = await openai.audio.transcriptions.create({
         file: fs.createReadStream(audioPath),
-        model: "whisper-1",
+        model:
+          provider.kind === "groq" ? "whisper-large-v3-turbo" : "whisper-1",
         response_format: "verbose_json",
         timestamp_granularities: ["segment"],
       });
@@ -158,13 +265,13 @@ export async function POST(req: Request) {
     if (error instanceof OpenAI.APIError) {
       if (error.status === 401) {
         return NextResponse.json(
-          { error: "Invalid OpenAI API key configured on the server." },
+          { error: "Invalid transcription API key configured on the server." },
           { status: 500 }
         );
       }
       if (error.status === 429) {
         return NextResponse.json(
-          { error: "OpenAI rate limit or quota exceeded. Please try again later." },
+          { error: "Transcription rate limit or quota exceeded. Please try again later." },
           { status: 429 }
         );
       }
