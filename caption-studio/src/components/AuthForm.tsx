@@ -46,7 +46,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   }
 
   return (
-    <main className="fixed inset-0 flex h-screen w-screen items-center justify-center overflow-hidden bg-white px-4 text-[#111111]">
+    <main className="fixed inset-0 flex h-screen w-screen items-center justify-center overflow-hidden bg-[#FEF6F0] px-4 text-[#161210]">
       {/* Visible, Softly Blurred Landing & Studio Backdrop (Non-scrollable) */}
       <div
         aria-hidden="true"
@@ -54,19 +54,19 @@ export default function AuthForm({ mode }: AuthFormProps) {
       >
         <div className="studio-grid h-full w-full blur-[4px]">
           {/* Navbar preview */}
-          <div className="flex items-center justify-between border-b border-neutral-200/80 bg-white/90 px-6 py-4 md:px-12">
-            <div className="flex items-center gap-2 text-lg font-bold tracking-tight text-[#111111]">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
+          <div className="flex items-center justify-between border-b border-[#EAD2C0]/80 bg-[#FEF6F0]/90 px-6 py-4 md:px-12">
+            <div className="flex items-center gap-2 text-lg font-bold tracking-tight text-[#161210]">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#161210] font-mono text-xs font-bold text-[#FEF6F0]">
                 CS
               </span>
               <span>captionstudio</span>
             </div>
-            <div className="hidden gap-6 text-sm text-neutral-500 md:flex">
+            <div className="hidden gap-6 text-sm text-[#665B53] md:flex">
               <span>Features</span>
               <span>Workflow</span>
               <span>Studio</span>
             </div>
-            <span className="rounded-full bg-[#111111] px-5 py-2 text-sm font-medium text-white">
+            <span className="rounded-full bg-[#161210] px-5 py-2 text-sm font-medium text-[#FEF6F0]">
               Get started
             </span>
           </div>
@@ -85,34 +85,34 @@ export default function AuthForm({ mode }: AuthFormProps) {
               </span>
             </div>
 
-            <div className="inline-block border border-dashed border-neutral-300 bg-white/80 px-10 py-6">
-              <p className="text-5xl font-bold tracking-tight text-[#111111] sm:text-6xl">
+            <div className="inline-block border border-dashed border-[#DFC1AC] bg-[#FFFBF8]/80 px-10 py-6">
+              <p className="text-5xl font-bold tracking-tight text-[#161210] sm:text-6xl">
                 Effortless captions.
               </p>
             </div>
 
             <div className="mt-14 grid gap-5 text-left md:grid-cols-3">
-              <div className="rounded-2xl border border-neutral-200 bg-white p-5">
+              <div className="rounded-2xl border border-[#EAD2C0] bg-[#FFFBF8] p-5">
                 <span className="text-xs font-medium text-emerald-700">
                   01 · Audio &amp; Sync
                 </span>
-                <p className="mt-2 text-sm font-semibold text-[#111111]">
+                <p className="mt-2 text-sm font-semibold text-[#161210]">
                   Sync every word to the exact video frame.
                 </p>
               </div>
-              <div className="rounded-2xl border border-neutral-200 bg-white p-5">
+              <div className="rounded-2xl border border-[#EAD2C0] bg-[#FFFBF8] p-5">
                 <span className="text-xs font-medium text-indigo-700">
                   02 · Typography
                 </span>
-                <p className="mt-2 text-sm font-semibold text-[#111111]">
+                <p className="mt-2 text-sm font-semibold text-[#161210]">
                   Geist Sans · 28px · Bottom 12%
                 </p>
               </div>
-              <div className="rounded-2xl border border-neutral-200 bg-white p-5">
+              <div className="rounded-2xl border border-[#EAD2C0] bg-[#FFFBF8] p-5">
                 <span className="text-xs font-medium text-rose-700">
                   03 · Export &amp; Share
                 </span>
-                <p className="mt-2 text-sm font-semibold text-[#111111]">
+                <p className="mt-2 text-sm font-semibold text-[#161210]">
                   MP4 Burn-in · .SRT · Reels
                 </p>
               </div>
@@ -122,7 +122,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       </div>
 
       {/* Centered Non-Scrollable Auth Card */}
-      <section className="relative z-10 w-full max-w-md rounded-2xl border border-neutral-200 bg-white/95 p-7 shadow-[0_20px_60px_rgba(17,17,17,0.12)] backdrop-blur-xs">
+      <section className="relative z-10 w-full max-w-md rounded-2xl border border-[#EAD2C0] bg-[#FFFBF8]/95 p-7 shadow-[0_20px_60px_rgba(22,18,16,0.12)] backdrop-blur-xs">
         <div className="flex items-center justify-between gap-2">
           <Link
             href="/"
