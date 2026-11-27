@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
+import ShowcaseCollage from "@/components/ShowcaseCollage";
 
 const features = [
   {
@@ -23,80 +23,6 @@ const features = [
     title: "YouTube & Instagram ready",
     description:
       "Download standalone .srt files, render burned-in .mp4 videos, and publish straight to YouTube Shorts or Instagram Reels.",
-  },
-];
-
-const collageFrames = [
-  // Back layer (z-10) — sits behind the giant STUDIO© typography
-  {
-    src: "/showcase/frame-5.jpg",
-    alt: "Creator filming talking-head video in concrete loft",
-    className:
-      "left-[11%] top-[9%] z-10 w-[16%] -rotate-3 rounded-lg border border-neutral-200/80 bg-white p-1 opacity-85 shadow-xl",
-  },
-  {
-    src: "/showcase/frame-4.jpg",
-    alt: "Minimalist lens setup on travertine desk",
-    className:
-      "left-[24%] top-[35%] z-10 w-[13%] rotate-2 rounded-md ring-1 ring-black/10 opacity-75 shadow-lg",
-  },
-  {
-    src: "/showcase/frame-6.jpg",
-    alt: "Filmmaker adjusting cinema camera focus ring",
-    className:
-      "left-[46%] top-[23%] z-10 w-[14%] -rotate-2 rounded-lg border border-neutral-200/70 bg-white p-1 opacity-80 shadow-lg",
-  },
-  {
-    src: "/showcase/frame-7.jpg",
-    alt: "Fashion creator walking in architectural courtyard",
-    className:
-      "left-[58%] top-[47%] z-10 w-[15%] rotate-3 rounded-md ring-1 ring-black/10 opacity-80 shadow-lg",
-  },
-
-  // Mid layer (z-20) — surrounds the typography
-  {
-    src: "/showcase/frame-8.jpg",
-    alt: "Creative director reviewing video frames on laptop",
-    className:
-      "left-[34%] top-[1%] z-20 w-[18%] rotate-1 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-2xl",
-  },
-  {
-    src: "/showcase/frame-9.jpg",
-    alt: "Sound designer in minimalist acoustic studio",
-    className:
-      "left-[16%] bottom-[3%] z-20 w-[16%] -rotate-2 rounded-lg ring-1 ring-black/10 shadow-2xl",
-  },
-  {
-    src: "/showcase/frame-10.jpg",
-    alt: "Minimalist studio softbox lighting setup",
-    className:
-      "left-[50%] bottom-[1%] z-20 w-[16%] rotate-2 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-2xl",
-  },
-  {
-    src: "/showcase/frame-11.jpg",
-    alt: "Creator with mirrorless camera in sunlit gallery",
-    className:
-      "right-[3%] top-[31%] z-20 w-[17%] -rotate-1 rounded-lg ring-1 ring-black/10 shadow-2xl",
-  },
-
-  // Front layer (z-30) — overlaps in front of the typography
-  {
-    src: "/showcase/frame-1.jpg",
-    alt: "Creator filming in minimalist sunlit studio",
-    className:
-      "left-[2%] top-[21%] z-30 w-[19%] -rotate-2 rounded-xl border border-neutral-200/90 bg-white p-1.5 shadow-[0_28px_70px_rgba(0,0,0,0.2)]",
-  },
-  {
-    src: "/showcase/frame-2.jpg",
-    alt: "Podcaster in minimalist studio with microphone",
-    className:
-      "left-[37%] bottom-[9%] z-30 w-[21%] rotate-1 rounded-2xl border border-neutral-200 bg-white p-2 shadow-[0_32px_85px_rgba(0,0,0,0.24)]",
-  },
-  {
-    src: "/showcase/frame-3.jpg",
-    alt: "Editorial lifestyle reel shoot",
-    className:
-      "right-[17%] top-[6%] z-30 w-[21%] rotate-2 rounded-xl ring-1 ring-black/10 shadow-[0_28px_70px_rgba(0,0,0,0.2)]",
   },
 ];
 
@@ -257,114 +183,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Editorial Video Reel Collage (Exact Layered Cluster Structure) */}
-      <section className="studio-grid overflow-hidden border-b border-neutral-200 px-6 py-24 md:px-12">
-        <div className="mx-auto max-w-6xl">
-          {/* Desktop layered cluster matching reference */}
-          <div className="relative mx-auto hidden h-[580px] w-full max-w-5xl md:block">
-            {/* Soft ambient glow & dashed viewfinder accents */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-1/4 top-1/4 h-72 w-72 rounded-full bg-sky-200/30 blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-1/4 right-1/4 h-72 w-72 rounded-full bg-amber-100/40 blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-10 inset-y-8 rounded-3xl border border-dashed border-neutral-300/70"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute left-8 top-6 font-mono text-xs text-neutral-400"
-            >
-              +
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute right-8 top-6 font-mono text-xs text-neutral-400"
-            >
-              +
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-6 left-8 font-mono text-xs text-neutral-400"
-            >
-              +
-            </span>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-6 right-8 font-mono text-xs text-neutral-400"
-            >
-              +
-            </span>
-
-            {/* Giant spaced editorial typography sandwiched at z-20 */}
-            <p
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-[44%] z-20 -translate-y-1/2 select-none text-center font-serif text-7xl tracking-[0.42em] text-[#111111]/75 uppercase lg:text-8xl"
-            >
-              STUDIO©
-            </p>
-
-            {collageFrames.map((frame, index) => (
-              <div
-                key={index}
-                className={`absolute overflow-hidden transition duration-500 hover:z-40 hover:rotate-0 hover:scale-[1.04] ${frame.className}`}
-              >
-                <Image
-                  src={frame.src}
-                  alt={frame.alt}
-                  width={600}
-                  height={800}
-                  className="aspect-[3/4] w-full rounded-[inherit] object-cover"
-                />
-              </div>
-            ))}
-          </div>
-
-          {/* Mobile responsive grid fallback */}
-          <div className="grid grid-cols-2 gap-4 md:hidden">
-            <div className="-translate-y-2 overflow-hidden rounded-sm shadow-lg">
-              <Image
-                src="/showcase/frame-1.jpg"
-                alt="Creator filming in minimalist studio"
-                width={600}
-                height={800}
-                className="aspect-[3/4] w-full object-cover"
-              />
-            </div>
-            <div className="translate-y-4 overflow-hidden rounded-sm shadow-lg">
-              <Image
-                src="/showcase/frame-2.jpg"
-                alt="Podcaster in clean studio with microphone"
-                width={600}
-                height={800}
-                className="aspect-[3/4] w-full object-cover"
-              />
-            </div>
-            <div className="-translate-y-2 overflow-hidden rounded-sm shadow-lg">
-              <Image
-                src="/showcase/frame-3.jpg"
-                alt="Editorial lifestyle reel shoot"
-                width={600}
-                height={800}
-                className="aspect-[3/4] w-full object-cover"
-              />
-            </div>
-            <div className="translate-y-4 overflow-hidden rounded-sm shadow-lg">
-              <Image
-                src="/showcase/frame-4.jpg"
-                alt="Minimalist creator camera lens desk"
-                width={600}
-                height={800}
-                className="aspect-[3/4] w-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Scroll-Driven Editorial Video Reel Collage */}
+      <ShowcaseCollage />
 
       {/* Features & Workflow (Placed Below Visuals) */}
       <section id="features" className="bg-neutral-50/70 px-6 py-20 md:px-12">
