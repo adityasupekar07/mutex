@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CaptionList from "@/components/CaptionList";
 import CaptionOverlay from "@/components/CaptionOverlay";
 import CaptionStyleControls from "@/components/CaptionStyleControls";
+import { segmentsToSrt } from "@/lib/srt";
 import {
   DEFAULT_CAPTION_STYLE,
   type CaptionSegment,
@@ -31,6 +32,7 @@ export default function VideoUploader() {
   const [dragging, setDragging] = useState(false);
 
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [transcriptText, setTranscriptText] = useState("");
   const [language, setLanguage] = useState<string | undefined>(undefined);
   const [segments, setSegments] = useState<CaptionSegment[]>([]);
@@ -179,6 +181,57 @@ export default function VideoUploader() {
     setSegments((prev) =>
       prev.map((seg) => (seg.id === id ? { ...seg, text } : seg))
     );
+  }
+
+  function handleDownloadSrt() {
+    if (segments.length === 0) return;
+    const srt = segmentsToSrt(segments);
+    const blob = new Blob([srt], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const baseName = video?.file.name.replace(/\.[^.]+$/, "") || "captions";
+    a.href = url;
+    a.download = `${baseName}.srt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function handleExportMp4() {
+    if (!video || segments.length === 0 || isExporting) return;
+
+    setError("");
+    setIsExporting(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", video.file);
+      formData.append("segments", JSON.stringify(segments));
+      formData.append("style", JSON.stringify(captionStyle));
+
+      const res = await fetch("/api/export", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const data = (await res.json()) as { error?: string };
+        setError(data.error ?? "Failed to export captioned video.");
+        return;
+      }
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const baseName = video.file.name.replace(/\.[^.]+$/, "") || "video";
+      a.href = url;
+      a.download = `${baseName}-captioned.mp4`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError("Network error while exporting video. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
   }
 
   function formatSize(bytes: number) {
@@ -358,7 +411,7 @@ export default function VideoUploader() {
           {hasCaptions && (
             <div className="grid gap-6 lg:grid-cols-[1.25fr_0.95fr]">
               <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4">
                   <div>
                     <h3 className="text-base font-semibold text-[#111111]">
                       Caption Timeline &amp; Editor
@@ -368,6 +421,32 @@ export default function VideoUploader() {
                       text inline.
                       {language ? ` · Language: ${language.toUpperCase()}` : ""}
                     </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleDownloadSrt}
+                      disabled={segments.length === 0}
+                      className="rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold text-[#111111] transition hover:border-[#111111] disabled:opacity-50"
+                    >
+                      Download .SRT
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleExportMp4}
+                      disabled={segments.length === 0 || isExporting}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {isExporting && (
+                        <span
+                          aria-hidden="true"
+                          className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent"
+                        />
+                      )}
+                      {isExporting ? "Rendering MP4..." : "Export MP4"}
+                    </button>
                   </div>
                 </div>
 

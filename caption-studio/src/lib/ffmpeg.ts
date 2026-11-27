@@ -69,3 +69,40 @@ export async function extractAudioToMp3(
     throw new Error("FFmpeg failed to extract audio from the video.");
   }
 }
+
+/**
+ * Burns an ASS subtitle file into a video using FFmpeg and outputs an MP4.
+ */
+export async function burnSubtitlesIntoVideo(
+  videoPath: string,
+  assPath: string,
+  outputPath: string
+): Promise<void> {
+  const escapedAssPath = assPath
+    .replace(/\\/g, "\\\\")
+    .replace(/:/g, "\\:")
+    .replace(/'/g, "\\'");
+
+  await execFileAsync(
+    "ffmpeg",
+    [
+      "-y",
+      "-i",
+      videoPath,
+      "-vf",
+      `ass='${escapedAssPath}'`,
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-crf",
+      "20",
+      "-c:a",
+      "aac",
+      "-movflags",
+      "+faststart",
+      outputPath,
+    ],
+    { timeout: 300_000, maxBuffer: 1024 * 1024 * 8 }
+  );
+}

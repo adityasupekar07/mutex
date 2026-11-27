@@ -105,3 +105,18 @@ This document tracks every milestone and file delivered in `caption-studio`.
    - Live controls for **Placement** (`Top`, `Center`, `Bottom`), **Font Family** (`Sans`, `Serif`, `Mono`), **Font Size** (`16px`–`48px`), **Text & Background Colors**, **Background Opacity** (`0%`–`100%`), **Text Outline** toggle, and **Reset**.
 2. **2-Column Studio Workspace (`src/components/VideoUploader.tsx`)**
    - Wired `captionStyle` state to both `CaptionOverlay` (live video preview) and `CaptionStyleControls`.
+
+---
+
+## Day 7 — `.SRT` & Styled Burned-In `.MP4` Video Export
+**Status:** Completed
+
+### What Was Delivered
+1. **SRT & ASS Subtitle Generators (`src/lib/srt.ts`, `src/lib/ass.ts`)**
+   - `segmentsToSrt()` exports standard `.srt` subtitle files.
+   - `segmentsToAss()` converts `CaptionSegment[]` + `CaptionStyle` into ASS scripts preserving placement, font, size, colors, opacity, and outline.
+2. **FFmpeg Burn-In & Export API (`src/lib/ffmpeg.ts`, `src/app/api/export/route.ts`)**
+   - Added `burnSubtitlesIntoVideo()` using FFmpeg's `ass=` filter with safe path escaping.
+   - Authenticated `POST /api/export` streams uploaded video to `/tmp`, renders `output.mp4`, returns downloadable attachment, and cleans up temp files in `finally`.
+3. **Export Controls (`src/components/VideoUploader.tsx`)**
+   - Added **Download .SRT** and **Export MP4** buttons with loading state and duplicate-click prevention.
