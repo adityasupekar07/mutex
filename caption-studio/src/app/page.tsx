@@ -272,9 +272,9 @@ export default function HomePage() {
         <PipelineDiagram />
 
         {/* Pre-Footer Centered CTA (matches Mobbin curtain-reveal transition) */}
-        <section className="rounded-b-[32px] bg-white px-6 py-24 text-center md:px-12 md:py-32">
-          <div className="mx-auto max-w-2xl">
-            <OrbitingIcons />
+        <section className="relative overflow-hidden rounded-b-[32px] bg-white px-6 py-32 text-center md:px-12 md:py-44">
+          <OrbitingIcons />
+          <div className="relative z-10 mx-auto max-w-xl">
             <h2 className="text-4xl font-bold tracking-tight text-[#111111] sm:text-5xl">
               Find your frame.
               <br />

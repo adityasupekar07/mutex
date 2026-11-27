@@ -124,65 +124,54 @@ export default function OrbitingIcons() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none relative mx-auto mb-12 flex h-[300px] w-[300px] select-none items-center justify-center sm:h-[340px] sm:w-[340px]"
+      className="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center overflow-hidden"
     >
-      {/* Outer clockwise orbit (no background) */}
-      <div
-        style={{ animation: "orbit-cw 22s linear infinite" }}
-        className="absolute inset-0 will-change-transform"
-      >
-        {outerRing.map((item) => (
-          <div
-            key={item.id}
-            style={{
-              transform: `rotate(${item.angleDeg}deg) translateY(-132px) rotate(-${item.angleDeg}deg)`,
-            }}
-            className="absolute left-1/2 top-1/2 -ml-5 -mt-5 flex h-10 w-10 items-center justify-center"
-          >
-            <div
-              style={{ animation: "orbit-ccw 22s linear infinite" }}
-              className="flex items-center justify-center will-change-transform"
-            >
-              {item.icon}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Inner counter-clockwise orbit (no background) */}
-      <div
-        style={{ animation: "orbit-ccw 16s linear infinite" }}
-        className="absolute inset-14 will-change-transform"
-      >
-        {innerRing.map((item) => (
-          <div
-            key={item.id}
-            style={{
-              transform: `rotate(${item.angleDeg}deg) translateY(-72px) rotate(-${item.angleDeg}deg)`,
-            }}
-            className="absolute left-1/2 top-1/2 -ml-5 -mt-5 flex h-10 w-10 items-center justify-center"
-          >
-            <div
-              style={{ animation: "orbit-cw 16s linear infinite" }}
-              className="flex items-center justify-center will-change-transform"
-            >
-              {item.icon}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Center focal icon */}
-      <div className="relative z-10 flex h-12 w-12 items-center justify-center">
-        <svg
-          viewBox="0 0 24 24"
-          className="h-8 w-8 stroke-[#111111]"
-          fill="none"
-          strokeWidth="2"
+      <div className="relative h-[440px] w-[440px] sm:h-[580px] sm:w-[580px]">
+        {/* Outer clockwise orbit around the CTA */}
+        <div
+          style={{ animation: "orbit-cw 28s linear infinite" }}
+          className="absolute inset-0 will-change-transform"
         >
-          <rect x="2" y="5" width="20" height="14" rx="3" />
-          <path d="M7 15h4M13 15h4M7 11h10" strokeLinecap="round" />
-        </svg>
+          {outerRing.map((item) => (
+            <div
+              key={item.id}
+              style={{
+                transform: `rotate(${item.angleDeg}deg) translateY(-250px) rotate(-${item.angleDeg}deg)`,
+              }}
+              className="absolute left-1/2 top-1/2 -ml-5 -mt-5 flex h-10 w-10 items-center justify-center opacity-85"
+            >
+              <div
+                style={{ animation: "orbit-ccw 28s linear infinite" }}
+                className="flex items-center justify-center will-change-transform"
+              >
+                {item.icon}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Inner counter-clockwise orbit */}
+        <div
+          style={{ animation: "orbit-ccw 22s linear infinite" }}
+          className="absolute inset-12 will-change-transform"
+        >
+          {innerRing.map((item) => (
+            <div
+              key={item.id}
+              style={{
+                transform: `rotate(${item.angleDeg}deg) translateY(-195px) rotate(-${item.angleDeg}deg)`,
+              }}
+              className="absolute left-1/2 top-1/2 -ml-5 -mt-5 flex h-10 w-10 items-center justify-center opacity-75"
+            >
+              <div
+                style={{ animation: "orbit-cw 22s linear infinite" }}
+                className="flex items-center justify-center will-change-transform"
+              >
+                {item.icon}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
