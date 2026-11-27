@@ -250,14 +250,6 @@ export default function HomePage() {
                   height={800}
                   className="aspect-[3/4] w-full object-cover"
                 />
-                <div className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111111] backdrop-blur-xs">
-                  00:02.14 · 9:16
-                </div>
-                <div className="absolute inset-x-3 bottom-4 rounded-lg bg-black/75 px-3 py-1.5 text-center backdrop-blur-xs">
-                  <p className="text-xs font-semibold text-white">
-                    &ldquo;Every frame stays in sync.&rdquo;
-                  </p>
-                </div>
               </div>
 
               {/* Frame 2 */}
@@ -269,14 +261,6 @@ export default function HomePage() {
                   height={800}
                   className="aspect-[3/4] w-full object-cover"
                 />
-                <div className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111111] backdrop-blur-xs">
-                  PODCAST · WHISPER
-                </div>
-                <div className="absolute inset-x-3 top-1/2 -translate-y-1/2 rounded-lg bg-white/90 px-3 py-1.5 text-center shadow-md backdrop-blur-xs">
-                  <p className="font-mono text-xs font-bold tracking-tight text-[#111111]">
-                    CENTER · 24PX
-                  </p>
-                </div>
               </div>
 
               {/* Frame 3 */}
@@ -288,14 +272,6 @@ export default function HomePage() {
                   height={800}
                   className="aspect-[3/4] w-full object-cover"
                 />
-                <div className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111111] backdrop-blur-xs">
-                  IG REELS
-                </div>
-                <div className="absolute inset-x-3 bottom-5 text-center">
-                  <span className="inline-block rounded-md bg-sky-500/95 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white shadow-lg">
-                    Style &amp; Export
-                  </span>
-                </div>
               </div>
 
               {/* Frame 4 */}
@@ -307,14 +283,6 @@ export default function HomePage() {
                   height={800}
                   className="aspect-[3/4] w-full object-cover"
                 />
-                <div className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111111] backdrop-blur-xs">
-                  YT SHORTS · MP4
-                </div>
-                <div className="absolute inset-x-3 bottom-4 rounded-lg bg-black/75 px-3 py-1.5 text-center backdrop-blur-xs">
-                  <p className="font-serif text-xs italic text-white">
-                    &ldquo;Ready to publish.&rdquo;
-                  </p>
-                </div>
               </div>
             </div>
           </div>
