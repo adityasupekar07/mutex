@@ -60,7 +60,7 @@ export default function HomePage() {
               YouTube &amp; Reels
             </div>
 
-            <div className="relative inline-block border border-dashed border-neutral-200 bg-white/95 px-6 py-6 shadow-[0_2px_20px_rgba(0,0,0,0.02)] sm:px-12 sm:py-8">
+            <div className="group/box relative inline-block cursor-default border border-dashed border-neutral-200 bg-white/95 px-6 py-6 shadow-[0_2px_20px_rgba(0,0,0,0.02)] transition-all duration-500 ease-out hover:scale-[1.06] hover:border-neutral-400 hover:shadow-[0_18px_50px_rgba(0,0,0,0.07)] sm:px-12 sm:py-8">
               <span className="absolute -left-1.5 -top-1.5 h-2.5 w-2.5 border border-neutral-400 bg-white" />
               <span className="absolute -right-1.5 -top-1.5 h-2.5 w-2.5 border border-neutral-400 bg-white" />
               <span className="absolute -bottom-1.5 -left-1.5 h-2.5 w-2.5 border border-neutral-400 bg-white" />
