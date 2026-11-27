@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import ShowcaseCollage from "@/components/ShowcaseCollage";
+import ShareShowcase from "@/components/ShareShowcase";
 
 export default function HomePage() {
   return (
@@ -162,6 +163,9 @@ export default function HomePage() {
 
       {/* Scroll-Driven Editorial Video Reel Collage */}
       <ShowcaseCollage />
+
+      {/* Share It With Anyone Section */}
+      <ShareShowcase />
 
       {/* Features & Workflow — Gallery Exhibition Staggered Cards */}
       <section id="features" className="bg-[#F4F3EF] px-6 py-24 md:px-12">
