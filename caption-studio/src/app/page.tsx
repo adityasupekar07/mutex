@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 
@@ -61,7 +62,6 @@ export default function HomePage() {
 
           {/* Central Bounding-Box Typography */}
           <div className="relative mx-auto max-w-4xl text-center">
-            {/* Floating Cursor Pill: Whisper AI */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-6 left-4 hidden rounded-md bg-emerald-500 px-2.5 py-1 text-[11px] font-semibold text-white shadow-md md:block"
@@ -69,7 +69,6 @@ export default function HomePage() {
               Whisper AI
             </div>
 
-            {/* Floating Cursor Pill: YouTube & IG */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-5 right-6 hidden rounded-md bg-rose-500 px-2.5 py-1 text-[11px] font-semibold text-white shadow-md md:block"
@@ -77,15 +76,12 @@ export default function HomePage() {
               YouTube &amp; Reels
             </div>
 
-            {/* Selection Bounding Box */}
             <div className="relative inline-block border border-dashed border-neutral-300 bg-white/70 px-6 py-6 backdrop-blur-[2px] sm:px-12 sm:py-8">
-              {/* 4 Corner Handles */}
               <span className="absolute -left-1.5 -top-1.5 h-2.5 w-2.5 border border-neutral-400 bg-white" />
               <span className="absolute -right-1.5 -top-1.5 h-2.5 w-2.5 border border-neutral-400 bg-white" />
               <span className="absolute -bottom-1.5 -left-1.5 h-2.5 w-2.5 border border-neutral-400 bg-white" />
               <span className="absolute -bottom-1.5 -right-1.5 h-2.5 w-2.5 border border-neutral-400 bg-white" />
 
-              {/* Inner Cursor Pill: Frame Sync */}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute bottom-3 left-6 hidden rounded-md bg-sky-500 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm sm:inline-block"
@@ -93,7 +89,6 @@ export default function HomePage() {
                 Frame Sync
               </span>
 
-              {/* Inner Cursor Pill: Font Studio */}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -bottom-3 right-8 hidden rounded-md bg-indigo-500 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm sm:inline-block"
@@ -115,7 +110,6 @@ export default function HomePage() {
               publish straight to YouTube and Instagram.
             </p>
 
-            {/* Primary Pill CTAs */}
             <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
               <Link
                 href="/register"
@@ -220,6 +214,109 @@ export default function HomePage() {
                 </p>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Editorial Video Reel Showcase (Dedicated Section Below) */}
+      <section className="studio-grid border-t border-neutral-200 px-6 py-24 md:px-12">
+        <div className="mx-auto max-w-6xl">
+          <div className="text-center">
+            <p className="font-mono text-xs font-semibold tracking-widest text-neutral-500 uppercase">
+              Creator Showcase
+            </p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#111111] sm:text-4xl">
+              Built for every frame, font, and format.
+            </h2>
+          </div>
+
+          <div className="relative mx-auto mt-16 max-w-5xl py-10">
+            {/* Giant spaced editorial watermark behind the frames */}
+            <p
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none text-center font-serif text-5xl tracking-[0.42em] text-neutral-900/10 uppercase sm:text-7xl md:text-8xl"
+            >
+              STUDIO©
+            </p>
+
+            {/* Staggered overlapping vertical video frames */}
+            <div className="relative z-10 grid grid-cols-2 items-center gap-4 sm:grid-cols-4 sm:gap-6">
+              {/* Frame 1 */}
+              <div className="group relative -translate-y-3 overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition duration-300 hover:-translate-y-5">
+                <Image
+                  src="/showcase/frame-1.jpg"
+                  alt="Creator filming in minimalist studio"
+                  width={600}
+                  height={800}
+                  className="aspect-[3/4] w-full object-cover"
+                />
+                <div className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111111] backdrop-blur-xs">
+                  00:02.14 · 9:16
+                </div>
+                <div className="absolute inset-x-3 bottom-4 rounded-lg bg-black/75 px-3 py-1.5 text-center backdrop-blur-xs">
+                  <p className="text-xs font-semibold text-white">
+                    &ldquo;Every frame stays in sync.&rdquo;
+                  </p>
+                </div>
+              </div>
+
+              {/* Frame 2 */}
+              <div className="group relative translate-y-6 overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 shadow-[0_24px_60px_rgba(0,0,0,0.14)] transition duration-300 hover:translate-y-4">
+                <Image
+                  src="/showcase/frame-2.jpg"
+                  alt="Podcaster in clean studio with microphone"
+                  width={600}
+                  height={800}
+                  className="aspect-[3/4] w-full object-cover"
+                />
+                <div className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111111] backdrop-blur-xs">
+                  PODCAST · WHISPER
+                </div>
+                <div className="absolute inset-x-3 top-1/2 -translate-y-1/2 rounded-lg bg-white/90 px-3 py-1.5 text-center shadow-md backdrop-blur-xs">
+                  <p className="font-mono text-xs font-bold tracking-tight text-[#111111]">
+                    CENTER · 24PX
+                  </p>
+                </div>
+              </div>
+
+              {/* Frame 3 */}
+              <div className="group relative -translate-y-4 overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 shadow-[0_24px_60px_rgba(0,0,0,0.14)] transition duration-300 hover:-translate-y-6">
+                <Image
+                  src="/showcase/frame-3.jpg"
+                  alt="Editorial lifestyle reel shoot"
+                  width={600}
+                  height={800}
+                  className="aspect-[3/4] w-full object-cover"
+                />
+                <div className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111111] backdrop-blur-xs">
+                  IG REELS
+                </div>
+                <div className="absolute inset-x-3 bottom-5 text-center">
+                  <span className="inline-block rounded-md bg-sky-500/95 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white shadow-lg">
+                    Style &amp; Export
+                  </span>
+                </div>
+              </div>
+
+              {/* Frame 4 */}
+              <div className="group relative translate-y-4 overflow-hidden rounded-2xl border border-neutral-200/80 bg-neutral-100 shadow-[0_20px_50px_rgba(0,0,0,0.12)] transition duration-300 hover:translate-y-2">
+                <Image
+                  src="/showcase/frame-4.jpg"
+                  alt="Minimalist creator camera lens desk"
+                  width={600}
+                  height={800}
+                  className="aspect-[3/4] w-full object-cover"
+                />
+                <div className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#111111] backdrop-blur-xs">
+                  YT SHORTS · MP4
+                </div>
+                <div className="absolute inset-x-3 bottom-4 rounded-lg bg-black/75 px-3 py-1.5 text-center backdrop-blur-xs">
+                  <p className="font-serif text-xs italic text-white">
+                    &ldquo;Ready to publish.&rdquo;
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
