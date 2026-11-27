@@ -81,3 +81,16 @@ This document tracks every milestone and file delivered in `caption-studio`.
    - Added **Generate captions** button with loading spinner, processing banner, and duplicate-request prevention (`isTranscribing` guard).
    - Displays full transcript and timestamped caption segments (`MM:SS.d → MM:SS.d`) with language metadata.
    - Preserves all 5 existing uploader tests (select, preview, duration, remove, invalid/oversized error handling).
+
+---
+
+## Day 5 — Frame-Synced Caption Preview & Interactive Editor
+**Status:** Completed
+
+### What Was Delivered
+1. **Live Video Caption Overlay (`src/components/CaptionOverlay.tsx`)**
+   - Renders the currently active subtitle over the `<video>` frame, styled dynamically by `CaptionStyle`.
+2. **Interactive Caption Timeline (`src/components/CaptionList.tsx`)**
+   - Highlights the active segment during playback, supports **click-to-seek** to jump directly to any timestamp, and supports **inline text editing**.
+3. **Frame-Accurate Sync (`src/components/VideoUploader.tsx`)**
+   - Syncs `currentTime` via `requestAnimationFrame` + `onTimeUpdate`/`onSeeked` so captions switch cleanly on the exact frame.

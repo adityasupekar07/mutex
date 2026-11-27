@@ -1,7 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { TranscriptionResponse } from "@/types/captions";
+import { useEffect, useMemo, useRef, useState } from "react";
+import CaptionList from "@/components/CaptionList";
+import CaptionOverlay from "@/components/CaptionOverlay";
+import {
+  DEFAULT_CAPTION_STYLE,
+  type CaptionSegment,
+  type CaptionStyle,
+  type TranscriptionResponse,
+} from "@/types/captions";
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
 
@@ -10,25 +17,23 @@ type SelectedVideo = {
   url: string;
 };
 
-function formatTimestamp(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  const tenths = Math.floor((seconds % 1) * 10);
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
-}
-
 export default function VideoUploader() {
   const inputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const videoUrlRef = useRef<string | null>(null);
 
   const [video, setVideo] = useState<SelectedVideo | null>(null);
   const [duration, setDuration] = useState<number | null>(null);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
 
   const [isTranscribing, setIsTranscribing] = useState(false);
-  const [transcription, setTranscription] =
-    useState<TranscriptionResponse | null>(null);
+  const [transcriptText, setTranscriptText] = useState("");
+  const [language, setLanguage] = useState<string | undefined>(undefined);
+  const [segments, setSegments] = useState<CaptionSegment[]>([]);
+  const [captionStyle] = useState<CaptionStyle>(DEFAULT_CAPTION_STYLE);
 
   useEffect(() => {
     return () => {
@@ -37,6 +42,30 @@ export default function VideoUploader() {
       }
     };
   }, []);
+
+  // Frame-accurate playback time sync while playing
+  useEffect(() => {
+    if (!isPlaying) return;
+    let rafId = 0;
+
+    const syncFrame = () => {
+      if (videoRef.current) {
+        setCurrentTime(videoRef.current.currentTime);
+      }
+      rafId = window.requestAnimationFrame(syncFrame);
+    };
+
+    rafId = window.requestAnimationFrame(syncFrame);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isPlaying]);
+
+  const activeSegment = useMemo(() => {
+    return (
+      segments.find(
+        (seg) => currentTime >= seg.start && currentTime <= seg.end
+      ) ?? null
+    );
+  }, [segments, currentTime]);
 
   function selectVideo(file?: File) {
     setError("");
@@ -72,7 +101,11 @@ export default function VideoUploader() {
     videoUrlRef.current = url;
 
     setDuration(null);
-    setTranscription(null);
+    setCurrentTime(0);
+    setIsPlaying(false);
+    setTranscriptText("");
+    setLanguage(undefined);
+    setSegments([]);
     setVideo({ file, url });
   }
 
@@ -86,7 +119,11 @@ export default function VideoUploader() {
 
     setVideo(null);
     setDuration(null);
-    setTranscription(null);
+    setCurrentTime(0);
+    setIsPlaying(false);
+    setTranscriptText("");
+    setLanguage(undefined);
+    setSegments([]);
     setError("");
 
     if (inputRef.current) {
@@ -118,12 +155,27 @@ export default function VideoUploader() {
         return;
       }
 
-      setTranscription(data);
+      setTranscriptText(data.text);
+      setLanguage(data.language);
+      setSegments(data.segments);
     } catch {
       setError("Network error while generating captions. Please try again.");
     } finally {
       setIsTranscribing(false);
     }
+  }
+
+  function handleSeek(seconds: number) {
+    if (!videoRef.current) return;
+    videoRef.current.currentTime = seconds;
+    setCurrentTime(seconds);
+    void videoRef.current.play().catch(() => {});
+  }
+
+  function handleUpdateSegmentText(id: number, text: string) {
+    setSegments((prev) =>
+      prev.map((seg) => (seg.id === id ? { ...seg, text } : seg))
+    );
   }
 
   function formatSize(bytes: number) {
@@ -142,6 +194,8 @@ export default function VideoUploader() {
 
     return `${minutes}:${String(secs).padStart(2, "0")}`;
   }
+
+  const hasCaptions = segments.length > 0 || transcriptText.length > 0;
 
   return (
     <section className="w-full text-left">
@@ -212,26 +266,40 @@ export default function VideoUploader() {
               <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
                 {isTranscribing
                   ? "Transcribing..."
-                  : transcription
-                    ? `${transcription.segments.length} captions ready`
+                  : hasCaptions
+                    ? `${segments.length} captions synced`
                     : "Ready for captions"}
               </span>
             </div>
 
-            <video
-              key={video.url}
-              src={video.url}
-              controls
-              playsInline
-              preload="metadata"
-              onLoadedMetadata={(event) => {
-                const value = event.currentTarget.duration;
-                setDuration(Number.isFinite(value) ? value : null);
-              }}
-              className="max-h-[480px] w-full bg-neutral-950"
-            >
-              Your browser does not support video playback.
-            </video>
+            <div className="relative bg-neutral-950">
+              <video
+                ref={videoRef}
+                key={video.url}
+                src={video.url}
+                controls
+                playsInline
+                preload="metadata"
+                onLoadedMetadata={(event) => {
+                  const value = event.currentTarget.duration;
+                  setDuration(Number.isFinite(value) ? value : null);
+                }}
+                onTimeUpdate={(event) =>
+                  setCurrentTime(event.currentTarget.currentTime)
+                }
+                onSeeked={(event) =>
+                  setCurrentTime(event.currentTarget.currentTime)
+                }
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)}
+                className="max-h-[480px] w-full bg-neutral-950"
+              >
+                Your browser does not support video playback.
+              </video>
+
+              <CaptionOverlay segment={activeSegment} style={captionStyle} />
+            </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-neutral-200 px-5 py-4">
               <div className="flex flex-wrap gap-4 text-sm text-neutral-600">
@@ -269,7 +337,7 @@ export default function VideoUploader() {
                   )}
                   {isTranscribing
                     ? "Generating captions..."
-                    : transcription
+                    : hasCaptions
                       ? "Regenerate captions"
                       : "Generate captions"}
                 </button>
@@ -284,52 +352,39 @@ export default function VideoUploader() {
             </div>
           )}
 
-          {transcription && (
+          {hasCaptions && (
             <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-4">
                 <div>
                   <h3 className="text-base font-semibold text-[#111111]">
-                    Generated Captions
+                    Caption Timeline &amp; Editor
                   </h3>
                   <p className="mt-0.5 text-xs text-neutral-500">
-                    {transcription.segments.length} timestamped segments
-                    {transcription.language
-                      ? ` · Language: ${transcription.language.toUpperCase()}`
-                      : ""}
+                    Click any timestamp to jump to that frame, or edit caption
+                    text inline.
+                    {language ? ` · Language: ${language.toUpperCase()}` : ""}
                   </p>
                 </div>
               </div>
 
-              {transcription.text && (
+              {transcriptText && (
                 <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
                   <p className="font-mono text-[11px] font-semibold tracking-wider text-neutral-500 uppercase">
                     Full Transcript
                   </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-neutral-700">
-                    {transcription.text}
+                    {transcriptText}
                   </p>
                 </div>
               )}
 
-              <div className="mt-5 space-y-2.5">
-                {transcription.segments.length === 0 ? (
-                  <p className="text-sm text-neutral-500">
-                    No speech segments were detected in this video.
-                  </p>
-                ) : (
-                  transcription.segments.map((segment) => (
-                    <div
-                      key={segment.id}
-                      className="flex items-start gap-4 rounded-xl border border-neutral-200/80 bg-neutral-50/40 px-4 py-3"
-                    >
-                      <span className="shrink-0 rounded-md border border-neutral-200 bg-white px-2.5 py-1 font-mono text-xs text-neutral-600">
-                        {formatTimestamp(segment.start)} →{" "}
-                        {formatTimestamp(segment.end)}
-                      </span>
-                      <p className="text-sm text-[#111111]">{segment.text}</p>
-                    </div>
-                  ))
-                )}
+              <div className="mt-5">
+                <CaptionList
+                  segments={segments}
+                  activeSegmentId={activeSegment?.id ?? null}
+                  onSeek={handleSeek}
+                  onUpdateText={handleUpdateSegmentText}
+                />
               </div>
             </div>
           )}
