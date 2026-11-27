@@ -3,6 +3,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import ShowcaseCollage from "@/components/ShowcaseCollage";
 import ShareShowcase from "@/components/ShareShowcase";
+import Footer from "@/components/Footer";
 
 export default function HomePage() {
   return (
@@ -259,6 +260,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <Footer />
     </div>
   );
 }
