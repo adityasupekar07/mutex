@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import ShowcaseCollage from "@/components/ShowcaseCollage";
 import ShareShowcase from "@/components/ShareShowcase";
 import PipelineDiagram from "@/components/PipelineDiagram";
+import MonumentalBanner from "@/components/MonumentalBanner";
 import Footer from "@/components/Footer";
 
 export default function HomePage() {
@@ -265,6 +266,8 @@ export default function HomePage() {
       </section>
 
         <PipelineDiagram />
+
+        <MonumentalBanner />
 
         {/* Pre-Footer Centered CTA (matches Mobbin curtain-reveal transition) */}
         <section className="rounded-b-[32px] bg-white px-6 py-24 text-center md:px-12 md:py-32">
