@@ -46,41 +46,83 @@ export default function AuthForm({ mode }: AuthFormProps) {
   }
 
   return (
-    <main className="studio-grid relative flex min-h-screen items-center justify-center overflow-hidden bg-white px-4 py-12 text-[#111111]">
-      {/* Blurred Light Dashboard Backdrop */}
+    <main className="fixed inset-0 flex h-screen w-screen items-center justify-center overflow-hidden bg-white px-4 text-[#111111]">
+      {/* Visible, Softly Blurred Landing & Studio Backdrop (Non-scrollable) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 select-none overflow-hidden bg-[#fafafa]"
+        className="pointer-events-none fixed inset-0 select-none overflow-hidden"
       >
-        <div className="studio-grid min-h-screen opacity-55 blur-[10px]">
-          <div className="flex items-center justify-between border-b border-neutral-200 bg-white px-6 py-4 md:px-12">
-            <div className="flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]">
+        <div className="studio-grid h-full w-full blur-[4px]">
+          {/* Navbar preview */}
+          <div className="flex items-center justify-between border-b border-neutral-200/80 bg-white/90 px-6 py-4 md:px-12">
+            <div className="flex items-center gap-2 text-lg font-bold tracking-tight text-[#111111]">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
                 CS
               </span>
               <span>captionstudio</span>
             </div>
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-              Studio Ready
+            <div className="hidden gap-6 text-sm text-neutral-500 md:flex">
+              <span>Features</span>
+              <span>Workflow</span>
+              <span>Studio</span>
+            </div>
+            <span className="rounded-full bg-[#111111] px-5 py-2 text-sm font-medium text-white">
+              Get started
             </span>
           </div>
 
-          <div className="mx-auto max-w-6xl px-6 py-12 md:px-12">
-            <p className="text-4xl font-bold tracking-tight text-neutral-400 md:text-5xl">
-              Turn videos into captioned content.
-            </p>
+          {/* Hero preview */}
+          <div className="mx-auto max-w-5xl px-6 pt-16 text-center">
+            <div className="mb-8 flex justify-center gap-3">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                Whisper AI
+              </span>
+              <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
+                Frame Sync
+              </span>
+              <span className="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+                YouTube &amp; Reels
+              </span>
+            </div>
 
-            <div className="mt-10 grid gap-5 md:grid-cols-3">
-              <div className="h-36 rounded-2xl border border-neutral-200 bg-white/80 p-6" />
-              <div className="h-36 rounded-2xl border border-neutral-200 bg-white/80 p-6" />
-              <div className="h-36 rounded-2xl border border-neutral-200 bg-white/80 p-6" />
+            <div className="inline-block border border-dashed border-neutral-300 bg-white/80 px-10 py-6">
+              <p className="text-5xl font-bold tracking-tight text-[#111111] sm:text-6xl">
+                Effortless captions.
+              </p>
+            </div>
+
+            <div className="mt-14 grid gap-5 text-left md:grid-cols-3">
+              <div className="rounded-2xl border border-neutral-200 bg-white p-5">
+                <span className="text-xs font-medium text-emerald-700">
+                  01 · Audio &amp; Sync
+                </span>
+                <p className="mt-2 text-sm font-semibold text-[#111111]">
+                  Sync every word to the exact video frame.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 bg-white p-5">
+                <span className="text-xs font-medium text-indigo-700">
+                  02 · Typography
+                </span>
+                <p className="mt-2 text-sm font-semibold text-[#111111]">
+                  Geist Sans · 28px · Bottom 12%
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 bg-white p-5">
+                <span className="text-xs font-medium text-rose-700">
+                  03 · Export &amp; Share
+                </span>
+                <p className="mt-2 text-sm font-semibold text-[#111111]">
+                  MP4 Burn-in · .SRT · Reels
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Centered Auth Card */}
-      <section className="relative z-10 w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-8 shadow-[0_16px_48px_rgba(17,17,17,0.08)]">
+      {/* Centered Non-Scrollable Auth Card */}
+      <section className="relative z-10 w-full max-w-md rounded-2xl border border-neutral-200 bg-white/95 p-7 shadow-[0_20px_60px_rgba(17,17,17,0.12)] backdrop-blur-xs">
         <div className="flex items-center justify-between">
           <Link
             href="/"
@@ -97,17 +139,17 @@ export default function AuthForm({ mode }: AuthFormProps) {
           </span>
         </div>
 
-        <h1 className="mt-6 text-3xl font-bold tracking-tight text-[#111111]">
+        <h1 className="mt-5 text-2xl font-bold tracking-tight text-[#111111] sm:text-3xl">
           {isLogin ? "Welcome back" : "Create your account"}
         </h1>
 
-        <p className="mt-2 text-sm text-neutral-600">
+        <p className="mt-1.5 text-sm text-neutral-600">
           {isLogin
             ? "Sign in to continue to your captioning studio."
             : "Get started with your AI video captioning studio."}
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           {!isLogin && (
             <div>
               <label
@@ -123,7 +165,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
-                className="w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
+                className="w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-2.5 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
               />
             </div>
           )}
@@ -142,7 +184,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-2.5 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
             />
           </div>
 
@@ -160,7 +202,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-2.5 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
             />
           </div>
 
@@ -175,13 +217,13 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
           <button
             type="submit"
-            className="w-full rounded-full bg-[#111111] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800"
+            className="w-full rounded-full bg-[#111111] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800"
           >
             {isLogin ? "Sign in" : "Create account"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-neutral-600">
+        <p className="mt-5 text-center text-sm text-neutral-600">
           {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
           <Link
             href={isLogin ? "/register" : "/login"}
@@ -191,7 +233,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           </Link>
         </p>
 
-        <p className="mt-6 text-center font-mono text-[11px] text-neutral-400">
+        <p className="mt-4 text-center font-mono text-[11px] text-neutral-400">
           Prototype auth · Real sessions coming in Day 2
         </p>
       </section>
