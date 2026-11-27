@@ -29,52 +29,52 @@ const features = [
 const collageFrames = [
   // Back layer (z-10) — sits behind the giant STUDIO© typography
   {
-    src: "/showcase/frame-2.jpg",
-    alt: "Creator studio behind-the-scenes",
+    src: "/showcase/frame-5.jpg",
+    alt: "Creator filming talking-head video in concrete loft",
     className:
       "left-[11%] top-[9%] z-10 w-[16%] -rotate-3 rounded-lg border border-neutral-200/80 bg-white p-1 opacity-85 shadow-xl",
   },
   {
     src: "/showcase/frame-4.jpg",
-    alt: "Minimalist lens setup",
+    alt: "Minimalist lens setup on travertine desk",
     className:
       "left-[24%] top-[35%] z-10 w-[13%] rotate-2 rounded-md ring-1 ring-black/10 opacity-75 shadow-lg",
   },
   {
-    src: "/showcase/frame-1.jpg",
-    alt: "Studio filming angle",
+    src: "/showcase/frame-6.jpg",
+    alt: "Filmmaker adjusting cinema camera focus ring",
     className:
       "left-[46%] top-[23%] z-10 w-[14%] -rotate-2 rounded-lg border border-neutral-200/70 bg-white p-1 opacity-80 shadow-lg",
   },
   {
-    src: "/showcase/frame-3.jpg",
-    alt: "Editorial reel frame",
+    src: "/showcase/frame-7.jpg",
+    alt: "Fashion creator walking in architectural courtyard",
     className:
       "left-[58%] top-[47%] z-10 w-[15%] rotate-3 rounded-md ring-1 ring-black/10 opacity-80 shadow-lg",
   },
 
   // Mid layer (z-20) — surrounds the typography
   {
-    src: "/showcase/frame-3.jpg",
-    alt: "Top center creator shot",
+    src: "/showcase/frame-8.jpg",
+    alt: "Creative director reviewing video frames on laptop",
     className:
       "left-[34%] top-[1%] z-20 w-[18%] rotate-1 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-2xl",
   },
   {
-    src: "/showcase/frame-1.jpg",
-    alt: "Lower left studio frame",
+    src: "/showcase/frame-9.jpg",
+    alt: "Sound designer in minimalist acoustic studio",
     className:
       "left-[16%] bottom-[3%] z-20 w-[16%] -rotate-2 rounded-lg ring-1 ring-black/10 shadow-2xl",
   },
   {
-    src: "/showcase/frame-4.jpg",
-    alt: "Lower right studio frame",
+    src: "/showcase/frame-10.jpg",
+    alt: "Minimalist studio softbox lighting setup",
     className:
       "left-[50%] bottom-[1%] z-20 w-[16%] rotate-2 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-2xl",
   },
   {
-    src: "/showcase/frame-2.jpg",
-    alt: "Far right creator frame",
+    src: "/showcase/frame-11.jpg",
+    alt: "Creator with mirrorless camera in sunlit gallery",
     className:
       "right-[3%] top-[31%] z-20 w-[17%] -rotate-1 rounded-lg ring-1 ring-black/10 shadow-2xl",
   },
@@ -82,19 +82,19 @@ const collageFrames = [
   // Front layer (z-30) — overlaps in front of the typography
   {
     src: "/showcase/frame-1.jpg",
-    alt: "Front left studio portrait",
+    alt: "Creator filming in minimalist sunlit studio",
     className:
       "left-[2%] top-[21%] z-30 w-[19%] -rotate-2 rounded-xl border border-neutral-200/90 bg-white p-1.5 shadow-[0_28px_70px_rgba(0,0,0,0.2)]",
   },
   {
     src: "/showcase/frame-2.jpg",
-    alt: "Center hero studio frame",
+    alt: "Podcaster in minimalist studio with microphone",
     className:
       "left-[37%] bottom-[9%] z-30 w-[21%] rotate-1 rounded-2xl border border-neutral-200 bg-white p-2 shadow-[0_32px_85px_rgba(0,0,0,0.24)]",
   },
   {
     src: "/showcase/frame-3.jpg",
-    alt: "Front right editorial frame",
+    alt: "Editorial lifestyle reel shoot",
     className:
       "right-[17%] top-[6%] z-30 w-[21%] rotate-2 rounded-xl ring-1 ring-black/10 shadow-[0_28px_70px_rgba(0,0,0,0.2)]",
   },
