@@ -142,13 +142,15 @@ export default function ShowcaseCollage() {
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight;
 
-      // 0 when section top enters bottom of viewport, 1 when centered in viewport
-      const start = vh * 0.95;
-      const end = vh * 0.22;
+      // 0 when section top enters bottom of viewport, 1 after scrolling deeper past center
+      const start = vh * 1.05;
+      const end = vh * 0.02;
       const raw = (start - rect.top) / (start - end);
       const clamped = Math.max(0, Math.min(1, raw));
+      // Smoothstep easing for a gentler, more tactile finish
+      const eased = clamped * clamped * (3 - 2 * clamped);
 
-      setProgress(clamped);
+      setProgress(eased);
     };
 
     const handleScroll = () => {
@@ -238,7 +240,7 @@ export default function ShowcaseCollage() {
                 style={{
                   transform: `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${scale})`,
                 }}
-                className={`absolute overflow-hidden transition-[box-shadow,z-index] duration-300 will-change-transform hover:z-40 ${frame.className}`}
+                className={`absolute overflow-hidden transition-[transform,box-shadow,z-index] duration-500 ease-out will-change-transform hover:z-40 ${frame.className}`}
               >
                 <Image
                   src={frame.src}
