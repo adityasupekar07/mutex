@@ -254,43 +254,73 @@ export default function ShowcaseCollage() {
           })}
         </div>
 
-        {/* Mobile responsive grid fallback */}
-        <div className="grid grid-cols-2 gap-4 md:hidden">
-          <div className="-translate-y-2 overflow-hidden rounded-sm shadow-lg">
-            <Image
-              src="/showcase/frame-1.jpg"
-              alt="Creator filming in minimalist studio"
-              width={600}
-              height={800}
-              className="aspect-[3/4] w-full object-cover"
-            />
-          </div>
-          <div className="translate-y-4 overflow-hidden rounded-sm shadow-lg">
-            <Image
-              src="/showcase/frame-2.jpg"
-              alt="Podcaster in clean studio with microphone"
-              width={600}
-              height={800}
-              className="aspect-[3/4] w-full object-cover"
-            />
-          </div>
-          <div className="-translate-y-2 overflow-hidden rounded-sm shadow-lg">
-            <Image
-              src="/showcase/frame-3.jpg"
-              alt="Editorial lifestyle reel shoot"
-              width={600}
-              height={800}
-              className="aspect-[3/4] w-full object-cover"
-            />
-          </div>
-          <div className="translate-y-4 overflow-hidden rounded-sm shadow-lg">
-            <Image
-              src="/showcase/frame-4.jpg"
-              alt="Minimalist creator camera lens desk"
-              width={600}
-              height={800}
-              className="aspect-[3/4] w-full object-cover"
-            />
+        {/* Mobile staggered collage with STUDIO© watermark & scroll motion */}
+        <div className="relative mx-auto py-8 md:hidden">
+          <p
+            aria-hidden="true"
+            style={{ opacity: 0.25 + progress * 0.5 }}
+            className="pointer-events-none absolute inset-x-0 top-1/2 z-20 -translate-y-1/2 select-none text-center font-serif text-4xl tracking-[0.35em] text-[#111111] uppercase"
+          >
+            STUDIO©
+          </p>
+
+          <div className="relative z-10 grid grid-cols-2 gap-3.5">
+            <div
+              style={{
+                transform: `translate3d(${-24 * spreadFactor}px, ${-18 * spreadFactor}px, 0) rotate(${-3 - 4 * spreadFactor}deg)`,
+              }}
+              className="overflow-hidden rounded-xl border border-neutral-200 bg-white p-1 shadow-lg transition-transform duration-500 ease-out"
+            >
+              <Image
+                src="/showcase/frame-1.jpg"
+                alt="Creator filming in minimalist studio"
+                width={600}
+                height={800}
+                className="aspect-[3/4] w-full rounded-lg object-cover"
+              />
+            </div>
+            <div
+              style={{
+                transform: `translate3d(${24 * spreadFactor}px, ${-10 * spreadFactor}px, 0) rotate(${2 + 4 * spreadFactor}deg)`,
+              }}
+              className="mt-6 overflow-hidden rounded-xl ring-1 ring-black/10 shadow-lg transition-transform duration-500 ease-out"
+            >
+              <Image
+                src="/showcase/frame-2.jpg"
+                alt="Podcaster in clean studio with microphone"
+                width={600}
+                height={800}
+                className="aspect-[3/4] w-full object-cover"
+              />
+            </div>
+            <div
+              style={{
+                transform: `translate3d(${-20 * spreadFactor}px, ${18 * spreadFactor}px, 0) rotate(${2 + 3 * spreadFactor}deg)`,
+              }}
+              className="-mt-2 overflow-hidden rounded-xl ring-1 ring-black/10 shadow-lg transition-transform duration-500 ease-out"
+            >
+              <Image
+                src="/showcase/frame-3.jpg"
+                alt="Editorial lifestyle reel shoot"
+                width={600}
+                height={800}
+                className="aspect-[3/4] w-full object-cover"
+              />
+            </div>
+            <div
+              style={{
+                transform: `translate3d(${20 * spreadFactor}px, ${22 * spreadFactor}px, 0) rotate(${-2 - 3 * spreadFactor}deg)`,
+              }}
+              className="mt-4 overflow-hidden rounded-xl border border-neutral-200 bg-white p-1 shadow-lg transition-transform duration-500 ease-out"
+            >
+              <Image
+                src="/showcase/frame-8.jpg"
+                alt="Creative director reviewing video frames"
+                width={600}
+                height={800}
+                className="aspect-[3/4] w-full rounded-lg object-cover"
+              />
+            </div>
           </div>
         </div>
       </div>

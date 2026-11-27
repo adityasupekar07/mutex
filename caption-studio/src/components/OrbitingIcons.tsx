@@ -297,7 +297,7 @@ export default function OrbitingIcons() {
             top: `${item.startY}%`,
             transform: "translate(-50%, -50%)",
           }}
-          className="absolute opacity-80 will-change-transform"
+          className="absolute scale-75 opacity-60 will-change-transform sm:scale-100 sm:opacity-80"
         >
           {item.icon}
         </div>

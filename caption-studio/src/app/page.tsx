@@ -46,6 +46,18 @@ export default function HomePage() {
 
           {/* Central Bounding-Box Typography */}
           <div className="relative mx-auto max-w-4xl text-center">
+            <div className="mb-4 flex flex-wrap justify-center gap-2 md:hidden">
+              <span className="rounded-md bg-emerald-500 px-2.5 py-1 text-[11px] font-semibold text-white">
+                Whisper AI
+              </span>
+              <span className="rounded-md bg-sky-500 px-2.5 py-1 text-[11px] font-semibold text-white">
+                Frame Sync
+              </span>
+              <span className="rounded-md bg-rose-500 px-2.5 py-1 text-[11px] font-semibold text-white">
+                YouTube &amp; Reels
+              </span>
+            </div>
+
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-6 left-4 hidden rounded-md bg-emerald-500 px-2.5 py-1 text-[11px] font-semibold text-white shadow-md md:block"

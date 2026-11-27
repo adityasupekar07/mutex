@@ -36,12 +36,20 @@ export default function Navbar() {
           ))}
         </div>
 
-        <Link
-          href="/register"
-          className="rounded-full bg-[#111111] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-neutral-800"
-        >
-          Get started
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/login"
+            className="rounded-full border border-neutral-200 px-3.5 py-2 text-xs font-medium text-neutral-700 transition hover:border-[#111111] md:hidden"
+          >
+            Sign in
+          </Link>
+          <Link
+            href="/register"
+            className="rounded-full bg-[#111111] px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-neutral-800 sm:px-5 sm:py-2.5 sm:text-sm"
+          >
+            Get started
+          </Link>
+        </div>
       </nav>
     </header>
   );

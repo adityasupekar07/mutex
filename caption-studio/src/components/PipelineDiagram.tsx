@@ -125,6 +125,17 @@ export default function PipelineDiagram() {
             </svg>
           </div>
 
+          {/* Vertical Connector 1 -> 2 (Mobile) */}
+          <div
+            aria-hidden="true"
+            className="flex justify-center py-1 lg:hidden"
+          >
+            <svg viewBox="0 0 24 32" className="h-7 w-6" fill="none">
+              <path d="M12 0V26" stroke="#525252" strokeWidth="1.5" />
+              <polygon points="12,31 8,24 16,24" fill="#525252" />
+            </svg>
+          </div>
+
           {/* Column 2: Processing Engines */}
           <div className="flex flex-col justify-between gap-6">
             {/* Top: FFmpeg */}
@@ -182,6 +193,17 @@ export default function PipelineDiagram() {
                 strokeWidth="1.4"
               />
               <polygon points="48,120 41,116 41,124" fill="#525252" />
+            </svg>
+          </div>
+
+          {/* Vertical Connector 2 -> 3 (Mobile) */}
+          <div
+            aria-hidden="true"
+            className="flex justify-center py-1 lg:hidden"
+          >
+            <svg viewBox="0 0 24 32" className="h-7 w-6" fill="none">
+              <path d="M12 0V26" stroke="#525252" strokeWidth="1.5" />
+              <polygon points="12,31 8,24 16,24" fill="#525252" />
             </svg>
           </div>
 
