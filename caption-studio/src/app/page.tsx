@@ -169,6 +169,9 @@ export default function HomePage() {
       {/* Scroll-Driven Editorial Video Reel Collage */}
       <ShowcaseCollage />
 
+      {/* Monumental CAPTION STUDIO Banner (placed below visuals) */}
+      <MonumentalBanner />
+
       {/* Share It With Anyone Section */}
       <ShareShowcase />
 
@@ -266,8 +269,6 @@ export default function HomePage() {
       </section>
 
         <PipelineDiagram />
-
-        <MonumentalBanner />
 
         {/* Pre-Footer Centered CTA (matches Mobbin curtain-reveal transition) */}
         <section className="rounded-b-[32px] bg-white px-6 py-24 text-center md:px-12 md:py-32">
