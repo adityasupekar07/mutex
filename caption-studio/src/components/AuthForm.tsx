@@ -50,10 +50,10 @@ export default function AuthForm({ mode }: AuthFormProps) {
       {/* Blurred Light Dashboard Backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 select-none overflow-hidden"
+        className="pointer-events-none fixed inset-0 select-none overflow-hidden bg-[#fafafa]"
       >
-        <div className="studio-grid min-h-screen scale-105 opacity-80 blur-[6px]">
-          <div className="flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 md:px-12">
+        <div className="studio-grid min-h-screen opacity-55 blur-[10px]">
+          <div className="flex items-center justify-between border-b border-neutral-200 bg-white px-6 py-4 md:px-12">
             <div className="flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
                 CS
@@ -66,51 +66,38 @@ export default function AuthForm({ mode }: AuthFormProps) {
           </div>
 
           <div className="mx-auto max-w-6xl px-6 py-12 md:px-12">
-            <div className="inline-block rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-semibold text-neutral-600">
-              Your Studio Workspace
-            </div>
-
-            <p className="mt-4 text-4xl font-bold tracking-tight text-[#111111] md:text-5xl">
+            <p className="text-4xl font-bold tracking-tight text-neutral-400 md:text-5xl">
               Turn videos into captioned content.
             </p>
 
-            <div className="mt-10 rounded-2xl border border-neutral-200 bg-white p-7 shadow-sm">
-              <div className="rounded-2xl border-2 border-dashed border-neutral-300 bg-neutral-50/70 p-12 text-center">
-                <p className="text-xl font-semibold text-[#111111]">
-                  Upload your video
-                </p>
-                <p className="mt-2 text-sm text-neutral-500">
-                  MP4, WebM, or MOV · Maximum 100 MB
-                </p>
-                <span className="mt-5 inline-block rounded-full bg-[#111111] px-6 py-3 text-sm font-semibold text-white">
-                  Choose video
-                </span>
-              </div>
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              <div className="h-36 rounded-2xl border border-neutral-200 bg-white/80 p-6" />
+              <div className="h-36 rounded-2xl border border-neutral-200 bg-white/80 p-6" />
+              <div className="h-36 rounded-2xl border border-neutral-200 bg-white/80 p-6" />
             </div>
           </div>
         </div>
-
-        {/* Soft frosted light veil */}
-        <div className="fixed inset-0 bg-white/45 backdrop-blur-sm" />
       </div>
 
       {/* Centered Auth Card */}
-      <section className="relative z-10 w-full max-w-md rounded-2xl border border-neutral-200/90 bg-white/95 p-8 shadow-[0_20px_60px_rgba(0,0,0,0.12)] backdrop-blur-md">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
-        >
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#111111] font-mono text-[10px] font-bold text-white">
-            CS
-          </span>
-          <span>captionstudio</span>
-        </Link>
+      <section className="relative z-10 w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-8 shadow-[0_16px_48px_rgba(17,17,17,0.08)]">
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
+          >
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#111111] font-mono text-[10px] font-bold text-white">
+              CS
+            </span>
+            <span>captionstudio</span>
+          </Link>
 
-        <div className="mt-7 inline-block rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
-          AI Video Captioning
+          <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
+            AI Video Captioning
+          </span>
         </div>
 
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#111111]">
+        <h1 className="mt-6 text-3xl font-bold tracking-tight text-[#111111]">
           {isLogin ? "Welcome back" : "Create your account"}
         </h1>
 
