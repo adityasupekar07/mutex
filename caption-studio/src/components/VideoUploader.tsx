@@ -112,22 +112,22 @@ export default function VideoUploader() {
           className={`rounded-2xl border-2 border-dashed p-10 text-center transition ${
             dragging
               ? "border-sky-500 bg-sky-50/70"
-              : "border-[#DFC1AC] bg-[#FEF6F0]/80 hover:border-[#C9A68E]"
+              : "border-neutral-300 bg-neutral-50/60 hover:border-neutral-400"
           }`}
         >
-          <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[#EAD2C0] bg-[#FFFBF8] text-lg font-semibold text-[#161210] shadow-2xs">
+          <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-neutral-200 bg-white text-lg font-semibold text-[#111111] shadow-2xs">
             ↑
           </div>
 
-          <h2 className="text-xl font-semibold text-[#161210]">
+          <h2 className="text-xl font-semibold text-[#111111]">
             Upload your video
           </h2>
 
-          <p className="mt-2 text-sm text-[#665B53]">
+          <p className="mt-2 text-sm text-neutral-600">
             Drag a video here or select one from your computer.
           </p>
 
-          <p className="mt-1.5 font-mono text-xs text-[#9C8474]">
+          <p className="mt-1.5 font-mono text-xs text-neutral-400">
             MP4, WebM, or MOV · Maximum 100 MB
           </p>
 
@@ -146,17 +146,17 @@ export default function VideoUploader() {
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="mt-6 rounded-full bg-[#161210] px-6 py-3 text-sm font-semibold text-[#FEF6F0] shadow-sm transition hover:bg-[#2C2420]"
+            className="mt-6 rounded-full bg-[#111111] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800"
           >
             Choose video
           </button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#EAD2C0] bg-[#FFFBF8]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAD2C0] bg-[#FEF6F0]/70 px-5 py-4">
+        <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50/70 px-5 py-4">
             <div>
-              <h2 className="font-semibold text-[#161210]">Video preview</h2>
-              <p className="mt-0.5 break-all text-sm text-[#665B53]">
+              <h2 className="font-semibold text-[#111111]">Video preview</h2>
+              <p className="mt-0.5 break-all text-sm text-neutral-500">
                 {video.file.name}
               </p>
             </div>
@@ -175,19 +175,19 @@ export default function VideoUploader() {
               const value = event.currentTarget.duration;
               setDuration(Number.isFinite(value) ? value : null);
             }}
-            className="max-h-[480px] w-full bg-[#161210]"
+            className="max-h-[480px] w-full bg-neutral-950"
           >
             Your browser does not support video playback.
           </video>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#EAD2C0] px-5 py-4">
-            <div className="flex flex-wrap gap-4 text-sm text-[#665B53]">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-neutral-200 px-5 py-4">
+            <div className="flex flex-wrap gap-4 text-sm text-neutral-600">
               <p>
-                <span className="font-medium text-[#161210]">Size:</span>{" "}
+                <span className="font-medium text-[#111111]">Size:</span>{" "}
                 {formatSize(video.file.size)}
               </p>
               <p>
-                <span className="font-medium text-[#161210]">Duration:</span>{" "}
+                <span className="font-medium text-[#111111]">Duration:</span>{" "}
                 {formatDuration(duration)}
               </p>
             </div>
@@ -195,7 +195,7 @@ export default function VideoUploader() {
             <button
               type="button"
               onClick={removeVideo}
-              className="rounded-full border border-[#DFC1AC] bg-[#FFFBF8] px-4 py-2 text-sm font-medium text-[#4A403A] transition hover:border-red-400 hover:text-red-600"
+              className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:border-red-400 hover:text-red-600"
             >
               Remove video
             </button>

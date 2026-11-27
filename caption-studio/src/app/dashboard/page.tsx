@@ -26,13 +26,13 @@ const features = [
 
 export default function DashboardPage() {
   return (
-    <main className="studio-grid min-h-screen text-[#161210]">
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-[#EAD2C0] bg-[#FEF6F0]/90 px-6 py-4 backdrop-blur-md md:px-12">
+    <main className="studio-grid min-h-screen text-[#111111]">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 backdrop-blur-md md:px-12">
         <Link
           href="/"
-          className="flex items-center gap-2 text-base font-bold tracking-tight text-[#161210]"
+          className="flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
         >
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#161210] font-mono text-xs font-bold text-[#FEF6F0]">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
             CS
           </span>
           <span>captionstudio</span>
@@ -44,7 +44,7 @@ export default function DashboardPage() {
           </span>
           <Link
             href="/login"
-            className="rounded-full border border-[#DFC1AC] bg-[#FFFBF8] px-4 py-2 text-xs font-semibold text-[#161210] transition hover:border-[#161210]"
+            className="rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-[#111111] transition hover:border-[#111111]"
           >
             Sign out
           </Link>
@@ -52,28 +52,28 @@ export default function DashboardPage() {
       </header>
 
       <section className="mx-auto max-w-6xl px-6 py-12 md:px-12">
-        <div className="inline-block rounded-full border border-[#EAD2C0] bg-[#FFFBF8] px-3.5 py-1 text-xs font-semibold text-[#665B53] shadow-2xs">
+        <div className="inline-block rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-semibold text-neutral-600 shadow-2xs">
           Your Studio Workspace
         </div>
 
-        <h1 className="mt-4 text-4xl font-bold tracking-tight text-[#161210] md:text-5xl">
+        <h1 className="mt-4 text-4xl font-bold tracking-tight text-[#111111] md:text-5xl">
           Turn videos into{" "}
-          <span className="underline decoration-[#DFC1AC] decoration-4 underline-offset-8">
+          <span className="underline decoration-sky-400/70 decoration-4 underline-offset-8">
             captioned content.
           </span>
         </h1>
 
-        <p className="mt-4 max-w-2xl text-base text-[#665B53]">
+        <p className="mt-4 max-w-2xl text-base text-neutral-600">
           Create videos with frame-synchronized captions for YouTube and
           Instagram. Upload, transcribe, customize placement and fonts, and
           export — all in one place.
         </p>
 
-        <div className="mt-10 rounded-2xl border border-[#EAD2C0] bg-[#FFFBF8] p-5 shadow-[0_12px_40px_rgba(22,18,16,0.06)] sm:p-7">
+        <div className="mt-10 rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_12px_40px_rgba(0,0,0,0.06)] sm:p-7">
           <VideoUploader />
         </div>
 
-        <h2 className="mt-14 text-sm font-semibold tracking-wider text-[#665B53] uppercase">
+        <h2 className="mt-14 text-sm font-semibold tracking-wider text-neutral-500 uppercase">
           How it works
         </h2>
 
@@ -81,17 +81,17 @@ export default function DashboardPage() {
           {features.map((feature) => (
             <article
               key={feature.number}
-              className="rounded-2xl border border-[#EAD2C0] bg-[#FFFBF8] p-6 shadow-[0_4px_20px_rgba(22,18,16,0.03)]"
+              className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)]"
             >
               <span
                 className={`inline-block rounded-full border px-3 py-1 text-xs font-semibold ${feature.badgeClass}`}
               >
                 {feature.number}
               </span>
-              <h3 className="mt-4 text-lg font-semibold text-[#161210]">
+              <h3 className="mt-4 text-lg font-semibold text-[#111111]">
                 {feature.title}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-[#665B53]">
+              <p className="mt-2 text-sm leading-6 text-neutral-600">
                 {feature.description}
               </p>
             </article>

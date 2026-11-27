@@ -174,44 +174,44 @@ export default function ShowcaseCollage() {
   return (
     <section
       ref={containerRef}
-      className="studio-grid overflow-hidden border-b border-[#EAD2C0] px-6 py-24 md:px-12"
+      className="studio-grid overflow-hidden border-b border-neutral-200 px-6 py-24 md:px-12"
     >
       <div className="mx-auto max-w-6xl">
         {/* Desktop layered cluster with scroll-driven convergence */}
         <div className="relative mx-auto hidden h-[580px] w-full max-w-5xl md:block">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/4 top-1/4 h-72 w-72 rounded-full bg-[#F5D6C1]/45 blur-3xl"
+            className="pointer-events-none absolute left-1/4 top-1/4 h-72 w-72 rounded-full bg-sky-200/30 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-1/4 right-1/4 h-72 w-72 rounded-full bg-[#F9E3D4]/60 blur-3xl"
+            className="pointer-events-none absolute bottom-1/4 right-1/4 h-72 w-72 rounded-full bg-amber-100/40 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-10 inset-y-8 rounded-3xl border border-dashed border-[#DFC1AC]"
+            className="pointer-events-none absolute inset-x-10 inset-y-8 rounded-3xl border border-dashed border-neutral-300/70"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-8 top-6 font-mono text-xs text-[#9C8474]"
+            className="pointer-events-none absolute left-8 top-6 font-mono text-xs text-neutral-400"
           >
             +
           </span>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-8 top-6 font-mono text-xs text-[#9C8474]"
+            className="pointer-events-none absolute right-8 top-6 font-mono text-xs text-neutral-400"
           >
             +
           </span>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-6 left-8 font-mono text-xs text-[#9C8474]"
+            className="pointer-events-none absolute bottom-6 left-8 font-mono text-xs text-neutral-400"
           >
             +
           </span>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-6 right-8 font-mono text-xs text-[#9C8474]"
+            className="pointer-events-none absolute bottom-6 right-8 font-mono text-xs text-neutral-400"
           >
             +
           </span>
@@ -223,7 +223,7 @@ export default function ShowcaseCollage() {
               opacity: 0.25 + progress * 0.55,
               transform: `translateY(-50%) scale(${0.92 + progress * 0.08})`,
             }}
-            className="pointer-events-none absolute inset-x-0 top-[44%] z-20 select-none text-center font-serif text-7xl tracking-[0.42em] text-[#161210] uppercase transition-opacity duration-150 lg:text-8xl"
+            className="pointer-events-none absolute inset-x-0 top-[44%] z-20 select-none text-center font-serif text-7xl tracking-[0.42em] text-[#111111] uppercase transition-opacity duration-150 lg:text-8xl"
           >
             STUDIO©
           </p>
