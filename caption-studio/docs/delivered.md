@@ -70,3 +70,14 @@ This document tracks every milestone and file delivered in `caption-studio`.
 3. **Transcription API Route (`src/app/api/transcribe/route.ts`)**
    - Enforces authenticated session (`getCurrentUser()`), `OPENAI_API_KEY` validation, MIME-to-extension mapping, 100 MB video upload limit, and 25 MB Whisper audio limit.
    - Calls OpenAI `whisper-1` with `response_format: "verbose_json"` and `timestamp_granularities: ["segment"]`, returning normalized `{ text, language, duration, segments }`.
+
+---
+
+## Day 4 — Frontend Transcription Integration
+**Status:** Completed
+
+### What Was Delivered
+1. **Connected `VideoUploader.tsx` to `POST /api/transcribe`**
+   - Added **Generate captions** button with loading spinner, processing banner, and duplicate-request prevention (`isTranscribing` guard).
+   - Displays full transcript and timestamped caption segments (`MM:SS.d → MM:SS.d`) with language metadata.
+   - Preserves all 5 existing uploader tests (select, preview, duration, remove, invalid/oversized error handling).
