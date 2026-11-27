@@ -61,12 +61,3 @@ body {
 .animate-counter-ccw {
   animation: orbit-cw 20s linear infinite;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-orbit-cw,
-  .animate-orbit-ccw,
-  .animate-counter-cw,
-  .animate-counter-ccw {
-    animation: none;
-  }
-}

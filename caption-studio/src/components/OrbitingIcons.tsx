@@ -127,7 +127,10 @@ export default function OrbitingIcons() {
       className="pointer-events-none relative mx-auto mb-12 flex h-[300px] w-[300px] select-none items-center justify-center sm:h-[340px] sm:w-[340px]"
     >
       {/* Outer clockwise orbit (no background) */}
-      <div className="animate-orbit-cw absolute inset-0">
+      <div
+        style={{ animation: "orbit-cw 22s linear infinite" }}
+        className="absolute inset-0 will-change-transform"
+      >
         {outerRing.map((item) => (
           <div
             key={item.id}
@@ -136,7 +139,10 @@ export default function OrbitingIcons() {
             }}
             className="absolute left-1/2 top-1/2 -ml-5 -mt-5 flex h-10 w-10 items-center justify-center"
           >
-            <div className="animate-counter-cw flex items-center justify-center">
+            <div
+              style={{ animation: "orbit-ccw 22s linear infinite" }}
+              className="flex items-center justify-center will-change-transform"
+            >
               {item.icon}
             </div>
           </div>
@@ -144,7 +150,10 @@ export default function OrbitingIcons() {
       </div>
 
       {/* Inner counter-clockwise orbit (no background) */}
-      <div className="animate-orbit-ccw absolute inset-14">
+      <div
+        style={{ animation: "orbit-ccw 16s linear infinite" }}
+        className="absolute inset-14 will-change-transform"
+      >
         {innerRing.map((item) => (
           <div
             key={item.id}
@@ -153,7 +162,10 @@ export default function OrbitingIcons() {
             }}
             className="absolute left-1/2 top-1/2 -ml-5 -mt-5 flex h-10 w-10 items-center justify-center"
           >
-            <div className="animate-counter-ccw flex items-center justify-center">
+            <div
+              style={{ animation: "orbit-cw 16s linear infinite" }}
+              className="flex items-center justify-center will-change-transform"
+            >
               {item.icon}
             </div>
           </div>
