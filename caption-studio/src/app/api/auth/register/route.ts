@@ -2,9 +2,21 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { createUser, findUserByEmail } from "@/lib/db";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
+    const rl = checkRateLimit(
+      `register:${getClientIp(req)}`,
+      10,
+      15 * 60 * 1000
+    );
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many registration attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
     const body = (await req.json()) as {
       name?: string;
       email?: string;

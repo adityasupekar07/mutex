@@ -1,9 +1,21 @@
 import { NextResponse } from "next/server";
 import { findUserByEmail } from "@/lib/db";
 import { setSessionCookie, verifyPassword } from "@/lib/auth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
+    const rl = checkRateLimit(
+      `login:${getClientIp(req)}`,
+      15,
+      15 * 60 * 1000
+    );
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many sign-in attempts. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
     const body = (await req.json()) as {
       email?: string;
       password?: string;

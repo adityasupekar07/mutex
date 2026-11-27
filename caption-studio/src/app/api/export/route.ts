@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import { segmentsToAss } from "@/lib/ass";
 import { getCurrentUser } from "@/lib/auth";
 import { burnSubtitlesIntoVideo, withTempDir } from "@/lib/ffmpeg";
+import { checkRateLimit } from "@/lib/rate-limit";
 import {
   DEFAULT_CAPTION_STYLE,
   type CaptionSegment,
@@ -29,6 +30,14 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Please sign in to export videos." },
         { status: 401 }
+      );
+    }
+
+    const rl = checkRateLimit(`export:${user.id}`, 10, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Export rate limit reached. Please wait a few minutes." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
       );
     }
 

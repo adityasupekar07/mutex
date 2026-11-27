@@ -12,6 +12,7 @@ import {
   NoAudioStreamError,
   withTempDir,
 } from "@/lib/ffmpeg";
+import { checkRateLimit } from "@/lib/rate-limit";
 import type { CaptionSegment, TranscriptionResponse } from "@/types/captions";
 
 const MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100 MB
@@ -30,6 +31,14 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Please sign in to generate captions." },
         { status: 401 }
+      );
+    }
+
+    const rl = checkRateLimit(`transcribe:${user.id}`, 10, 10 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Transcription rate limit reached. Please wait a few minutes." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
       );
     }
 

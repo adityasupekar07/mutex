@@ -144,3 +144,14 @@ This document tracks every milestone and file delivered in `caption-studio`.
    - YouTube Data API v3 multipart upload endpoint and Instagram Graph API Reels container/publish endpoint (with clear OAuth setup guidance when env tokens aren't configured).
 2. **Social Publish Modal (`src/components/PublishModal.tsx`, `src/components/VideoUploader.tsx`)**
    - Platform switcher (`YouTube Shorts` / `Instagram Reels`), title/caption/hashtags editor, 1-click **Copy caption & tags**, and **Export MP4 & Open YouTube/Instagram** workflow.
+
+---
+
+## Day 10 — Rate Limiting, Security Hardening & E2E Verification
+**Status:** Completed
+
+### What Was Delivered
+1. **API Rate Limiting (`src/lib/rate-limit.ts`)**
+   - Added sliding/fixed-window rate limiting on `/api/auth/login`, `/api/auth/register`, `/api/transcribe`, and `/api/export` returning `429` + `Retry-After`.
+2. **Full Production Verification**
+   - Verified `npx tsc --noEmit`, `npm run lint`, `npm run build`, and live end-to-end API smoke tests across auth, projects CRUD, transcription, export, and social integration routes.
