@@ -33,3 +33,25 @@ This document tracks every milestone and file delivered in `caption-studio`.
 5. **100% Light Theme Across Auth & Dashboard (`src/components/AuthForm.tsx`, `src/app/dashboard/page.tsx`, `src/components/VideoUploader.tsx`)**
    - Migrated all pages and components — including `VideoUploader.tsx` — to the bright Light Studio Canvas theme while preserving all existing validation, upload, preview, and remove behavior.
    - Added a blurred light dashboard backdrop behind both `/login` and `/register` auth cards.
+   - Added scroll-driven `ShowcaseCollage`, `ShareShowcase`, `PipelineDiagram`, `MonumentalBanner` (transparent fractured bust), gallery-style workflow cards, and sticky curtain-reveal `Footer`.
+
+---
+
+## Day 2 — Real Authentication & SQLite Database Foundation
+**Status:** Completed
+
+### What Was Delivered
+1. **SQLite Database (`src/lib/db.ts`, `src/types/node-sqlite.d.ts`, `.gitignore`)**
+   - Uses Node.js built-in `node:sqlite` (`DatabaseSync`) storing `data/caption-studio.db` (gitignored).
+   - Created `users` and `projects` tables with WAL mode enabled.
+2. **Cryptographic Session & Password Auth (`src/lib/auth.ts`)**
+   - Password hashing via `crypto.scryptSync` + per-user random salt + `crypto.timingSafeEqual`.
+   - Signed HTTP-only `cs_session` cookie (HMAC-SHA256, 7-day expiry).
+3. **Auth API Route Handlers**
+   - `POST /api/auth/register` (`src/app/api/auth/register/route.ts`) — Validates input, checks duplicate emails (`409`), creates user, and sets session cookie.
+   - `POST /api/auth/login` (`src/app/api/auth/login/route.ts`) — Verifies credentials and sets session cookie.
+   - `POST /api/auth/logout` (`src/app/api/auth/logout/route.ts`) — Clears session cookie.
+   - `GET /api/auth/me` (`src/app/api/auth/me/route.ts`) — Returns current authenticated user or `401`.
+4. **Protected Workspace & UI Integration**
+   - Updated `src/components/AuthForm.tsx` to authenticate against `/api/auth/login` and `/api/auth/register` with loading & error states.
+   - Added `src/components/SignOutButton.tsx` and protected `src/app/dashboard/page.tsx` via `getCurrentUser()` (redirects unauthenticated users to `/login`).

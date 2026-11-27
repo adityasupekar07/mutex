@@ -1,0 +1,64 @@
+import crypto from "node:crypto";
+import { NextResponse } from "next/server";
+import { createUser, findUserByEmail } from "@/lib/db";
+import { hashPassword, setSessionCookie } from "@/lib/auth";
+
+export async function POST(req: Request) {
+  try {
+    const body = (await req.json()) as {
+      name?: string;
+      email?: string;
+      password?: string;
+    };
+
+    const name = body.name?.trim() ?? "";
+    const email = body.email?.trim().toLowerCase() ?? "";
+    const password = body.password ?? "";
+
+    if (!name) {
+      return NextResponse.json(
+        { error: "Please enter your name." },
+        { status: 400 }
+      );
+    }
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json(
+        { error: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    if (password.length < 6) {
+      return NextResponse.json(
+        { error: "Password must contain at least 6 characters." },
+        { status: 400 }
+      );
+    }
+
+    const existing = findUserByEmail(email);
+    if (existing) {
+      return NextResponse.json(
+        { error: "An account with this email already exists." },
+        { status: 409 }
+      );
+    }
+
+    const user = createUser({
+      id: crypto.randomUUID(),
+      name,
+      email,
+      passwordHash: hashPassword(password),
+    });
+
+    await setSessionCookie(user.id);
+
+    return NextResponse.json({ user }, { status: 201 });
+  } catch (error) {
+    console.error("Register error:", error);
+    return NextResponse.json(
+      { error: "Unable to create account. Please try again." },
+      { status: 500 }
+    );
+  }
+}

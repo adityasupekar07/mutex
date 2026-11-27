@@ -1,4 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import SignOutButton from "@/components/SignOutButton";
 import VideoUploader from "@/components/VideoUploader";
 
 const features = [
@@ -24,7 +28,12 @@ const features = [
   },
 ];
 
-export default function DashboardPage() {
+async function AuthenticatedWorkspace() {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
   return (
     <main className="studio-grid min-h-screen text-[#111111]">
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 backdrop-blur-md md:px-12">
@@ -40,14 +49,9 @@ export default function DashboardPage() {
 
         <div className="flex items-center gap-3">
           <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 sm:inline-block">
-            Studio Ready
+            {user.name}
           </span>
-          <Link
-            href="/login"
-            className="rounded-full border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-[#111111] transition hover:border-[#111111]"
-          >
-            Sign out
-          </Link>
+          <SignOutButton />
         </div>
       </header>
 
@@ -99,5 +103,19 @@ export default function DashboardPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="studio-grid flex min-h-screen items-center justify-center bg-white text-sm text-neutral-500">
+          Loading studio...
+        </main>
+      }
+    >
+      <AuthenticatedWorkspace />
+    </Suspense>
   );
 }

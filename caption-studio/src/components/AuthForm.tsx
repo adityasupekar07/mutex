@@ -16,9 +16,11 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
     setError("");
 
     if (!email.trim() || !password) {
@@ -41,8 +43,30 @@ export default function AuthForm({ mode }: AuthFormProps) {
       return;
     }
 
-    // Temporary prototype only — real authentication is scheduled for Day 2.
-    router.push("/dashboard");
+    setSubmitting(true);
+    try {
+      const endpoint = isLogin ? "/api/auth/login" : "/api/auth/register";
+      const payload = isLogin ? { email, password } : { name, email, password };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setError(data.error ?? "Authentication failed. Please try again.");
+        return;
+      }
+
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -226,9 +250,16 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
           <button
             type="submit"
-            className="w-full rounded-full bg-[#111111] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800"
+            disabled={submitting}
+            className="w-full rounded-full bg-[#111111] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isLogin ? "Sign in" : "Create account"}
+            {submitting
+              ? isLogin
+                ? "Signing in..."
+                : "Creating account..."
+              : isLogin
+                ? "Sign in"
+                : "Create account"}
           </button>
         </form>
 
@@ -240,10 +271,6 @@ export default function AuthForm({ mode }: AuthFormProps) {
           >
             {isLogin ? "Create one" : "Sign in"}
           </Link>
-        </p>
-
-        <p className="mt-4 text-center font-mono text-[11px] text-neutral-400">
-          Prototype auth · Real sessions coming in Day 2
         </p>
       </section>
     </main>
