@@ -123,7 +123,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
       {/* Centered Non-Scrollable Auth Card */}
       <section className="relative z-10 w-full max-w-md rounded-2xl border border-neutral-200 bg-white/95 p-7 shadow-[0_20px_60px_rgba(17,17,17,0.12)] backdrop-blur-xs">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
@@ -134,9 +134,18 @@ export default function AuthForm({ mode }: AuthFormProps) {
             <span>captionstudio</span>
           </Link>
 
-          <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
-            AI Video Captioning
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">
+              AI Video Captioning
+            </span>
+            <Link
+              href="/"
+              aria-label="Close authentication modal"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-neutral-200 bg-white text-sm font-medium text-neutral-500 transition hover:border-[#111111] hover:text-[#111111]"
+            >
+              ✕
+            </Link>
+          </div>
         </div>
 
         <h1 className="mt-5 text-2xl font-bold tracking-tight text-[#111111] sm:text-3xl">
