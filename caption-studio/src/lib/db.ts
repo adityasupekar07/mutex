@@ -1,6 +1,8 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import type { CaptionSegment, CaptionStyle } from "@/types/captions";
 
 export type DbUser = {
   id: string;
@@ -8,6 +10,16 @@ export type DbUser = {
   email: string;
   password_hash: string;
   created_at: string;
+};
+
+export type ProjectRecord = {
+  id: string;
+  userId: string;
+  title: string;
+  segments: CaptionSegment[];
+  style: CaptionStyle;
+  createdAt: string;
+  updatedAt: string;
 };
 
 let dbInstance: DatabaseSync | null = null;
@@ -86,4 +98,82 @@ export function createUser(input: {
     email: normalizedEmail,
     created_at: createdAt,
   };
+}
+
+export function listProjectsByUser(userId: string): ProjectRecord[] {
+  const db = getDb();
+  const rows = db
+    .prepare(
+      "SELECT id, user_id, title, segments_json, style_json, created_at, updated_at FROM projects WHERE user_id = ? ORDER BY updated_at DESC"
+    )
+    .all(userId);
+
+  return rows.map((row) => ({
+    id: String(row.id),
+    userId: String(row.user_id),
+    title: String(row.title),
+    segments: JSON.parse(String(row.segments_json)) as CaptionSegment[],
+    style: JSON.parse(String(row.style_json)) as CaptionStyle,
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  }));
+}
+
+export function saveProject(input: {
+  id?: string;
+  userId: string;
+  title: string;
+  segments: CaptionSegment[];
+  style: CaptionStyle;
+}): ProjectRecord {
+  const db = getDb();
+  const now = new Date().toISOString();
+  const cleanTitle = input.title.trim() || "Untitled Project";
+  const segmentsJson = JSON.stringify(input.segments);
+  const styleJson = JSON.stringify(input.style);
+
+  if (input.id) {
+    const existing = db
+      .prepare("SELECT id, created_at FROM projects WHERE id = ? AND user_id = ?")
+      .get(input.id, input.userId);
+
+    if (existing) {
+      db.prepare(
+        "UPDATE projects SET title = ?, segments_json = ?, style_json = ?, updated_at = ? WHERE id = ? AND user_id = ?"
+      ).run(cleanTitle, segmentsJson, styleJson, now, input.id, input.userId);
+
+      return {
+        id: input.id,
+        userId: input.userId,
+        title: cleanTitle,
+        segments: input.segments,
+        style: input.style,
+        createdAt: String(existing.created_at),
+        updatedAt: now,
+      };
+    }
+  }
+
+  const newId = crypto.randomUUID();
+  db.prepare(
+    "INSERT INTO projects (id, user_id, title, segments_json, style_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).run(newId, input.userId, cleanTitle, segmentsJson, styleJson, now, now);
+
+  return {
+    id: newId,
+    userId: input.userId,
+    title: cleanTitle,
+    segments: input.segments,
+    style: input.style,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export function deleteProject(id: string, userId: string): boolean {
+  const db = getDb();
+  const result = db
+    .prepare("DELETE FROM projects WHERE id = ? AND user_id = ?")
+    .run(id, userId);
+  return Number(result.changes) > 0;
 }

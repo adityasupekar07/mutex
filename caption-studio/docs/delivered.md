@@ -120,3 +120,16 @@ This document tracks every milestone and file delivered in `caption-studio`.
    - Authenticated `POST /api/export` streams uploaded video to `/tmp`, renders `output.mp4`, returns downloadable attachment, and cleans up temp files in `finally`.
 3. **Export Controls (`src/components/VideoUploader.tsx`)**
    - Added **Download .SRT** and **Export MP4** buttons with loading state and duplicate-click prevention.
+
+---
+
+## Day 8 — Project Persistence & Saved Projects Dashboard
+**Status:** Completed
+
+### What Was Delivered
+1. **SQLite Project CRUD (`src/lib/db.ts`)**
+   - Added `listProjectsByUser()`, `saveProject()`, and `deleteProject()` storing `segments` and `style` per user.
+2. **Projects API Routes (`src/app/api/projects/route.ts`, `src/app/api/projects/[id]/route.ts`)**
+   - Authenticated `GET` / `POST /api/projects` and `DELETE /api/projects/[id]`.
+3. **Save & Reload UI (`src/components/VideoUploader.tsx`)**
+   - Added **Save Project** button and **Saved Projects** list to apply saved captions/styles or delete old projects.

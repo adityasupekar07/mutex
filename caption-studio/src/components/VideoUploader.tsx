@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CaptionList from "@/components/CaptionList";
 import CaptionOverlay from "@/components/CaptionOverlay";
 import CaptionStyleControls from "@/components/CaptionStyleControls";
+import type { ProjectRecord } from "@/lib/db";
 import { segmentsToSrt } from "@/lib/srt";
 import {
   DEFAULT_CAPTION_STYLE,
@@ -33,6 +34,12 @@ export default function VideoUploader() {
 
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [activeProjectId, setActiveProjectId] = useState<string | undefined>(
+    undefined
+  );
+  const [savedProjects, setSavedProjects] = useState<ProjectRecord[]>([]);
   const [transcriptText, setTranscriptText] = useState("");
   const [language, setLanguage] = useState<string | undefined>(undefined);
   const [segments, setSegments] = useState<CaptionSegment[]>([]);
@@ -41,6 +48,15 @@ export default function VideoUploader() {
   );
 
   useEffect(() => {
+    void fetch("/api/projects")
+      .then((res) => (res.ok ? res.json() : { projects: [] }))
+      .then((data: { projects?: ProjectRecord[] }) => {
+        if (Array.isArray(data.projects)) {
+          setSavedProjects(data.projects);
+        }
+      })
+      .catch(() => {});
+
     return () => {
       if (videoUrlRef.current) {
         URL.revokeObjectURL(videoUrlRef.current);
@@ -108,6 +124,8 @@ export default function VideoUploader() {
     setDuration(null);
     setCurrentTime(0);
     setIsPlaying(false);
+    setActiveProjectId(undefined);
+    setSaveMessage("");
     setTranscriptText("");
     setLanguage(undefined);
     setSegments([]);
@@ -126,6 +144,8 @@ export default function VideoUploader() {
     setDuration(null);
     setCurrentTime(0);
     setIsPlaying(false);
+    setActiveProjectId(undefined);
+    setSaveMessage("");
     setTranscriptText("");
     setLanguage(undefined);
     setSegments([]);
@@ -181,6 +201,69 @@ export default function VideoUploader() {
     setSegments((prev) =>
       prev.map((seg) => (seg.id === id ? { ...seg, text } : seg))
     );
+  }
+
+  async function handleSaveProject() {
+    if (segments.length === 0 || isSaving) return;
+    setError("");
+    setSaveMessage("");
+    setIsSaving(true);
+
+    try {
+      const res = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: activeProjectId,
+          title: video?.file.name ?? "Untitled Project",
+          segments,
+          style: captionStyle,
+        }),
+      });
+
+      const data = (await res.json()) as {
+        project?: ProjectRecord;
+        error?: string;
+      };
+
+      if (!res.ok || !data.project) {
+        setError(data.error ?? "Failed to save project.");
+        return;
+      }
+
+      const saved = data.project;
+      setActiveProjectId(saved.id);
+      setSaveMessage("Saved");
+      setSavedProjects((prev) => [
+        saved,
+        ...prev.filter((p) => p.id !== saved.id),
+      ]);
+    } catch {
+      setError("Network error while saving project.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleDeleteProject(id: string) {
+    try {
+      const res = await fetch(`/api/projects/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setSavedProjects((prev) => prev.filter((p) => p.id !== id));
+        if (activeProjectId === id) {
+          setActiveProjectId(undefined);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  function handleLoadProject(project: ProjectRecord) {
+    setActiveProjectId(project.id);
+    setSegments(project.segments);
+    setCaptionStyle(project.style);
+    setSaveMessage("");
   }
 
   function handleDownloadSrt() {
@@ -426,6 +509,19 @@ export default function VideoUploader() {
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
+                      onClick={handleSaveProject}
+                      disabled={segments.length === 0 || isSaving}
+                      className="rounded-full border border-emerald-300 bg-emerald-50 px-4 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-50"
+                    >
+                      {isSaving
+                        ? "Saving..."
+                        : saveMessage
+                          ? "Saved ✓"
+                          : "Save Project"}
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={handleDownloadSrt}
                       disabled={segments.length === 0}
                       className="rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold text-[#111111] transition hover:border-[#111111] disabled:opacity-50"
@@ -487,6 +583,57 @@ export default function VideoUploader() {
         >
           {error}
         </p>
+      )}
+
+      {savedProjects.length > 0 && (
+        <div className="mt-8 rounded-2xl border border-neutral-200 bg-neutral-50/50 p-5">
+          <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
+            <h3 className="text-sm font-semibold text-[#111111]">
+              Saved Projects ({savedProjects.length})
+            </h3>
+            <span className="font-mono text-[11px] text-neutral-500">
+              Stored in your account
+            </span>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {savedProjects.map((project) => (
+              <div
+                key={project.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[#111111]">
+                    {project.title}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] text-neutral-500">
+                    {project.segments.length} segments ·{" "}
+                    {project.style.position}
+                  </p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  {video && (
+                    <button
+                      type="button"
+                      onClick={() => handleLoadProject(project)}
+                      className="rounded-full border border-neutral-200 px-3 py-1 text-xs font-medium text-[#111111] transition hover:border-[#111111]"
+                    >
+                      Apply
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteProject(project.id)}
+                    className="rounded-full border border-neutral-200 px-3 py-1 text-xs font-medium text-neutral-500 transition hover:border-red-300 hover:text-red-600"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
     </section>
   );
