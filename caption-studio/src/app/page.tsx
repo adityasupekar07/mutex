@@ -32,25 +32,25 @@ const collageFrames = [
     src: "/showcase/frame-2.jpg",
     alt: "Creator studio behind-the-scenes",
     className:
-      "left-[12%] top-[10%] z-10 w-[16%] opacity-85 shadow-xl",
+      "left-[11%] top-[9%] z-10 w-[16%] -rotate-3 rounded-lg border border-neutral-200/80 bg-white p-1 opacity-85 shadow-xl",
   },
   {
     src: "/showcase/frame-4.jpg",
     alt: "Minimalist lens setup",
     className:
-      "left-[24%] top-[34%] z-10 w-[13%] opacity-75 shadow-lg",
+      "left-[24%] top-[35%] z-10 w-[13%] rotate-2 rounded-md ring-1 ring-black/10 opacity-75 shadow-lg",
   },
   {
     src: "/showcase/frame-1.jpg",
     alt: "Studio filming angle",
     className:
-      "left-[46%] top-[24%] z-10 w-[14%] opacity-80 shadow-lg",
+      "left-[46%] top-[23%] z-10 w-[14%] -rotate-2 rounded-lg border border-neutral-200/70 bg-white p-1 opacity-80 shadow-lg",
   },
   {
     src: "/showcase/frame-3.jpg",
     alt: "Editorial reel frame",
     className:
-      "left-[58%] top-[46%] z-10 w-[15%] opacity-80 shadow-lg",
+      "left-[58%] top-[47%] z-10 w-[15%] rotate-3 rounded-md ring-1 ring-black/10 opacity-80 shadow-lg",
   },
 
   // Mid layer (z-20) — surrounds the typography
@@ -58,25 +58,25 @@ const collageFrames = [
     src: "/showcase/frame-3.jpg",
     alt: "Top center creator shot",
     className:
-      "left-[34%] top-[0%] z-20 w-[18%] shadow-2xl",
+      "left-[34%] top-[1%] z-20 w-[18%] rotate-1 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-2xl",
   },
   {
     src: "/showcase/frame-1.jpg",
     alt: "Lower left studio frame",
     className:
-      "left-[16%] bottom-[4%] z-20 w-[16%] shadow-2xl",
+      "left-[16%] bottom-[3%] z-20 w-[16%] -rotate-2 rounded-lg ring-1 ring-black/10 shadow-2xl",
   },
   {
     src: "/showcase/frame-4.jpg",
     alt: "Lower right studio frame",
     className:
-      "left-[50%] bottom-[0%] z-20 w-[16%] shadow-2xl",
+      "left-[50%] bottom-[1%] z-20 w-[16%] rotate-2 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-2xl",
   },
   {
     src: "/showcase/frame-2.jpg",
     alt: "Far right creator frame",
     className:
-      "right-[3%] top-[32%] z-20 w-[17%] shadow-2xl",
+      "right-[3%] top-[31%] z-20 w-[17%] -rotate-1 rounded-lg ring-1 ring-black/10 shadow-2xl",
   },
 
   // Front layer (z-30) — overlaps in front of the typography
@@ -84,19 +84,19 @@ const collageFrames = [
     src: "/showcase/frame-1.jpg",
     alt: "Front left studio portrait",
     className:
-      "left-[2%] top-[22%] z-30 w-[19%] shadow-[0_28px_70px_rgba(0,0,0,0.22)]",
+      "left-[2%] top-[21%] z-30 w-[19%] -rotate-2 rounded-xl border border-neutral-200/90 bg-white p-1.5 shadow-[0_28px_70px_rgba(0,0,0,0.2)]",
   },
   {
     src: "/showcase/frame-2.jpg",
     alt: "Center hero studio frame",
     className:
-      "left-[37%] bottom-[10%] z-30 w-[21%] shadow-[0_30px_80px_rgba(0,0,0,0.26)]",
+      "left-[37%] bottom-[9%] z-30 w-[21%] rotate-1 rounded-2xl border border-neutral-200 bg-white p-2 shadow-[0_32px_85px_rgba(0,0,0,0.24)]",
   },
   {
     src: "/showcase/frame-3.jpg",
     alt: "Front right editorial frame",
     className:
-      "right-[17%] top-[7%] z-30 w-[21%] shadow-[0_28px_70px_rgba(0,0,0,0.22)]",
+      "right-[17%] top-[6%] z-30 w-[21%] rotate-2 rounded-xl ring-1 ring-black/10 shadow-[0_28px_70px_rgba(0,0,0,0.2)]",
   },
 ];
 
@@ -261,7 +261,45 @@ export default function HomePage() {
       <section className="studio-grid overflow-hidden border-b border-neutral-200 px-6 py-24 md:px-12">
         <div className="mx-auto max-w-6xl">
           {/* Desktop layered cluster matching reference */}
-          <div className="relative mx-auto hidden h-[560px] w-full max-w-5xl md:block">
+          <div className="relative mx-auto hidden h-[580px] w-full max-w-5xl md:block">
+            {/* Soft ambient glow & dashed viewfinder accents */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/4 top-1/4 h-72 w-72 rounded-full bg-sky-200/30 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-1/4 right-1/4 h-72 w-72 rounded-full bg-amber-100/40 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-10 inset-y-8 rounded-3xl border border-dashed border-neutral-300/70"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute left-8 top-6 font-mono text-xs text-neutral-400"
+            >
+              +
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-8 top-6 font-mono text-xs text-neutral-400"
+            >
+              +
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-6 left-8 font-mono text-xs text-neutral-400"
+            >
+              +
+            </span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-6 right-8 font-mono text-xs text-neutral-400"
+            >
+              +
+            </span>
+
             {/* Giant spaced editorial typography sandwiched at z-20 */}
             <p
               aria-hidden="true"
@@ -273,14 +311,14 @@ export default function HomePage() {
             {collageFrames.map((frame, index) => (
               <div
                 key={index}
-                className={`absolute overflow-hidden rounded-xs bg-neutral-100 transition duration-500 hover:z-40 hover:scale-[1.03] ${frame.className}`}
+                className={`absolute overflow-hidden transition duration-500 hover:z-40 hover:rotate-0 hover:scale-[1.04] ${frame.className}`}
               >
                 <Image
                   src={frame.src}
                   alt={frame.alt}
                   width={600}
                   height={800}
-                  className="aspect-[3/4] w-full object-cover"
+                  className="aspect-[3/4] w-full rounded-[inherit] object-cover"
                 />
               </div>
             ))}
