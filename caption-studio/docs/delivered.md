@@ -94,3 +94,14 @@ This document tracks every milestone and file delivered in `caption-studio`.
    - Highlights the active segment during playback, supports **click-to-seek** to jump directly to any timestamp, and supports **inline text editing**.
 3. **Frame-Accurate Sync (`src/components/VideoUploader.tsx`)**
    - Syncs `currentTime` via `requestAnimationFrame` + `onTimeUpdate`/`onSeeked` so captions switch cleanly on the exact frame.
+
+---
+
+## Day 6 — Caption Placement & Style Customization Studio
+**Status:** Completed
+
+### What Was Delivered
+1. **Caption Style Studio (`src/components/CaptionStyleControls.tsx`)**
+   - Live controls for **Placement** (`Top`, `Center`, `Bottom`), **Font Family** (`Sans`, `Serif`, `Mono`), **Font Size** (`16px`–`48px`), **Text & Background Colors**, **Background Opacity** (`0%`–`100%`), **Text Outline** toggle, and **Reset**.
+2. **2-Column Studio Workspace (`src/components/VideoUploader.tsx`)**
+   - Wired `captionStyle` state to both `CaptionOverlay` (live video preview) and `CaptionStyleControls`.

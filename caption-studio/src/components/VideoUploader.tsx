@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import CaptionList from "@/components/CaptionList";
 import CaptionOverlay from "@/components/CaptionOverlay";
+import CaptionStyleControls from "@/components/CaptionStyleControls";
 import {
   DEFAULT_CAPTION_STYLE,
   type CaptionSegment,
@@ -33,7 +34,9 @@ export default function VideoUploader() {
   const [transcriptText, setTranscriptText] = useState("");
   const [language, setLanguage] = useState<string | undefined>(undefined);
   const [segments, setSegments] = useState<CaptionSegment[]>([]);
-  const [captionStyle] = useState<CaptionStyle>(DEFAULT_CAPTION_STYLE);
+  const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(
+    DEFAULT_CAPTION_STYLE
+  );
 
   useEffect(() => {
     return () => {
@@ -353,39 +356,46 @@ export default function VideoUploader() {
           )}
 
           {hasCaptions && (
-            <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-4">
-                <div>
-                  <h3 className="text-base font-semibold text-[#111111]">
-                    Caption Timeline &amp; Editor
-                  </h3>
-                  <p className="mt-0.5 text-xs text-neutral-500">
-                    Click any timestamp to jump to that frame, or edit caption
-                    text inline.
-                    {language ? ` · Language: ${language.toUpperCase()}` : ""}
-                  </p>
+            <div className="grid gap-6 lg:grid-cols-[1.25fr_0.95fr]">
+              <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-4">
+                  <div>
+                    <h3 className="text-base font-semibold text-[#111111]">
+                      Caption Timeline &amp; Editor
+                    </h3>
+                    <p className="mt-0.5 text-xs text-neutral-500">
+                      Click any timestamp to jump to that frame, or edit caption
+                      text inline.
+                      {language ? ` · Language: ${language.toUpperCase()}` : ""}
+                    </p>
+                  </div>
+                </div>
+
+                {transcriptText && (
+                  <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
+                    <p className="font-mono text-[11px] font-semibold tracking-wider text-neutral-500 uppercase">
+                      Full Transcript
+                    </p>
+                    <p className="mt-1.5 text-sm leading-relaxed text-neutral-700">
+                      {transcriptText}
+                    </p>
+                  </div>
+                )}
+
+                <div className="mt-5">
+                  <CaptionList
+                    segments={segments}
+                    activeSegmentId={activeSegment?.id ?? null}
+                    onSeek={handleSeek}
+                    onUpdateText={handleUpdateSegmentText}
+                  />
                 </div>
               </div>
 
-              {transcriptText && (
-                <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
-                  <p className="font-mono text-[11px] font-semibold tracking-wider text-neutral-500 uppercase">
-                    Full Transcript
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-neutral-700">
-                    {transcriptText}
-                  </p>
-                </div>
-              )}
-
-              <div className="mt-5">
-                <CaptionList
-                  segments={segments}
-                  activeSegmentId={activeSegment?.id ?? null}
-                  onSeek={handleSeek}
-                  onUpdateText={handleUpdateSegmentText}
-                />
-              </div>
+              <CaptionStyleControls
+                style={captionStyle}
+                onChange={setCaptionStyle}
+              />
             </div>
           )}
         </div>
