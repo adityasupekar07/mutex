@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CaptionList from "@/components/CaptionList";
 import CaptionOverlay from "@/components/CaptionOverlay";
 import CaptionStyleControls from "@/components/CaptionStyleControls";
+import PublishModal from "@/components/PublishModal";
 import type { ProjectRecord } from "@/lib/db";
 import { segmentsToSrt } from "@/lib/srt";
 import {
@@ -34,6 +35,7 @@ export default function VideoUploader() {
 
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [publishOpen, setPublishOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [activeProjectId, setActiveProjectId] = useState<string | undefined>(
@@ -543,6 +545,15 @@ export default function VideoUploader() {
                       )}
                       {isExporting ? "Rendering MP4..." : "Export MP4"}
                     </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setPublishOpen(true)}
+                      disabled={segments.length === 0}
+                      className="rounded-full border border-sky-300 bg-sky-50 px-4 py-1.5 text-xs font-semibold text-sky-800 transition hover:bg-sky-100 disabled:opacity-50"
+                    >
+                      Publish YT / IG
+                    </button>
                   </div>
                 </div>
 
@@ -635,6 +646,14 @@ export default function VideoUploader() {
           </div>
         </div>
       )}
+      <PublishModal
+        open={publishOpen}
+        defaultTitle={video?.file.name.replace(/\.[^.]+$/, "") || "Captioned Reel"}
+        transcriptText={transcriptText}
+        isExporting={isExporting}
+        onClose={() => setPublishOpen(false)}
+        onExportMp4={handleExportMp4}
+      />
     </section>
   );
 }
