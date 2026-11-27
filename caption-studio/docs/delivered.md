@@ -32,3 +32,4 @@ This document tracks every milestone and file delivered in `caption-studio`.
    - Studio grid hero with floating `AI Caption Mode` toggle, status notification pill, dashed selection bounding box with corner handles, colorful cursor-tag pills (`Whisper AI`, `Frame Sync`, `Font & Placement`, `YouTube & Reels`), and floating preview cards.
 5. **100% Light Theme Across Auth & Dashboard (`src/components/AuthForm.tsx`, `src/app/dashboard/page.tsx`, `src/components/VideoUploader.tsx`)**
    - Migrated all pages and components — including `VideoUploader.tsx` — to the bright Light Studio Canvas theme while preserving all existing validation, upload, preview, and remove behavior.
+   - Added a blurred light dashboard backdrop behind both `/login` and `/register` auth cards.

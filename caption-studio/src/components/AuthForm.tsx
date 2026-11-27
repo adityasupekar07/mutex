@@ -46,8 +46,56 @@ export default function AuthForm({ mode }: AuthFormProps) {
   }
 
   return (
-    <main className="studio-grid flex min-h-screen items-center justify-center px-4 py-12 text-[#111111]">
-      <section className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-8 shadow-[0_12px_40px_rgba(0,0,0,0.06)]">
+    <main className="studio-grid relative flex min-h-screen items-center justify-center overflow-hidden bg-white px-4 py-12 text-[#111111]">
+      {/* Blurred Light Dashboard Backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 select-none overflow-hidden"
+      >
+        <div className="studio-grid min-h-screen scale-105 opacity-80 blur-[6px]">
+          <div className="flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 md:px-12">
+            <div className="flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
+                CS
+              </span>
+              <span>captionstudio</span>
+            </div>
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+              Studio Ready
+            </span>
+          </div>
+
+          <div className="mx-auto max-w-6xl px-6 py-12 md:px-12">
+            <div className="inline-block rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-semibold text-neutral-600">
+              Your Studio Workspace
+            </div>
+
+            <p className="mt-4 text-4xl font-bold tracking-tight text-[#111111] md:text-5xl">
+              Turn videos into captioned content.
+            </p>
+
+            <div className="mt-10 rounded-2xl border border-neutral-200 bg-white p-7 shadow-sm">
+              <div className="rounded-2xl border-2 border-dashed border-neutral-300 bg-neutral-50/70 p-12 text-center">
+                <p className="text-xl font-semibold text-[#111111]">
+                  Upload your video
+                </p>
+                <p className="mt-2 text-sm text-neutral-500">
+                  MP4, WebM, or MOV · Maximum 100 MB
+                </p>
+                <span className="mt-5 inline-block rounded-full bg-[#111111] px-6 py-3 text-sm font-semibold text-white">
+                  Choose video
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Soft frosted light veil */}
+        <div className="fixed inset-0 bg-white/45 backdrop-blur-sm" />
+      </div>
+
+      {/* Centered Auth Card */}
+      <section className="relative z-10 w-full max-w-md rounded-2xl border border-neutral-200/90 bg-white/95 p-8 shadow-[0_20px_60px_rgba(0,0,0,0.12)] backdrop-blur-md">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
@@ -88,7 +136,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
-                className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
+                className="w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
               />
             </div>
           )}
@@ -107,7 +155,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
             />
           </div>
 
@@ -125,7 +173,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50/60 px-4 py-3 text-sm text-[#111111] outline-none transition focus:border-[#111111] focus:bg-white"
             />
           </div>
 
