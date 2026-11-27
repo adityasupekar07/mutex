@@ -1,133 +1,144 @@
 import Link from "next/link";
 
-const footerGroups = [
+const footerColumns = [
   {
-    heading: "Studio",
+    heading: "Products",
     links: [
-      { label: "Overview", href: "/" },
-      { label: "Workspace", href: "/dashboard" },
-      { label: "Caption Editor", href: "/dashboard" },
-      { label: "Font & Placement", href: "/#features" },
-      { label: "MP4 Burn-in", href: "/#workflow" },
-      { label: "SRT Export", href: "/#workflow" },
-    ],
-  },
-  {
-    heading: "Platform",
-    links: [
-      { label: "Whisper AI", href: "/#features" },
-      { label: "Frame Sync", href: "/#features" },
-      { label: "YouTube Shorts", href: "/#workflow" },
-      { label: "Instagram Reels", href: "/#workflow" },
-      { label: "Sign in", href: "/login" },
+      { label: "AI Captions", href: "/dashboard", isNew: true },
+      { label: "Frame Sync", href: "/#features", isNew: false },
+      { label: "Style Studio", href: "/#workflow", isNew: false },
+      { label: "MP4 & SRT Export", href: "/#workflow", isNew: true },
+      { label: "Changelog", href: "/#features", isNew: false },
     ],
   },
   {
     heading: "Resources",
     links: [
-      { label: "Workflow", href: "/#workflow" },
-      { label: "Get Started", href: "/register" },
-      { label: "Updates", href: "/#features" },
-      { label: "FAQs", href: "/#features" },
-      { label: "Status", href: "/dashboard" },
+      { label: "Workflow", href: "/#workflow", isNew: false },
+      { label: "Architecture", href: "/#features", isNew: false },
+      { label: "YouTube Shorts", href: "/dashboard", isNew: false },
+      { label: "Instagram Reels", href: "/dashboard", isNew: false },
+      { label: "Help center", href: "/register", isNew: false },
     ],
   },
   {
     heading: "Company",
     links: [
-      { label: "About", href: "/" },
-      { label: "Contact", href: "/register" },
-      { label: "Support", href: "/dashboard" },
-      { label: "Brand kit", href: "/" },
-    ],
-  },
-  {
-    heading: "Legal",
-    links: [
-      { label: "Terms", href: "/" },
-      { label: "Privacy", href: "/" },
-      { label: "Security", href: "/" },
-      { label: "Open source", href: "/" },
-    ],
-  },
-  {
-    heading: "Socials",
-    links: [
-      { label: "YouTube", href: "https://youtube.com" },
-      { label: "Instagram", href: "https://instagram.com" },
-      { label: "X", href: "https://x.com" },
-      { label: "GitHub", href: "https://github.com" },
+      { label: "About", href: "/", isNew: false },
+      { label: "Open studio", href: "/dashboard", isNew: false },
+      { label: "Sign in", href: "/login", isNew: false },
+      { label: "Create account", href: "/register", isNew: false },
     ],
   },
 ];
 
 export default function Footer() {
   return (
-    <footer className="border-t border-neutral-200 bg-white px-6 py-16 md:px-12 md:py-20">
+    <footer className="sticky bottom-0 z-0 overflow-hidden bg-[#111111] px-6 pt-20 text-white md:px-12 md:pt-24">
       <div className="mx-auto max-w-6xl">
-        <div className="grid gap-12 lg:grid-cols-[1.15fr_2fr]">
-          {/* Left Brand Column */}
+        {/* Top Row: Brand + 3 Columns */}
+        <div className="grid gap-12 md:grid-cols-[1.4fr_2fr]">
           <div>
             <Link
               href="/"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white"
-              aria-label="Caption Studio Home"
+              className="text-xl font-bold tracking-tight text-white"
             >
-              CS
+              Caption Studio
             </Link>
-
-            <p className="mt-5 text-sm text-neutral-600">
-              <span className="font-semibold text-[#111111]">
-                Caption Studio
-              </span>{" "}
-              — AI for video creators
-            </p>
-
-            <div className="mt-3 inline-flex items-center gap-2 text-xs text-neutral-500">
-              <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-orange-500 font-mono text-[10px] font-bold text-white">
-                W
-              </span>
-              <span>Powered by Whisper &amp; FFmpeg</span>
-            </div>
           </div>
 
-          {/* Right 3x2 Link Grid */}
-          <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-3">
-            {footerGroups.map((group) => (
-              <div key={group.heading}>
-                <h3 className="text-xs font-medium text-neutral-400">
-                  {group.heading}
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            {footerColumns.map((column) => (
+              <div key={column.heading}>
+                <h3 className="text-xs font-medium text-neutral-500">
+                  {column.heading}
                 </h3>
-                <ul className="mt-4 space-y-2.5">
-                  {group.links.map((link) => {
-                    const isExternal = link.href.startsWith("http");
-                    return (
-                      <li key={link.label}>
-                        {isExternal ? (
-                          <a
-                            href={link.href}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-sm text-[#111111] transition hover:text-neutral-500"
-                          >
-                            {link.label}
-                          </a>
-                        ) : (
-                          <Link
-                            href={link.href}
-                            className="text-sm text-[#111111] transition hover:text-neutral-500"
-                          >
-                            {link.label}
-                          </Link>
-                        )}
-                      </li>
-                    );
-                  })}
+                <ul className="mt-4 space-y-3">
+                  {column.links.map((link) => (
+                    <li key={link.label} className="flex items-center gap-2">
+                      <Link
+                        href={link.href}
+                        className="text-sm font-medium text-neutral-200 transition hover:text-white"
+                      >
+                        {link.label}
+                      </Link>
+                      {link.isNew && (
+                        <span className="rounded-full bg-neutral-800 px-2 py-0.5 text-[10px] font-medium text-neutral-300">
+                          New
+                        </span>
+                      )}
+                    </li>
+                  ))}
                 </ul>
               </div>
             ))}
           </div>
         </div>
+
+        {/* Middle Copyright & Legal Bar */}
+        <div className="mt-20 flex flex-wrap items-center justify-between gap-4 border-t border-neutral-800/80 pt-8 text-xs text-neutral-400">
+          <p>© Caption Studio 2026.</p>
+
+          <div className="flex flex-wrap items-center gap-6">
+            <div className="flex items-center gap-5">
+              <Link href="/" className="transition hover:text-white">
+                Privacy
+              </Link>
+              <Link href="/" className="transition hover:text-white">
+                Terms
+              </Link>
+              <Link href="/" className="transition hover:text-white">
+                Security
+              </Link>
+            </div>
+
+            <div className="flex items-center gap-4 border-l border-neutral-800 pl-5 text-neutral-300">
+              <a
+                href="https://youtube.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="YouTube"
+                className="transition hover:text-white"
+              >
+                <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+                </svg>
+              </a>
+              <a
+                href="https://x.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="X"
+                className="transition hover:text-white"
+              >
+                <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24">
+                  <path d="M18.2 2.25h3.3l-7.2 8.23 8.5 11.27h-6.6l-5.2-6.8-6 6.8H1.7l7.7-8.8L1.2 2.25H8l4.7 6.2 5.5-6.2zm-1.2 17.5h1.8L7.1 4.1H5.2l11.8 15.65z" />
+                </svg>
+              </a>
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Instagram"
+                className="transition hover:text-white"
+              >
+                <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24">
+                  <path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9zm9.75 1.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Giant Cropped Background Wordmark */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none mt-10 select-none overflow-hidden text-center leading-none"
+      >
+        <p className="-mb-6 text-[15vw] font-bold tracking-tighter text-[#1D1D1D] sm:-mb-10">
+          CaptionStudio
+        </p>
       </div>
     </footer>
   );

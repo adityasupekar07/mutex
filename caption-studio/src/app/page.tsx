@@ -8,8 +8,10 @@ import Footer from "@/components/Footer";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-white text-[#111111]">
-      <Navbar />
+    <div className="min-h-screen bg-[#111111] text-[#111111]">
+      {/* Main Light Page Curtain (slides up to reveal dark Footer) */}
+      <div className="relative z-10 rounded-b-[32px] bg-white shadow-[0_24px_60px_rgba(0,0,0,0.22)]">
+        <Navbar />
 
       {/* Interactive Light Studio Canvas Hero */}
       <section className="studio-grid relative overflow-hidden border-b border-neutral-200 px-6 pb-24 pt-16 md:px-12 md:pb-32 md:pt-24">
@@ -262,7 +264,37 @@ export default function HomePage() {
         </div>
       </section>
 
-      <PipelineDiagram />
+        <PipelineDiagram />
+
+        {/* Pre-Footer Centered CTA (matches Mobbin curtain-reveal transition) */}
+        <section className="rounded-b-[32px] bg-white px-6 py-24 text-center md:px-12 md:py-32">
+          <div className="mx-auto max-w-2xl">
+            <h2 className="text-4xl font-bold tracking-tight text-[#111111] sm:text-5xl">
+              Find your frame.
+              <br />
+              Caption what&apos;s next.
+            </h2>
+            <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-neutral-500 sm:text-base">
+              Upload any video, match subtitles to every frame, and export
+              ready-to-publish reels in seconds.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/register"
+                className="rounded-full bg-[#111111] px-6 py-3 text-sm font-semibold text-white transition hover:bg-neutral-800"
+              >
+                Start for free
+              </Link>
+              <Link
+                href="/dashboard"
+                className="rounded-full bg-neutral-100 px-6 py-3 text-sm font-semibold text-[#111111] transition hover:bg-neutral-200"
+              >
+                Open studio →
+              </Link>
+            </div>
+          </div>
+        </section>
+      </div>
 
       <Footer />
     </div>
