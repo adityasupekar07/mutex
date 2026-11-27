@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { getCurrentUser } from "@/lib/auth";
@@ -79,8 +82,10 @@ export async function POST(req: Request) {
       const inputPath = path.join(tempDir, `input${ext}`);
       const audioPath = path.join(tempDir, "audio.mp3");
 
-      const bytes = Buffer.from(await uploaded.arrayBuffer());
-      await fsp.writeFile(inputPath, bytes);
+      await pipeline(
+        Readable.fromWeb(uploaded.stream() as unknown as WebReadableStream),
+        fs.createWriteStream(inputPath)
+      );
 
       await extractAudioToMp3(inputPath, audioPath);
 

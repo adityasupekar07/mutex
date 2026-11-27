@@ -91,7 +91,8 @@ export async function setSessionCookie(userId: string): Promise<void> {
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure:
+      process.env.COOKIE_SECURE === "true" || process.env.VERCEL === "1",
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
   });
