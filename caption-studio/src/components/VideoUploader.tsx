@@ -533,7 +533,23 @@ export default function VideoUploader() {
                 </video>
 
                 {showOverlay && (
-                  <CaptionOverlay segment={activeSegment} style={captionStyle} />
+                  <CaptionOverlay
+                    segment={activeSegment}
+                    style={captionStyle}
+                    onPositionChange={({ horizontalOffset, verticalOffset }) =>
+                      setCaptionStyle((prev) => ({
+                        ...prev,
+                        horizontalOffset,
+                        verticalOffset,
+                        position:
+                          verticalOffset < 30
+                            ? "top"
+                            : verticalOffset > 70
+                              ? "bottom"
+                              : "center",
+                      }))
+                    }
+                  />
                 )}
               </div>
 

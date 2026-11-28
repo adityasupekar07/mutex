@@ -38,6 +38,7 @@ export const captionStyleSchema = z.object({
   backgroundOpacity: z.number().min(0).max(1).finite(),
   position: z.enum(["top", "center", "bottom"]),
   verticalOffset: z.number().min(0).max(100).finite(),
+  horizontalOffset: z.number().min(0).max(100).finite().optional(),
   outline: z.boolean(),
 });
 

@@ -227,7 +227,8 @@ def main():
 
     position = style.get("position", "bottom")
     align = style.get("textAlign", "center")
-    v_offset = float(style.get("verticalOffset", 88))
+    v_offset = float(style.get("verticalOffset", 84))
+    h_offset = float(style.get("horizontalOffset", 50))
 
     dummy = Image.new("RGBA", (10, 10), (0, 0, 0, 0))
     dummy_draw = ImageDraw.Draw(dummy)
@@ -286,19 +287,10 @@ def main():
             )
             cur_y += lh + line_gap
 
-        if align == "left":
-            x = int(round(width * 0.06))
-        elif align == "right":
-            x = max(0, width - box_w - int(round(width * 0.06)))
-        else:
-            x = max(0, (width - box_w) // 2)
-
-        if position == "top":
-            y = max(0, min(height - box_h, int(round((v_offset / 100.0) * height))))
-        elif position == "center":
-            y = max(0, (height - box_h) // 2)
-        else:
-            y = max(0, min(height - box_h, int(round((v_offset / 100.0) * height)) - box_h))
+        cx = int(round((h_offset / 100.0) * width))
+        cy = int(round((v_offset / 100.0) * height))
+        x = max(0, min(width - box_w, cx - box_w // 2))
+        y = max(0, min(height - box_h, cy - box_h // 2))
 
         out_file = os.path.join(out_dir, f"cap_{idx}.png")
         img.save(out_file, "PNG")

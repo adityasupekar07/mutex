@@ -26,6 +26,7 @@ export type CaptionStyle = {
   backgroundOpacity: number; // 0 to 1
   position: "top" | "center" | "bottom";
   verticalOffset: number; // % from top (5 to 90)
+  horizontalOffset?: number; // % from left (8 to 92)
   outline: boolean;
 };
 
@@ -42,6 +43,7 @@ export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
   backgroundOpacity: 0.75,
   position: "bottom",
   verticalOffset: 84,
+  horizontalOffset: 50,
   outline: true,
 };
 

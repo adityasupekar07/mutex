@@ -97,6 +97,9 @@ Style: Default,${fontName},${Math.round(style.fontSize * 1.4)},${primaryColour},
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`;
 
+  const posX = Math.round(((style.horizontalOffset ?? 50) / 100) * 1280);
+  const posY = Math.round((style.verticalOffset / 100) * playResY);
+
   const events = segments
     .filter((seg) => seg.text.trim().length > 0)
     .map((seg) => {
@@ -105,7 +108,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`
       const rawText = style.uppercase
         ? seg.text.trim().toUpperCase()
         : seg.text.trim();
-      return `Dialogue: 0,${start},${end},Default,,0,0,0,,${escapeAssText(rawText)}`;
+      return `Dialogue: 0,${start},${end},Default,,0,0,0,,{\\an5\\pos(${posX},${posY})}${escapeAssText(rawText)}`;
     });
 
   return `${header}\n${events.join("\n")}\n`;

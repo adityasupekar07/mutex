@@ -8,6 +8,11 @@ import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { getCurrentUser } from "@/lib/auth";
 import {
+  chunkSegmentsToShortCues,
+  wordsToShortCues,
+  type WhisperWord,
+} from "@/lib/captions/chunk";
+import {
   extractAudioToMp3,
   NoAudioStreamError,
   withTempDir,
@@ -104,14 +109,16 @@ async function transcribeWithOpenRouter(
   return {
     text: parsed.text ?? "",
     language: parsed.language,
-    segments: (parsed.segments ?? [])
-      .map((seg, idx) => ({
-        id: typeof seg.id === "number" ? seg.id : idx,
-        start: Number(seg.start ?? 0),
-        end: Number(seg.end ?? 0),
-        text: (seg.text ?? "").trim(),
-      }))
-      .filter((seg) => seg.text.length > 0),
+    segments: chunkSegmentsToShortCues(
+      (parsed.segments ?? [])
+        .map((seg, idx) => ({
+          id: typeof seg.id === "number" ? seg.id : idx,
+          start: Number(seg.start ?? 0),
+          end: Number(seg.end ?? 0),
+          text: (seg.text ?? "").trim(),
+        }))
+        .filter((seg) => seg.text.length > 0)
+    ),
   };
 }
 
@@ -203,27 +210,36 @@ export async function POST(req: Request) {
         model:
           provider.kind === "groq" ? "whisper-large-v3-turbo" : "whisper-1",
         response_format: "verbose_json",
-        timestamp_granularities: ["segment"],
+        timestamp_granularities: ["word", "segment"],
       });
 
-      const rawSegments =
-        (transcription as unknown as {
-          segments?: Array<{
-            id?: number;
-            start?: number;
-            end?: number;
-            text?: string;
-          }>;
-        }).segments ?? [];
+      const verboseResult = transcription as unknown as {
+        words?: WhisperWord[];
+        segments?: Array<{
+          id?: number;
+          start?: number;
+          end?: number;
+          text?: string;
+        }>;
+      };
 
-      const segments: CaptionSegment[] = rawSegments
-        .map((seg, idx) => ({
-          id: typeof seg.id === "number" ? seg.id : idx,
-          start: typeof seg.start === "number" ? seg.start : 0,
-          end: typeof seg.end === "number" ? seg.end : 0,
-          text: (seg.text ?? "").trim(),
-        }))
-        .filter((seg) => seg.text.length > 0);
+      const rawWords = verboseResult.words ?? [];
+      const rawSegments = verboseResult.segments ?? [];
+
+      const segments: CaptionSegment[] =
+        rawWords.length > 0
+          ? wordsToShortCues(rawWords, 3)
+          : chunkSegmentsToShortCues(
+              rawSegments
+                .map((seg, idx) => ({
+                  id: typeof seg.id === "number" ? seg.id : idx,
+                  start: typeof seg.start === "number" ? seg.start : 0,
+                  end: typeof seg.end === "number" ? seg.end : 0,
+                  text: (seg.text ?? "").trim(),
+                }))
+                .filter((seg) => seg.text.length > 0),
+              3
+            );
 
       const verboseMeta = transcription as unknown as {
         language?: string;
