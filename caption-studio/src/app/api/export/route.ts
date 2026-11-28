@@ -7,7 +7,9 @@ import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { NextResponse } from "next/server";
 import { segmentsToAss } from "@/lib/ass";
 import { getCurrentUser } from "@/lib/auth";
+import { toErrorResponse } from "@/lib/errors/http";
 import { burnSubtitlesIntoVideo, withTempDir } from "@/lib/ffmpeg";
+import { runWithRequestContext } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyVideoUpload } from "@/lib/security/file-signature";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
@@ -22,6 +24,7 @@ import {
 } from "@/types/captions";
 
 export async function POST(req: Request) {
+  return runWithRequestContext(req, async () => {
   try {
     const originErr = verifyTrustedOrigin(req);
     if (originErr) return originErr;
@@ -135,10 +138,10 @@ export async function POST(req: Request) {
       },
     });
   } catch (error) {
-    console.error("Export route error:", error);
-    return NextResponse.json(
-      { error: "Failed to render burned-in video. Please try again." },
-      { status: 500 }
+    return toErrorResponse(
+      error,
+      "Failed to render burned-in video. Please try again."
     );
   }
+  });
 }

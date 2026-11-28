@@ -73,17 +73,93 @@ export async function extractAudioToMp3(
 }
 
 let assFilterSupportPromise: Promise<boolean> | null = null;
+let ffmpegBinPromise: Promise<string> | null = null;
+let ffprobeBinPromise: Promise<string> | null = null;
+let pythonPillowBinPromise: Promise<string> | null = null;
+
+async function resolveExecutable(candidates: string[]): Promise<string> {
+  for (const bin of candidates) {
+    if (!bin) continue;
+    try {
+      await execFileAsync(bin, ["-version"], { timeout: 5_000 });
+      return bin;
+    } catch {
+      // Try next candidate
+    }
+  }
+  return candidates[candidates.length - 1] ?? "ffmpeg";
+}
+
+async function getFfmpegBin(): Promise<string> {
+  if (!ffmpegBinPromise) {
+    ffmpegBinPromise = resolveExecutable([
+      process.env.FFMPEG_BIN ?? "",
+      "/opt/homebrew/bin/ffmpeg",
+      "/usr/local/bin/ffmpeg",
+      "ffmpeg",
+    ]);
+  }
+  return ffmpegBinPromise;
+}
+
+async function getFfprobeBin(): Promise<string> {
+  if (!ffprobeBinPromise) {
+    ffprobeBinPromise = resolveExecutable([
+      process.env.FFPROBE_BIN ?? "",
+      "/opt/homebrew/bin/ffprobe",
+      "/usr/local/bin/ffprobe",
+      "ffprobe",
+    ]);
+  }
+  return ffprobeBinPromise;
+}
+
+async function getPythonWithPillow(): Promise<string> {
+  if (!pythonPillowBinPromise) {
+    pythonPillowBinPromise = (async () => {
+      const candidates = [
+        process.env.PYTHON_BIN ?? "",
+        "/opt/anaconda3/bin/python3",
+        "/opt/homebrew/bin/python3",
+        "/usr/local/bin/python3",
+        "python3",
+        "/usr/bin/python3",
+      ].filter(Boolean);
+
+      for (const bin of candidates) {
+        try {
+          await execFileAsync(bin, ["-c", "import PIL"], { timeout: 5_000 });
+          return bin;
+        } catch {
+          // Try next Python binary
+        }
+      }
+      throw new Error(
+        "No Python 3 environment with Pillow (PIL) found for caption rendering."
+      );
+    })();
+  }
+  return pythonPillowBinPromise;
+}
 
 /**
  * Detects once whether the local FFmpeg binary includes the libass `ass` filter.
  */
 async function hasAssFilter(): Promise<boolean> {
   if (!assFilterSupportPromise) {
-    assFilterSupportPromise = execFileAsync("ffmpeg", ["-hide_banner", "-filters"], {
-      timeout: 10_000,
-    })
-      .then(({ stdout }) => /\bass\b/.test(stdout))
-      .catch(() => false);
+    assFilterSupportPromise = (async () => {
+      try {
+        const ffmpeg = await getFfmpegBin();
+        const { stdout } = await execFileAsync(
+          ffmpeg,
+          ["-hide_banner", "-filters"],
+          { timeout: 10_000 }
+        );
+        return /\bass\b/.test(stdout);
+      } catch {
+        return false;
+      }
+    })();
   }
   return assFilterSupportPromise;
 }
@@ -94,19 +170,20 @@ interface VideoStreamInfo {
 }
 
 /**
- * Probes the input video's display dimensions via ffprobe.
+ * Probes the input video's display dimensions (accounting for rotation) via ffprobe.
  */
 async function probeVideoDimensions(videoPath: string): Promise<VideoStreamInfo> {
   try {
+    const ffprobe = await getFfprobeBin();
     const { stdout } = await execFileAsync(
-      "ffprobe",
+      ffprobe,
       [
         "-v",
         "error",
         "-select_streams",
         "v:0",
         "-show_entries",
-        "stream=width,height",
+        "stream=width,height:stream_side_data=rotation",
         "-of",
         "json",
         videoPath,
@@ -114,11 +191,22 @@ async function probeVideoDimensions(videoPath: string): Promise<VideoStreamInfo>
       { timeout: 15_000 }
     );
     const parsed = JSON.parse(stdout) as {
-      streams?: Array<{ width?: number; height?: number }>;
+      streams?: Array<{
+        width?: number;
+        height?: number;
+        side_data_list?: Array<{ rotation?: number }>;
+      }>;
     };
     const stream = parsed.streams?.[0];
     if (stream?.width && stream?.height) {
-      return { width: stream.width, height: stream.height };
+      const rotation = Math.abs(stream.side_data_list?.[0]?.rotation ?? 0);
+      const isSwapped = rotation === 90 || rotation === 270;
+      const rawW = isSwapped ? stream.height : stream.width;
+      const rawH = isSwapped ? stream.width : stream.height;
+      return {
+        width: rawW - (rawW % 2),
+        height: rawH - (rawH % 2),
+      };
     }
   } catch {
     // Fallback to 720p dimensions if ffprobe fails.
@@ -346,6 +434,8 @@ export async function burnSubtitlesIntoVideo(
   outputPath: string,
   options?: { segments?: CaptionSegment[]; style?: CaptionStyle }
 ): Promise<void> {
+  const ffmpeg = await getFfmpegBin();
+
   if (await hasAssFilter()) {
     const escapedAssPath = assPath
       .replace(/\\/g, "\\\\")
@@ -353,7 +443,7 @@ export async function burnSubtitlesIntoVideo(
       .replace(/'/g, "\\'");
 
     await execFileAsync(
-      "ffmpeg",
+      ffmpeg,
       [
         "-y",
         "-i",
@@ -392,6 +482,7 @@ export async function burnSubtitlesIntoVideo(
 
   let overlays: RenderedOverlay[] = [];
   if (segments.length > 0 && style) {
+    const pythonBin = await getPythonWithPillow();
     const payloadPath = path.join(workDir, "captions.json");
     const scriptPath = path.join(workDir, "render_captions.py");
     await fs.writeFile(
@@ -402,7 +493,7 @@ export async function burnSubtitlesIntoVideo(
     await fs.writeFile(scriptPath, RENDER_CAPTIONS_PY, "utf8");
 
     const { stdout } = await execFileAsync(
-      "python3",
+      pythonBin,
       [scriptPath, payloadPath, workDir],
       { timeout: 60_000, maxBuffer: 1024 * 1024 * 8 }
     );
@@ -411,11 +502,13 @@ export async function burnSubtitlesIntoVideo(
 
   if (overlays.length === 0) {
     await execFileAsync(
-      "ffmpeg",
+      ffmpeg,
       [
         "-y",
         "-i",
         videoPath,
+        "-vf",
+        "scale=trunc(iw/2)*2:trunc(ih/2)*2",
         "-map",
         "0:v:0",
         "-map",
@@ -444,7 +537,7 @@ export async function burnSubtitlesIntoVideo(
   const concatPath = path.join(workDir, "captions.ffconcat");
 
   await execFileAsync(
-    "ffmpeg",
+    ffmpeg,
     [
       "-y",
       "-i",
@@ -456,7 +549,7 @@ export async function burnSubtitlesIntoVideo(
       "-i",
       concatPath,
       "-filter_complex",
-      "[0:v][1:v]overlay=0:0:eof_action=pass[vout]",
+      `[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2[base];[base][1:v]overlay=0:0:eof_action=pass[vout]`,
       "-map",
       "[vout]",
       "-map",
