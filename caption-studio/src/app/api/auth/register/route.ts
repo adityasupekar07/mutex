@@ -6,12 +6,15 @@ import {
   findUserByEmail,
 } from "@/lib/db";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
+import { toErrorResponse } from "@/lib/errors/http";
+import { runWithRequestContext } from "@/lib/logger";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
 import { registerSchema } from "@/lib/validation/schemas";
 
 export async function POST(req: Request) {
-  try {
+  return runWithRequestContext(req, async () => {
+    try {
     const originErr = verifyTrustedOrigin(req);
     if (originErr) return originErr;
 
@@ -64,10 +67,7 @@ export async function POST(req: Request) {
         { status: 409 }
       );
     }
-    console.error("Register error:", error);
-    return NextResponse.json(
-      { error: "Unable to create account. Please try again." },
-      { status: 500 }
-    );
+    return toErrorResponse(error, "Unable to create account. Please try again.");
   }
+  });
 }
