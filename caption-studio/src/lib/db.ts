@@ -10,6 +10,7 @@ export type DbUser = {
   email: string;
   password_hash: string;
   created_at: string;
+  tokenVersion?: number;
 };
 
 export type ProjectRecord = {
@@ -67,6 +68,7 @@ export async function createUser(input: {
       email: normalizedEmail,
       password_hash: input.passwordHash,
       created_at: createdAt,
+      tokenVersion: 0,
     });
   } catch (error) {
     if (error instanceof MongoServerError && error.code === 11000) {
@@ -80,7 +82,13 @@ export async function createUser(input: {
     name: cleanName,
     email: normalizedEmail,
     created_at: createdAt,
+    tokenVersion: 0,
   };
+}
+
+export async function incrementUserTokenVersion(userId: string): Promise<void> {
+  const users = await getUsersCollection();
+  await users.updateOne({ id: userId }, { $inc: { tokenVersion: 1 } });
 }
 
 export async function listProjectsByUser(

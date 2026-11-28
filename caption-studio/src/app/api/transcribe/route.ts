@@ -13,16 +13,11 @@ import {
   withTempDir,
 } from "@/lib/ffmpeg";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { verifyVideoUpload } from "@/lib/security/file-signature";
+import { verifyTrustedOrigin } from "@/lib/security/origin";
 import type { CaptionSegment, TranscriptionResponse } from "@/types/captions";
 
-const MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100 MB
 const MAX_WHISPER_AUDIO_BYTES = 25 * 1024 * 1024; // 25 MB Whisper limit
-
-const MIME_TO_EXT: Record<string, string> = {
-  "video/mp4": ".mp4",
-  "video/webm": ".webm",
-  "video/quicktime": ".mov",
-};
 
 function getTranscriptionProvider() {
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
@@ -122,6 +117,9 @@ async function transcribeWithOpenRouter(
 
 export async function POST(req: Request) {
   try {
+    const originErr = verifyTrustedOrigin(req);
+    if (originErr) return originErr;
+
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json(
@@ -159,27 +157,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const ext = MIME_TO_EXT[uploaded.type];
-    if (!ext) {
-      return NextResponse.json(
-        { error: "Unsupported file type. Please upload an MP4, WebM, or MOV video." },
-        { status: 400 }
-      );
+    const sig = await verifyVideoUpload(uploaded);
+    if (!sig.ok) {
+      return NextResponse.json({ error: sig.error }, { status: 400 });
     }
-
-    if (uploaded.size === 0) {
-      return NextResponse.json(
-        { error: "The uploaded file is empty." },
-        { status: 400 }
-      );
-    }
-
-    if (uploaded.size > MAX_VIDEO_BYTES) {
-      return NextResponse.json(
-        { error: "Video exceeds the 100 MB maximum upload limit." },
-        { status: 413 }
-      );
-    }
+    const ext = sig.ext;
 
     const result: TranscriptionResponse = await withTempDir(async (tempDir) => {
       const inputPath = path.join(tempDir, `input${ext}`);

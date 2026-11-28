@@ -7,9 +7,14 @@ import {
 } from "@/lib/db";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { verifyTrustedOrigin } from "@/lib/security/origin";
+import { registerSchema } from "@/lib/validation/schemas";
 
 export async function POST(req: Request) {
   try {
+    const originErr = verifyTrustedOrigin(req);
+    if (originErr) return originErr;
+
     const rl = checkRateLimit(
       `register:${getClientIp(req)}`,
       10,
@@ -21,36 +26,18 @@ export async function POST(req: Request) {
         { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
       );
     }
-    const body = (await req.json()) as {
-      name?: string;
-      email?: string;
-      password?: string;
-    };
 
-    const name = body.name?.trim() ?? "";
-    const email = body.email?.trim().toLowerCase() ?? "";
-    const password = body.password ?? "";
-
-    if (!name) {
+    const parsed = registerSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Please enter your name." },
+        { error: parsed.error.issues[0]?.message ?? "Invalid registration data." },
         { status: 400 }
       );
     }
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json(
-        { error: "Please enter a valid email address." },
-        { status: 400 }
-      );
-    }
-
-    if (password.length < 6) {
-      return NextResponse.json(
-        { error: "Password must contain at least 6 characters." },
-        { status: 400 }
-      );
-    }
+    const name = parsed.data.name;
+    const email = parsed.data.email.toLowerCase();
+    const password = parsed.data.password;
 
     const existing = await findUserByEmail(email);
     if (existing) {

@@ -9,6 +9,7 @@ export type MongoUserDoc = {
   email: string;
   password_hash: string;
   created_at: string;
+  tokenVersion?: number;
 };
 
 export type MongoProjectDoc = {

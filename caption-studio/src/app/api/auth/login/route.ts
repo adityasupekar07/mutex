@@ -2,9 +2,14 @@ import { NextResponse } from "next/server";
 import { findUserByEmail } from "@/lib/db";
 import { setSessionCookie, verifyPassword } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { verifyTrustedOrigin } from "@/lib/security/origin";
+import { loginSchema } from "@/lib/validation/schemas";
 
 export async function POST(req: Request) {
   try {
+    const originErr = verifyTrustedOrigin(req);
+    if (originErr) return originErr;
+
     const rl = checkRateLimit(
       `login:${getClientIp(req)}`,
       15,
@@ -16,20 +21,17 @@ export async function POST(req: Request) {
         { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
       );
     }
-    const body = (await req.json()) as {
-      email?: string;
-      password?: string;
-    };
 
-    const email = body.email?.trim().toLowerCase() ?? "";
-    const password = body.password ?? "";
-
-    if (!email || !password) {
+    const parsed = loginSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Please enter your email and password." },
+        { error: parsed.error.issues[0]?.message ?? "Invalid sign-in payload." },
         { status: 400 }
       );
     }
+
+    const email = parsed.data.email.toLowerCase();
+    const password = parsed.data.password;
 
     const user = await findUserByEmail(email);
     if (!user || !verifyPassword(password, user.password_hash)) {
@@ -39,7 +41,7 @@ export async function POST(req: Request) {
       );
     }
 
-    await setSessionCookie(user.id);
+    await setSessionCookie(user.id, user.tokenVersion ?? 0);
 
     return NextResponse.json({
       user: {

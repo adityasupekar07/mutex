@@ -1,3 +1,6 @@
+import "server-only";
+import { getServerEnv } from "@/lib/env";
+
 type Bucket = {
   count: number;
   resetAt: number;
@@ -10,7 +13,14 @@ export type RateLimitResult = {
   retryAfterSeconds: number;
 };
 
+/**
+ * Extracts client IP only from trusted proxy headers when TRUST_PROXY=true.
+ */
 export function getClientIp(req: Request): string {
+  if (!getServerEnv().trustProxy) {
+    return "direct";
+  }
+
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
     return forwarded.split(",")[0]?.trim() || "unknown";

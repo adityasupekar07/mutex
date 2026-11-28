@@ -17,6 +17,7 @@ export type SessionUser = {
 type SessionPayload = {
   sub: string;
   exp: number;
+  ver?: number;
 };
 
 function getSessionSecret(): string {
@@ -75,10 +76,14 @@ function verifyToken(token: string): SessionPayload | null {
   }
 }
 
-export async function setSessionCookie(userId: string): Promise<void> {
+export async function setSessionCookie(
+  userId: string,
+  tokenVersion = 0
+): Promise<void> {
   const token = signPayload({
     sub: userId,
     exp: Date.now() + SESSION_MAX_AGE_SECONDS * 1000,
+    ver: tokenVersion,
   });
 
   const cookieStore = await cookies();
@@ -107,6 +112,10 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
 
   const user = await findUserById(payload.sub);
   if (!user) return null;
+
+  if ((user.tokenVersion ?? 0) !== (payload.ver ?? 0)) {
+    return null;
+  }
 
   return {
     id: user.id,

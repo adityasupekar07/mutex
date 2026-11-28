@@ -1,0 +1,70 @@
+import { z } from "zod";
+
+export const loginSchema = z
+  .object({
+    email: z.string().trim().email("Please enter a valid email address.").max(254),
+    password: z.string().min(1, "Please enter your password.").max(256),
+  })
+  .strict();
+
+export const registerSchema = z
+  .object({
+    name: z.string().trim().min(1, "Please enter your name.").max(100),
+    email: z.string().trim().email("Please enter a valid email address.").max(254),
+    password: z
+      .string()
+      .min(6, "Password must contain at least 6 characters.")
+      .max(256),
+  })
+  .strict();
+
+export const captionSegmentSchema = z.object({
+  id: z.union([z.number().finite(), z.string()]).transform((v) => Number(v) || 0),
+  start: z.number().min(0).finite(),
+  end: z.number().min(0).finite(),
+  text: z.string().max(1000),
+});
+
+export const captionStyleSchema = z.object({
+  fontFamily: z.enum(["sans", "serif", "mono", "display", "modern", "hand"]),
+  fontSize: z.number().min(10).max(120).finite(),
+  fontWeight: z.enum(["normal", "bold", "extrabold"]),
+  italic: z.boolean(),
+  uppercase: z.boolean(),
+  letterSpacing: z.number().min(-5).max(30).finite(),
+  textAlign: z.enum(["left", "center", "right"]),
+  textColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  backgroundColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  backgroundOpacity: z.number().min(0).max(1).finite(),
+  position: z.enum(["top", "center", "bottom"]),
+  verticalOffset: z.number().min(0).max(100).finite(),
+  outline: z.boolean(),
+});
+
+export const projectIdSchema = z.string().uuid("Invalid project ID.");
+
+export const saveProjectSchema = z
+  .object({
+    id: z.string().uuid().optional(),
+    title: z.string().trim().max(160).optional(),
+    segments: z
+      .array(captionSegmentSchema)
+      .min(1, "Cannot save an empty caption project.")
+      .max(5000),
+    style: captionStyleSchema.partial().optional(),
+  })
+  .strict();
+
+export const instagramPublishSchema = z
+  .object({
+    videoUrl: z
+      .string()
+      .trim()
+      .url("Invalid video URL.")
+      .refine(
+        (u) => u.startsWith("https://"),
+        "Instagram Reels API requires a publicly accessible HTTPS videoUrl."
+      ),
+    caption: z.string().max(2200).optional(),
+  })
+  .strict();

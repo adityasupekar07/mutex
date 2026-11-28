@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { verifyTrustedOrigin } from "@/lib/security/origin";
+import { instagramPublishSchema } from "@/lib/validation/schemas";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -17,9 +20,20 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const originErr = verifyTrustedOrigin(req);
+    if (originErr) return originErr;
+
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const rl = checkRateLimit(`instagram:${user.id}`, 10, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Instagram publish rate limit reached. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
     }
 
     const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN?.trim();
@@ -35,21 +49,22 @@ export async function POST(req: Request) {
       );
     }
 
-    const body = (await req.json()) as {
-      videoUrl?: string;
-      caption?: string;
-    };
-
-    const videoUrl = body.videoUrl?.trim();
-    if (!videoUrl || !/^https:\/\//.test(videoUrl)) {
+    const parsed = instagramPublishSchema.safeParse(
+      await req.json().catch(() => null)
+    );
+    if (!parsed.success) {
       return NextResponse.json(
         {
           error:
+            parsed.error.issues[0]?.message ??
             "Instagram Reels API requires a publicly accessible HTTPS videoUrl.",
         },
         { status: 400 }
       );
     }
+
+    const videoUrl = parsed.data.videoUrl;
+    const body = { caption: parsed.data.caption };
 
     const containerRes = await fetch(
       `https://graph.facebook.com/v21.0/${encodeURIComponent(igUserId)}/media`,

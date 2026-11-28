@@ -9,22 +9,23 @@ import { segmentsToAss } from "@/lib/ass";
 import { getCurrentUser } from "@/lib/auth";
 import { burnSubtitlesIntoVideo, withTempDir } from "@/lib/ffmpeg";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { verifyVideoUpload } from "@/lib/security/file-signature";
+import { verifyTrustedOrigin } from "@/lib/security/origin";
+import {
+  captionSegmentSchema,
+  captionStyleSchema,
+} from "@/lib/validation/schemas";
 import {
   DEFAULT_CAPTION_STYLE,
   type CaptionSegment,
   type CaptionStyle,
 } from "@/types/captions";
 
-const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
-
-const MIME_TO_EXT: Record<string, string> = {
-  "video/mp4": ".mp4",
-  "video/webm": ".webm",
-  "video/quicktime": ".mov",
-};
-
 export async function POST(req: Request) {
   try {
+    const originErr = verifyTrustedOrigin(req);
+    if (originErr) return originErr;
+
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json(
@@ -53,28 +54,28 @@ export async function POST(req: Request) {
       );
     }
 
-    const ext = MIME_TO_EXT[uploaded.type];
-    if (!ext) {
-      return NextResponse.json(
-        { error: "Unsupported video format. Use MP4, WebM, or MOV." },
-        { status: 400 }
-      );
+    const sig = await verifyVideoUpload(uploaded);
+    if (!sig.ok) {
+      return NextResponse.json({ error: sig.error }, { status: 400 });
     }
-
-    if (uploaded.size === 0 || uploaded.size > MAX_VIDEO_BYTES) {
-      return NextResponse.json(
-        { error: "Video must be between 1 byte and 100 MB." },
-        { status: 400 }
-      );
-    }
+    const ext = sig.ext;
 
     let segments: CaptionSegment[] = [];
     if (typeof rawSegments === "string") {
       try {
-        const parsed = JSON.parse(rawSegments) as unknown;
-        if (Array.isArray(parsed)) {
-          segments = parsed as CaptionSegment[];
+        const parsedJson = JSON.parse(rawSegments) as unknown;
+        const parsedSegs = captionSegmentSchema
+          .array()
+          .min(1)
+          .max(5000)
+          .safeParse(parsedJson);
+        if (!parsedSegs.success) {
+          return NextResponse.json(
+            { error: "Invalid captions payload." },
+            { status: 400 }
+          );
         }
+        segments = parsedSegs.data;
       } catch {
         return NextResponse.json(
           { error: "Invalid captions payload." },
@@ -93,10 +94,12 @@ export async function POST(req: Request) {
     let style: CaptionStyle = DEFAULT_CAPTION_STYLE;
     if (typeof rawStyle === "string") {
       try {
-        style = {
-          ...DEFAULT_CAPTION_STYLE,
-          ...(JSON.parse(rawStyle) as Partial<CaptionStyle>),
-        };
+        const parsedStyle = captionStyleSchema
+          .partial()
+          .safeParse(JSON.parse(rawStyle));
+        if (parsedStyle.success) {
+          style = { ...DEFAULT_CAPTION_STYLE, ...parsedStyle.data };
+        }
       } catch {
         style = DEFAULT_CAPTION_STYLE;
       }

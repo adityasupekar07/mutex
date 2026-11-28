@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { verifyVideoUpload } from "@/lib/security/file-signature";
+import { verifyTrustedOrigin } from "@/lib/security/origin";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -14,9 +17,20 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const originErr = verifyTrustedOrigin(req);
+    if (originErr) return originErr;
+
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const rl = checkRateLimit(`youtube:${user.id}`, 10, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "YouTube upload rate limit reached. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
     }
 
     const accessToken = process.env.YOUTUBE_ACCESS_TOKEN?.trim();
@@ -41,6 +55,11 @@ export async function POST(req: Request) {
         { error: "No video file was provided for upload." },
         { status: 400 }
       );
+    }
+
+    const sig = await verifyVideoUpload(file);
+    if (!sig.ok) {
+      return NextResponse.json({ error: sig.error }, { status: 400 });
     }
 
     const metadata = {

@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { listProjectsByUser, saveProject } from "@/lib/db";
-import {
-  DEFAULT_CAPTION_STYLE,
-  type CaptionSegment,
-  type CaptionStyle,
-} from "@/types/captions";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { verifyTrustedOrigin } from "@/lib/security/origin";
+import { saveProjectSchema } from "@/lib/validation/schemas";
+import { DEFAULT_CAPTION_STYLE } from "@/types/captions";
 
 export async function GET() {
   try {
@@ -27,31 +26,36 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const originErr = verifyTrustedOrigin(req);
+    if (originErr) return originErr;
+
     const user = await getCurrentUser();
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = (await req.json()) as {
-      id?: string;
-      title?: string;
-      segments?: CaptionSegment[];
-      style?: Partial<CaptionStyle>;
-    };
-
-    if (!Array.isArray(body.segments) || body.segments.length === 0) {
+    const rl = checkRateLimit(`projects:${user.id}`, 60, 10 * 60 * 1000);
+    if (!rl.allowed) {
       return NextResponse.json(
-        { error: "Cannot save an empty caption project." },
+        { error: "Too many project save requests. Please slow down." },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
+
+    const parsed = saveProjectSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "Invalid project payload." },
         { status: 400 }
       );
     }
 
     const project = await saveProject({
-      id: body.id,
+      id: parsed.data.id,
       userId: user.id,
-      title: body.title?.trim() || "Untitled Project",
-      segments: body.segments,
-      style: { ...DEFAULT_CAPTION_STYLE, ...(body.style ?? {}) },
+      title: parsed.data.title || "Untitled Project",
+      segments: parsed.data.segments,
+      style: { ...DEFAULT_CAPTION_STYLE, ...(parsed.data.style ?? {}) },
     });
 
     return NextResponse.json({ project }, { status: 201 });
