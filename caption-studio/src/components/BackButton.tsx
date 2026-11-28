@@ -4,11 +4,9 @@ import { useRouter } from "next/navigation";
 
 export default function BackButton({
   fallbackHref = "/",
-  label = "Back",
   className = "",
 }: {
   fallbackHref?: string;
-  label?: string;
   className?: string;
 }) {
   const router = useRouter();
@@ -25,11 +23,24 @@ export default function BackButton({
     <button
       type="button"
       onClick={handleBack}
-      aria-label={label}
-      className={`inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#111111] transition hover:border-[#111111] ${className}`}
+      aria-label="Go back"
+      title="Go back"
+      className={`inline-flex h-9 w-9 items-center justify-center rounded-full border border-neutral-300 bg-white/80 text-[#111111] shadow-2xs transition hover:border-[#111111] ${className}`}
     >
-      <span aria-hidden="true">←</span>
-      <span>{label}</span>
+      <svg
+        viewBox="0 0 20 20"
+        fill="none"
+        aria-hidden="true"
+        className="h-4 w-4"
+      >
+        <path
+          d="M12.5 5L7.5 10L12.5 15"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
     </button>
   );
 }
