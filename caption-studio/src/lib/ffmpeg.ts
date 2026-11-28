@@ -252,6 +252,8 @@ def main():
 
     for idx, seg in enumerate(valid_segs):
         text = (seg.get("text") or "").strip()
+        if bool(style.get("uppercase", False)):
+            text = text.upper()
         start = max(cursor, float(seg.get("start", 0)))
         end = float(seg.get("end", 0))
         if end - start < 0.04:

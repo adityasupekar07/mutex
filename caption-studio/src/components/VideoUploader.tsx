@@ -223,6 +223,12 @@ export default function VideoUploader() {
       setTranscriptText(data.text);
       setLanguage(data.language);
       setSegments(data.segments);
+      setShowOverlay(true);
+      if (data.segments.length > 0 && videoRef.current) {
+        const firstStart = data.segments[0].start;
+        videoRef.current.currentTime = firstStart;
+        setCurrentTime(firstStart);
+      }
     } catch {
       setError("Network error while generating captions. Please try again.");
     } finally {
@@ -541,8 +547,14 @@ export default function VideoUploader() {
           </div>
 
           {isTranscribing && (
-            <div className="border-b border-sky-200 bg-sky-50/80 px-5 py-2.5 text-xs font-medium text-sky-800">
-              Extracting audio with FFmpeg and transcribing speech with Whisper...
+            <div className="rounded-xl border border-sky-200 bg-sky-50/80 px-4 py-2.5 text-xs font-medium text-sky-800">
+              Extracting audio with FFmpeg and transcribing speech into 2–3 word cues...
+            </div>
+          )}
+
+          {isExporting && (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-2.5 text-xs font-medium text-emerald-800">
+              Burning your styled &amp; positioned captions into the MP4 video...
             </div>
           )}
 
