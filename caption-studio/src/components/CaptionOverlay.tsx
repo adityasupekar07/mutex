@@ -238,12 +238,17 @@ export default function CaptionOverlay({
               const wFontClass = wStyle?.fontFamily
                 ? FONT_CLASS_MAP[wStyle.fontFamily]
                 : "";
-              const displayWord = style.uppercase ? word.toUpperCase() : word;
+              const displayWord =
+                style.uppercase || wStyle?.uppercase ? word.toUpperCase() : word;
+              const wordScaledSize = wStyle?.fontSize
+                ? Math.max(10, Math.round(wStyle.fontSize * fontScale))
+                : undefined;
 
               return (
                 <span key={`${segment.id}-ov-${wIdx}`}>
                   <span
                     style={{
+                      ...(wordScaledSize ? { fontSize: `${wordScaledSize}px` } : {}),
                       ...(wStyle?.textColor ? { color: wStyle.textColor } : {}),
                       ...(wStyle?.highlightColor
                         ? {
@@ -256,7 +261,7 @@ export default function CaptionOverlay({
                     }}
                     className={`${wFontClass} ${wStyle?.bold ? "font-extrabold" : ""} ${
                       wStyle?.italic ? "italic" : ""
-                    }`}
+                    } ${wStyle?.underline ? "underline decoration-2 underline-offset-4" : ""}`}
                   >
                     {displayWord}
                   </span>

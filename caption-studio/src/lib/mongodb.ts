@@ -18,6 +18,7 @@ export type MongoUserDoc = {
   googleId?: string;
   plan?: UserPlan;
   credits?: number;
+  emailVerified?: boolean;
 };
 
 export type MongoProjectDoc = {
@@ -51,9 +52,33 @@ export type MongoOrderDoc = {
   userId: string;
   planId: UserPlan;
   amountCents: number;
+  currency?: string;
+  paymentProvider?: "razorpay" | "direct";
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
   creditsAdded: number;
   idempotencyKey: string;
   status: "completed";
+  createdAt: string;
+};
+
+export type MongoEmailOtpDoc = {
+  email: string;
+  name: string;
+  passwordHash: string;
+  otpHash: string;
+  attempts: number;
+  maxAttempts: number;
+  expiresAt: number;
+  createdAt: string;
+};
+
+export type MongoPasswordResetOtpDoc = {
+  email: string;
+  otpHash: string;
+  attempts: number;
+  maxAttempts: number;
+  expiresAt: number;
   createdAt: string;
 };
 
@@ -99,6 +124,10 @@ async function ensureIndexes(db: Db): Promise<void> {
         .collection("orders")
         .createIndex({ userId: 1, idempotencyKey: 1 }, { unique: true }),
       db.collection("orders").createIndex({ userId: 1, createdAt: -1 }),
+      db.collection("email_otps").createIndex({ email: 1 }, { unique: true }),
+      db
+        .collection("password_reset_otps")
+        .createIndex({ email: 1 }, { unique: true }),
     ]).then(() => undefined);
   }
   return globalThis.__captionStudioMongoIndexesPromise;
@@ -136,4 +165,18 @@ export async function getOrdersCollection(): Promise<
 > {
   const db = await getMongoDb();
   return db.collection<MongoOrderDoc>("orders");
+}
+
+export async function getEmailOtpsCollection(): Promise<
+  Collection<MongoEmailOtpDoc>
+> {
+  const db = await getMongoDb();
+  return db.collection<MongoEmailOtpDoc>("email_otps");
+}
+
+export async function getPasswordResetOtpsCollection(): Promise<
+  Collection<MongoPasswordResetOtpDoc>
+> {
+  const db = await getMongoDb();
+  return db.collection<MongoPasswordResetOtpDoc>("password_reset_otps");
 }

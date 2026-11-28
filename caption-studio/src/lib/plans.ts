@@ -10,6 +10,7 @@ export type PlanDefinition = {
   id: UserPlan;
   name: string;
   priceCents: number;
+  priceInrPaise: number;
   priceLabel: string;
   creditsAdded: number;
   description: string;
@@ -21,7 +22,8 @@ export const PLANS: Record<UserPlan, PlanDefinition> = {
     id: "free",
     name: "Starter Free",
     priceCents: 0,
-    priceLabel: "$0",
+    priceInrPaise: 0,
+    priceLabel: "₹0",
     creditsAdded: 10,
     description: "Try frame-synced 2–3 word captions and MP4 exports.",
     features: [
@@ -34,7 +36,8 @@ export const PLANS: Record<UserPlan, PlanDefinition> = {
     id: "pro",
     name: "Creator Pro",
     priceCents: 1900,
-    priceLabel: "$19",
+    priceInrPaise: 49900,
+    priceLabel: "₹499",
     creditsAdded: 100,
     description: "Built for weekly Shorts, Reels, and YouTube creators.",
     features: [
@@ -47,7 +50,8 @@ export const PLANS: Record<UserPlan, PlanDefinition> = {
     id: "studio",
     name: "Studio Max",
     priceCents: 4900,
-    priceLabel: "$49",
+    priceInrPaise: 149900,
+    priceLabel: "₹1,499",
     creditsAdded: 500,
     description: "High-volume captioning & export credits for teams.",
     features: [

@@ -12,7 +12,8 @@ export default function SignOutButton() {
     setLoading(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/login");
+      router.replace("/");
+      router.refresh();
     } finally {
       setLoading(false);
     }

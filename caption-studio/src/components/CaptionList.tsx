@@ -27,7 +27,7 @@ type CaptionListProps = {
 const WORD_FONT_OPTIONS: Array<{ value: CaptionFontFamily; label: string }> = [
   { value: "sans", label: "Geist Sans" },
   { value: "modern", label: "Grotesk" },
-  { value: "display", label: "Bebas" },
+  { value: "display", label: "Bebas Neue" },
   { value: "serif", label: "Playfair" },
   { value: "mono", label: "Mono" },
   { value: "hand", label: "Caveat" },
@@ -37,12 +37,29 @@ const WORD_FONT_OPTIONS: Array<{ value: CaptionFontFamily; label: string }> = [
   { value: "poppins", label: "Poppins" },
   { value: "cinzel", label: "Cinzel" },
   { value: "lora", label: "Lora" },
-  { value: "jetbrains", label: "JetBrains" },
+  { value: "jetbrains", label: "JetBrains Mono" },
   { value: "bangers", label: "Bangers" },
 ];
 
-const HIGHLIGHT_SWATCHES = ["#FACC15", "#38BDF8", "#FB7185", "#34D399"];
-const TEXT_SWATCHES = ["#FFFFFF", "#111111", "#FACC15", "#38BDF8"];
+const FONT_CLASS_MAP: Record<CaptionFontFamily, string> = {
+  sans: "font-caption-sans",
+  serif: "font-caption-serif",
+  mono: "font-caption-mono",
+  display: "font-caption-display",
+  modern: "font-caption-modern",
+  hand: "font-caption-hand",
+  anton: "font-caption-anton",
+  oswald: "font-caption-oswald",
+  montserrat: "font-caption-montserrat",
+  poppins: "font-caption-poppins",
+  cinzel: "font-caption-cinzel",
+  lora: "font-caption-lora",
+  jetbrains: "font-caption-jetbrains",
+  bangers: "font-caption-bangers",
+};
+
+const HIGHLIGHT_SWATCHES = ["#FACC15", "#38BDF8", "#FB7185", "#34D399", "#A855F7"];
+const TEXT_SWATCHES = ["#FFFFFF", "#111111", "#FACC15", "#38BDF8", "#FB7185"];
 
 function formatTimestamp(seconds: number): string {
   const safe = Math.max(0, seconds);
@@ -50,6 +67,20 @@ function formatTimestamp(seconds: number): string {
   const secs = Math.floor(safe % 60);
   const tenths = Math.floor((safe % 1) * 10);
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
+}
+
+function hasAnyWordStyle(style?: CaptionWordStyle): boolean {
+  if (!style) return false;
+  return Boolean(
+    style.bold ||
+      style.italic ||
+      style.underline ||
+      style.uppercase ||
+      style.highlightColor ||
+      style.textColor ||
+      style.fontFamily ||
+      style.fontSize
+  );
 }
 
 export default function CaptionList({
@@ -79,13 +110,7 @@ export default function CaptionList({
       delete nextStyles[key];
     } else {
       const merged = { ...(nextStyles[key] ?? {}), ...patch };
-      if (
-        !merged.bold &&
-        !merged.italic &&
-        !merged.highlightColor &&
-        !merged.textColor &&
-        !merged.fontFamily
-      ) {
+      if (!hasAnyWordStyle(merged)) {
         delete nextStyles[key];
       } else {
         nextStyles[key] = merged;
@@ -95,16 +120,50 @@ export default function CaptionList({
     onUpdateSegment(segment.id, { wordStyles: nextStyles });
   }
 
+  function applyStyleToAllWords(
+    segment: CaptionSegment,
+    wordsCount: number,
+    sourceStyle?: CaptionWordStyle
+  ) {
+    if (!sourceStyle || !hasAnyWordStyle(sourceStyle)) {
+      onUpdateSegment(segment.id, { wordStyles: {} });
+      return;
+    }
+    const nextStyles: Record<string, CaptionWordStyle> = {};
+    for (let i = 0; i < wordsCount; i++) {
+      nextStyles[String(i)] = { ...sourceStyle };
+    }
+    onUpdateSegment(segment.id, { wordStyles: nextStyles });
+  }
+
+  function renameWord(
+    segment: CaptionSegment,
+    words: string[],
+    wordIndex: number,
+    nextWord: string
+  ) {
+    const updated = [...words];
+    updated[wordIndex] = nextWord;
+    onUpdateSegment(segment.id, {
+      text: updated.filter((w) => w.length > 0).join(" "),
+    });
+  }
+
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase">
-          Cue &amp; Word Inspector ({segments.length})
-        </span>
+    <div className="flex h-full min-h-0 flex-col gap-3">
+      <div className="flex shrink-0 items-center justify-between">
+        <div>
+          <span className="font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase">
+            Cue &amp; Word Studio ({segments.length})
+          </span>
+          <p className="text-[11px] text-neutral-500">
+            Edit cue text or tap any word to customize font, size &amp; colors.
+          </p>
+        </div>
         <button
           type="button"
           onClick={onAddSegment}
-          className="rounded-full border border-neutral-300 bg-transparent px-3 py-1 font-mono text-[11px] font-semibold text-[#111111] transition hover:border-[#111111]"
+          className="shrink-0 rounded-full border border-neutral-300 bg-transparent px-3 py-1 font-mono text-[11px] font-semibold text-[#111111] transition hover:border-[#111111]"
         >
           + Add cue
         </button>
@@ -115,7 +174,7 @@ export default function CaptionList({
           No cues yet. Generate captions or click &ldquo;+ Add cue&rdquo;.
         </p>
       ) : (
-        <div className="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-1">
           {segments.map((segment) => {
             const isActive = segment.id === activeSegmentId;
             const words = segment.text.trim().split(/\s+/).filter(Boolean);
@@ -133,10 +192,11 @@ export default function CaptionList({
                 key={segment.id}
                 className={`rounded-xl border p-3 transition ${
                   isActive
-                    ? "border-sky-400 bg-sky-50/70 shadow-2xs"
+                    ? "border-sky-400 bg-sky-50/60 shadow-2xs"
                     : "border-neutral-300/70 bg-transparent hover:border-neutral-400"
                 }`}
               >
+                {/* Cue header: timestamp + start/end + delete */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <button
@@ -163,7 +223,7 @@ export default function CaptionList({
                         })
                       }
                       aria-label="Cue start time in seconds"
-                      className="w-16 rounded border border-neutral-300/70 bg-transparent px-1.5 py-0.5 font-mono text-[11px] text-[#111111]"
+                      className="w-16 rounded border border-neutral-300/70 bg-white/70 px-1.5 py-0.5 font-mono text-[11px] text-[#111111]"
                     />
                     <span className="font-mono text-[10px] text-neutral-400">
                       →
@@ -179,7 +239,7 @@ export default function CaptionList({
                         })
                       }
                       aria-label="Cue end time in seconds"
-                      className="w-16 rounded border border-neutral-300/70 bg-transparent px-1.5 py-0.5 font-mono text-[11px] text-[#111111]"
+                      className="w-16 rounded border border-neutral-300/70 bg-white/70 px-1.5 py-0.5 font-mono text-[11px] text-[#111111]"
                     />
                   </div>
 
@@ -193,190 +253,411 @@ export default function CaptionList({
                   </button>
                 </div>
 
+                {/* Full cue text editor */}
                 <textarea
-                  rows={1}
+                  rows={2}
                   value={segment.text}
                   onChange={(e) =>
                     onUpdateSegment(segment.id, { text: e.target.value })
                   }
                   aria-label={`Caption text at ${formatTimestamp(segment.start)}`}
-                  className="mt-2 w-full resize-none rounded-lg border border-neutral-300/70 bg-transparent px-2.5 py-1.5 text-sm text-[#111111] outline-none transition focus:border-[#111111]"
+                  placeholder="Type caption text..."
+                  className="mt-2 w-full resize-none rounded-lg border border-neutral-300/70 bg-white/75 px-2.5 py-1.5 text-sm text-[#111111] outline-none transition focus:border-[#111111]"
                 />
 
-                {/* Clickable Word Chips for Per-Word Styling */}
+                {/* Clickable word pills */}
                 {words.length > 0 && (
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[9px] text-neutral-400 uppercase">
-                      Words:
-                    </span>
-                    {words.map((word, wIdx) => {
-                      const wStyle = segment.wordStyles?.[String(wIdx)];
-                      const isWordSelected = activeWordIdx === wIdx;
-                      const hasStyle = Boolean(
-                        wStyle?.bold ||
-                          wStyle?.italic ||
-                          wStyle?.highlightColor ||
-                          wStyle?.textColor ||
-                          wStyle?.fontFamily
-                      );
+                  <div className="mt-2.5 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[9px] font-semibold tracking-wider text-neutral-500 uppercase">
+                        Tap a word to customize
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {words.map((word, wIdx) => {
+                        const wStyle = segment.wordStyles?.[String(wIdx)];
+                        const isWordSelected = activeWordIdx === wIdx;
+                        const isStyled = hasAnyWordStyle(wStyle);
+                        const wFontClass = wStyle?.fontFamily
+                          ? FONT_CLASS_MAP[wStyle.fontFamily]
+                          : "";
+                        const previewText = wStyle?.uppercase
+                          ? word.toUpperCase()
+                          : word;
 
-                      return (
-                        <button
-                          key={`${segment.id}-w-${wIdx}`}
-                          type="button"
-                          onClick={() =>
-                            setSelectedWord(
+                        return (
+                          <button
+                            key={`${segment.id}-w-${wIdx}`}
+                            type="button"
+                            onClick={() =>
+                              setSelectedWord(
+                                isWordSelected
+                                  ? null
+                                  : { segmentId: segment.id, wordIndex: wIdx }
+                              )
+                            }
+                            style={{
+                              ...(wStyle?.highlightColor
+                                ? { backgroundColor: wStyle.highlightColor }
+                                : {}),
+                              ...(wStyle?.textColor
+                                ? { color: wStyle.textColor }
+                                : {}),
+                            }}
+                            className={`rounded-lg border px-2.5 py-1 text-xs transition ${wFontClass} ${
                               isWordSelected
-                                ? null
-                                : { segmentId: segment.id, wordIndex: wIdx }
-                            )
-                          }
-                          style={
-                            wStyle?.highlightColor
-                              ? {
-                                  backgroundColor: wStyle.highlightColor,
-                                  color: wStyle.textColor ?? "#111111",
-                                }
-                              : undefined
-                          }
-                          className={`rounded-md border px-2 py-0.5 text-[11px] transition ${
-                            isWordSelected
-                              ? "border-neutral-800 ring-1 ring-neutral-800"
-                              : hasStyle
-                                ? "border-sky-400"
-                                : "border-neutral-300/80 hover:border-neutral-500"
-                          } ${wStyle?.bold ? "font-bold" : ""} ${
-                            wStyle?.italic ? "italic" : ""
-                          }`}
-                        >
-                          {word}
-                        </button>
-                      );
-                    })}
+                                ? "border-[#111111] ring-2 ring-[#111111]/25"
+                                : isStyled
+                                  ? "border-sky-400"
+                                  : "border-neutral-300/80 bg-white/80 hover:border-neutral-500"
+                            } ${wStyle?.bold ? "font-bold" : ""} ${
+                              wStyle?.italic ? "italic" : ""
+                            } ${wStyle?.underline ? "underline" : ""}`}
+                          >
+                            {previewText}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
-                {/* Inline Word Style Controls */}
+                {/* Dedicated Word Studio Panel */}
                 {activeWordIdx !== null && words[activeWordIdx] && (
-                  <div className="mt-2.5 space-y-2 rounded-lg border border-neutral-300/80 bg-white/60 p-2.5 backdrop-blur-xs">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-semibold text-neutral-700">
-                        Style &ldquo;{words[activeWordIdx]}&rdquo;
+                  <div className="mt-3 space-y-3 rounded-xl border border-neutral-300 bg-white/90 p-3 shadow-xs">
+                    <div className="flex items-center justify-between gap-2 border-b border-neutral-200/80 pb-2">
+                      <span className="font-mono text-[10px] font-semibold tracking-wider text-neutral-700 uppercase">
+                        Editing Word #{activeWordIdx + 1}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => updateWordStyle(segment, activeWordIdx, null)}
-                        className="font-mono text-[10px] text-neutral-500 underline hover:text-[#111111]"
-                      >
-                        Reset word
-                      </button>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            applyStyleToAllWords(
+                              segment,
+                              words.length,
+                              activeWordStyle
+                            )
+                          }
+                          className="font-mono text-[10px] text-sky-600 hover:underline"
+                        >
+                          Apply to all
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateWordStyle(segment, activeWordIdx, null)
+                          }
+                          className="font-mono text-[10px] text-neutral-500 hover:text-[#111111] hover:underline"
+                        >
+                          Reset
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedWord(null)}
+                          className="rounded-md bg-neutral-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-neutral-700 hover:bg-neutral-200"
+                        >
+                          Done
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateWordStyle(segment, activeWordIdx, {
-                            bold: !activeWordStyle?.bold,
-                          })
-                        }
-                        className={`rounded border px-2 py-0.5 text-xs font-bold ${
-                          activeWordStyle?.bold
-                            ? "border-neutral-800 bg-neutral-800 text-white"
-                            : "border-neutral-300 text-neutral-700"
-                        }`}
-                      >
-                        B
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateWordStyle(segment, activeWordIdx, {
-                            italic: !activeWordStyle?.italic,
-                          })
-                        }
-                        className={`rounded border px-2 py-0.5 text-xs italic ${
-                          activeWordStyle?.italic
-                            ? "border-neutral-800 bg-neutral-800 text-white"
-                            : "border-neutral-300 text-neutral-700"
-                        }`}
-                      >
-                        I
-                      </button>
+                    {/* 1. Edit word text directly + quick formatting */}
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
+                      <label className="block">
+                        <span className="mb-1 block font-mono text-[9px] text-neutral-500 uppercase">
+                          Word text
+                        </span>
+                        <input
+                          type="text"
+                          value={words[activeWordIdx]}
+                          onChange={(e) =>
+                            renameWord(
+                              segment,
+                              words,
+                              activeWordIdx,
+                              e.target.value.replace(/\s+/g, "")
+                            )
+                          }
+                          aria-label="Edit selected word text"
+                          className="w-full rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-medium text-[#111111] outline-none focus:border-[#111111]"
+                        />
+                      </label>
 
-                      <span className="ml-1 font-mono text-[9px] text-neutral-500">
-                        BG:
-                      </span>
-                      {HIGHLIGHT_SWATCHES.map((hex) => (
-                        <button
-                          key={hex}
-                          type="button"
-                          onClick={() =>
+                      <div>
+                        <span className="mb-1 block font-mono text-[9px] text-neutral-500 uppercase">
+                          Format
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateWordStyle(segment, activeWordIdx, {
+                                bold: !activeWordStyle?.bold,
+                              })
+                            }
+                            title="Bold"
+                            className={`rounded-lg border px-2.5 py-1 text-xs font-bold transition ${
+                              activeWordStyle?.bold
+                                ? "border-[#111111] bg-[#111111] text-white"
+                                : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500"
+                            }`}
+                          >
+                            B
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateWordStyle(segment, activeWordIdx, {
+                                italic: !activeWordStyle?.italic,
+                              })
+                            }
+                            title="Italic"
+                            className={`rounded-lg border px-2.5 py-1 text-xs italic transition ${
+                              activeWordStyle?.italic
+                                ? "border-[#111111] bg-[#111111] text-white"
+                                : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500"
+                            }`}
+                          >
+                            I
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateWordStyle(segment, activeWordIdx, {
+                                underline: !activeWordStyle?.underline,
+                              })
+                            }
+                            title="Underline"
+                            className={`rounded-lg border px-2.5 py-1 text-xs underline transition ${
+                              activeWordStyle?.underline
+                                ? "border-[#111111] bg-[#111111] text-white"
+                                : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500"
+                            }`}
+                          >
+                            U
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateWordStyle(segment, activeWordIdx, {
+                                uppercase: !activeWordStyle?.uppercase,
+                              })
+                            }
+                            title="Uppercase"
+                            className={`rounded-lg border px-2 py-1 font-mono text-[11px] font-semibold transition ${
+                              activeWordStyle?.uppercase
+                                ? "border-[#111111] bg-[#111111] text-white"
+                                : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500"
+                            }`}
+                          >
+                            AA
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 2. Font family & custom font size */}
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <label className="block">
+                        <span className="mb-1 block font-mono text-[9px] text-neutral-500 uppercase">
+                          Font family
+                        </span>
+                        <select
+                          aria-label="Word font family"
+                          value={activeWordStyle?.fontFamily ?? ""}
+                          onChange={(e) =>
                             updateWordStyle(segment, activeWordIdx, {
-                              highlightColor:
-                                activeWordStyle?.highlightColor === hex
-                                  ? undefined
-                                  : hex,
-                              textColor:
-                                activeWordStyle?.highlightColor === hex
-                                  ? activeWordStyle?.textColor
-                                  : "#111111",
+                              fontFamily: e.target.value
+                                ? (e.target.value as CaptionFontFamily)
+                                : undefined,
                             })
                           }
-                          aria-label={`Highlight ${hex}`}
-                          style={{ backgroundColor: hex }}
-                          className={`h-4 w-4 rounded-full border ${
-                            activeWordStyle?.highlightColor === hex
-                              ? "border-neutral-900 ring-1 ring-neutral-900"
-                              : "border-neutral-300"
-                          }`}
-                        />
-                      ))}
+                          className="w-full rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs text-[#111111] outline-none focus:border-[#111111]"
+                        >
+                          <option value="">Default cue font</option>
+                          {WORD_FONT_OPTIONS.map((f) => (
+                            <option key={f.value} value={f.value}>
+                              {f.label}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
 
-                      <span className="ml-1 font-mono text-[9px] text-neutral-500">
-                        Ink:
-                      </span>
-                      {TEXT_SWATCHES.map((hex) => (
-                        <button
-                          key={hex}
-                          type="button"
-                          onClick={() =>
+                      <div>
+                        <div className="mb-1 flex items-center justify-between">
+                          <span className="font-mono text-[9px] text-neutral-500 uppercase">
+                            Word size
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-[10px] font-semibold text-[#111111]">
+                              {activeWordStyle?.fontSize
+                                ? `${activeWordStyle.fontSize}px`
+                                : "Auto"}
+                            </span>
+                            {activeWordStyle?.fontSize && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateWordStyle(segment, activeWordIdx, {
+                                    fontSize: undefined,
+                                  })
+                                }
+                                className="font-mono text-[9px] text-neutral-400 underline hover:text-[#111111]"
+                              >
+                                Auto
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        <input
+                          type="range"
+                          min={12}
+                          max={72}
+                          step={1}
+                          value={activeWordStyle?.fontSize ?? 28}
+                          onChange={(e) =>
                             updateWordStyle(segment, activeWordIdx, {
-                              textColor:
+                              fontSize: Number(e.target.value),
+                            })
+                          }
+                          aria-label="Word font size"
+                          className="h-2 w-full cursor-pointer accent-[#111111]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* 3. Text Color & Highlight Color Pickers */}
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <div>
+                        <div className="mb-1 flex items-center justify-between">
+                          <span className="font-mono text-[9px] text-neutral-500 uppercase">
+                            Text color
+                          </span>
+                          {activeWordStyle?.textColor && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateWordStyle(segment, activeWordIdx, {
+                                  textColor: undefined,
+                                })
+                              }
+                              className="font-mono text-[9px] text-neutral-400 underline hover:text-[#111111]"
+                            >
+                              Clear
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <label
+                            title="Pick any text color"
+                            className="flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-300 bg-white px-1.5 py-0.5 hover:border-[#111111]"
+                          >
+                            <input
+                              type="color"
+                              value={activeWordStyle?.textColor ?? "#FFFFFF"}
+                              onChange={(e) =>
+                                updateWordStyle(segment, activeWordIdx, {
+                                  textColor: e.target.value.toUpperCase(),
+                                })
+                              }
+                              aria-label="Custom word text color picker"
+                              className="h-4 w-5 cursor-pointer border-0 bg-transparent p-0"
+                            />
+                            <span className="font-mono text-[9px] text-neutral-600">
+                              {activeWordStyle?.textColor ?? "Pick"}
+                            </span>
+                          </label>
+                          {TEXT_SWATCHES.map((hex) => (
+                            <button
+                              key={hex}
+                              type="button"
+                              onClick={() =>
+                                updateWordStyle(segment, activeWordIdx, {
+                                  textColor:
+                                    activeWordStyle?.textColor === hex
+                                      ? undefined
+                                      : hex,
+                                })
+                              }
+                              aria-label={`Text color ${hex}`}
+                              style={{ backgroundColor: hex }}
+                              className={`h-5 w-5 rounded-full border transition ${
                                 activeWordStyle?.textColor === hex
-                                  ? undefined
-                                  : hex,
-                            })
-                          }
-                          aria-label={`Text color ${hex}`}
-                          style={{ backgroundColor: hex }}
-                          className={`h-4 w-4 rounded-full border ${
-                            activeWordStyle?.textColor === hex
-                              ? "border-sky-500 ring-1 ring-sky-500"
-                              : "border-neutral-300"
-                          }`}
-                        />
-                      ))}
+                                  ? "border-sky-500 ring-2 ring-sky-500/30"
+                                  : "border-neutral-300"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
 
-                      <select
-                        aria-label="Word font family"
-                        value={activeWordStyle?.fontFamily ?? ""}
-                        onChange={(e) =>
-                          updateWordStyle(segment, activeWordIdx, {
-                            fontFamily: e.target.value
-                              ? (e.target.value as CaptionFontFamily)
-                              : undefined,
-                          })
-                        }
-                        className="ml-auto rounded border border-neutral-300 bg-white px-1.5 py-0.5 text-[11px] text-[#111111]"
-                      >
-                        <option value="">Default font</option>
-                        {WORD_FONT_OPTIONS.map((f) => (
-                          <option key={f.value} value={f.value}>
-                            {f.label}
-                          </option>
-                        ))}
-                      </select>
+                      <div>
+                        <div className="mb-1 flex items-center justify-between">
+                          <span className="font-mono text-[9px] text-neutral-500 uppercase">
+                            Highlight BG
+                          </span>
+                          {activeWordStyle?.highlightColor && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateWordStyle(segment, activeWordIdx, {
+                                  highlightColor: undefined,
+                                })
+                              }
+                              className="font-mono text-[9px] text-neutral-400 underline hover:text-[#111111]"
+                            >
+                              None
+                            </button>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <label
+                            title="Pick any highlight color"
+                            className="flex cursor-pointer items-center gap-1 rounded-lg border border-neutral-300 bg-white px-1.5 py-0.5 hover:border-[#111111]"
+                          >
+                            <input
+                              type="color"
+                              value={activeWordStyle?.highlightColor ?? "#FACC15"}
+                              onChange={(e) =>
+                                updateWordStyle(segment, activeWordIdx, {
+                                  highlightColor: e.target.value.toUpperCase(),
+                                })
+                              }
+                              aria-label="Custom word highlight color picker"
+                              className="h-4 w-5 cursor-pointer border-0 bg-transparent p-0"
+                            />
+                            <span className="font-mono text-[9px] text-neutral-600">
+                              {activeWordStyle?.highlightColor ?? "Pick"}
+                            </span>
+                          </label>
+                          {HIGHLIGHT_SWATCHES.map((hex) => (
+                            <button
+                              key={hex}
+                              type="button"
+                              onClick={() =>
+                                updateWordStyle(segment, activeWordIdx, {
+                                  highlightColor:
+                                    activeWordStyle?.highlightColor === hex
+                                      ? undefined
+                                      : hex,
+                                  textColor:
+                                    activeWordStyle?.highlightColor === hex
+                                      ? activeWordStyle?.textColor
+                                      : activeWordStyle?.textColor ?? "#111111",
+                                })
+                              }
+                              aria-label={`Highlight ${hex}`}
+                              style={{ backgroundColor: hex }}
+                              className={`h-5 w-5 rounded-full border transition ${
+                                activeWordStyle?.highlightColor === hex
+                                  ? "border-neutral-900 ring-2 ring-neutral-900/30"
+                                  : "border-neutral-300"
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}

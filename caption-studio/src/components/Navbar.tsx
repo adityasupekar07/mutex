@@ -75,7 +75,7 @@ export default function Navbar() {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-neutral-200/70 bg-white/85 backdrop-blur-md">
         <nav
           aria-label="Primary navigation"
-          className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:px-12"
+          className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4 md:px-12"
         >
           <Link
             href="/"
@@ -86,7 +86,7 @@ export default function Navbar() {
             <img
               src="/brand/logo-wordmark.png"
               alt="Caption Studio"
-              className="h-14 w-auto object-contain"
+              className="h-10 w-auto object-contain sm:h-14"
             />
           </Link>
 
@@ -114,7 +114,7 @@ export default function Navbar() {
           </Suspense>
         </nav>
       </header>
-      <div aria-hidden="true" className="h-[88px]" />
+      <div aria-hidden="true" className="h-[68px] sm:h-[88px]" />
     </>
   );
 }

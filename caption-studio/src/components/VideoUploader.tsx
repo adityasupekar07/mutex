@@ -770,8 +770,8 @@ export default function VideoUploader() {
             </div>
 
             {/* Right Pane: Tabbed Pro Inspector */}
-            <div className="flex flex-col bg-transparent">
-              <div className="grid grid-cols-2 border-b border-neutral-300/60">
+            <div className="flex flex-col bg-transparent lg:min-h-0">
+              <div className="grid shrink-0 grid-cols-2 border-b border-neutral-300/60">
                 <button
                   type="button"
                   onClick={() => setInspectorTab("cues")}
@@ -796,34 +796,40 @@ export default function VideoUploader() {
                 </button>
               </div>
 
-              <div className="pt-4 sm:pt-5">
-                {inspectorTab === "cues" ? (
-                  <div className="space-y-4">
-                    {transcriptText && (
-                      <div className="rounded-xl border border-neutral-300/60 bg-transparent p-3">
-                        <p className="font-mono text-[10px] font-semibold tracking-wider text-neutral-500 uppercase">
-                          Transcript
-                        </p>
-                        <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-neutral-700">
-                          {transcriptText}
-                        </p>
+              <div className="relative flex-1 pt-4 sm:pt-5 lg:min-h-0">
+                <div className="lg:absolute lg:inset-x-0 lg:top-5 lg:bottom-0 lg:flex lg:flex-col lg:overflow-hidden">
+                  {inspectorTab === "cues" ? (
+                    <div className="flex h-full min-h-0 flex-col gap-4">
+                      {transcriptText && (
+                        <div className="shrink-0 rounded-xl border border-neutral-300/60 bg-transparent p-3">
+                          <p className="font-mono text-[10px] font-semibold tracking-wider text-neutral-500 uppercase">
+                            Transcript
+                          </p>
+                          <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-neutral-700">
+                            {transcriptText}
+                          </p>
+                        </div>
+                      )}
+                      <div className="flex min-h-0 flex-1 flex-col">
+                        <CaptionList
+                          segments={segments}
+                          activeSegmentId={activeSegment?.id ?? null}
+                          onSeek={handleSeek}
+                          onUpdateSegment={handleUpdateSegment}
+                          onAddSegment={handleAddSegment}
+                          onDeleteSegment={handleDeleteSegment}
+                        />
                       </div>
-                    )}
-                    <CaptionList
-                      segments={segments}
-                      activeSegmentId={activeSegment?.id ?? null}
-                      onSeek={handleSeek}
-                      onUpdateSegment={handleUpdateSegment}
-                      onAddSegment={handleAddSegment}
-                      onDeleteSegment={handleDeleteSegment}
-                    />
-                  </div>
-                ) : (
-                  <CaptionStyleControls
-                    style={captionStyle}
-                    onChange={setCaptionStyle}
-                  />
-                )}
+                    </div>
+                  ) : (
+                    <div className="h-full overflow-y-auto pr-1">
+                      <CaptionStyleControls
+                        style={captionStyle}
+                        onChange={setCaptionStyle}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>

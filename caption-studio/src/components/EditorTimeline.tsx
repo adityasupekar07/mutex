@@ -51,19 +51,19 @@ export default function EditorTimeline({
   return (
     <div className="mt-4 overflow-hidden rounded-2xl border border-neutral-300/70 bg-transparent">
       {/* Top Timecode Ruler */}
-      <div className="grid grid-cols-[170px_1fr_56px] items-center border-b border-neutral-300/60 bg-transparent px-4 py-2.5 text-xs">
+      <div className="grid grid-cols-[108px_1fr_44px] items-center border-b border-neutral-300/60 bg-transparent px-2.5 py-2.5 text-xs sm:grid-cols-[170px_1fr_56px] sm:px-4">
         <div className="truncate font-medium text-[#111111]">
           Timeline{" "}
-          <span className="font-normal text-neutral-400">
+          <span className="hidden font-normal text-neutral-400 sm:inline">
             · {formatTime(duration)}
           </span>
         </div>
 
-        <div className="relative flex items-center justify-between px-1 font-mono text-[11px] text-neutral-400">
+        <div className="relative flex items-center justify-between px-1 font-mono text-[10px] text-neutral-400 sm:text-[11px]">
           <span>0:00</span>
-          <span>{formatTime(total * 0.25)}</span>
+          <span className="hidden sm:inline">{formatTime(total * 0.25)}</span>
           <span>{formatTime(total * 0.5)}</span>
-          <span>{formatTime(total * 0.75)}</span>
+          <span className="hidden sm:inline">{formatTime(total * 0.75)}</span>
           <span>{formatTime(duration)}</span>
 
           {/* Floating Black Playhead Time Pill */}
@@ -85,7 +85,7 @@ export default function EditorTimeline({
         {/* Continuous Vertical Playhead Line across all lanes */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-[170px] right-[56px] z-10"
+          className="pointer-events-none absolute inset-y-0 left-[108px] right-[44px] z-10 sm:left-[170px] sm:right-[56px]"
         >
           <div
             style={{ left: `${playheadPct}%` }}
@@ -94,7 +94,7 @@ export default function EditorTimeline({
         </div>
 
         {/* Lane 1: AI Captions Track (Clickable cues) */}
-        <div className="grid grid-cols-[170px_1fr_56px] items-center px-4 py-3">
+        <div className="grid grid-cols-[108px_1fr_44px] items-center px-2.5 py-3 sm:grid-cols-[170px_1fr_56px] sm:px-4">
           <div className="flex items-center gap-2.5 pr-2">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-xs font-bold text-violet-600">
               CC
@@ -170,7 +170,7 @@ export default function EditorTimeline({
         </div>
 
         {/* Lane 2: Video Stream Track */}
-        <div className="grid grid-cols-[170px_1fr_56px] items-center px-4 py-3">
+        <div className="grid grid-cols-[108px_1fr_44px] items-center px-2.5 py-3 sm:grid-cols-[170px_1fr_56px] sm:px-4">
           <div className="flex items-center gap-2.5 pr-2">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-xs font-bold text-emerald-600">
               ▶
@@ -202,7 +202,7 @@ export default function EditorTimeline({
         </div>
 
         {/* Lane 3: Style & Typography Track */}
-        <div className="grid grid-cols-[170px_1fr_56px] items-center px-4 py-3">
+        <div className="grid grid-cols-[108px_1fr_44px] items-center px-2.5 py-3 sm:grid-cols-[170px_1fr_56px] sm:px-4">
           <div className="flex items-center gap-2.5 pr-2">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-50 font-serif text-xs font-bold text-rose-600">
               Aa
@@ -235,7 +235,7 @@ export default function EditorTimeline({
         </div>
 
         {/* Lane 4: Audio & Export Track */}
-        <div className="grid grid-cols-[170px_1fr_56px] items-center px-4 py-3">
+        <div className="grid grid-cols-[108px_1fr_44px] items-center px-2.5 py-3 sm:grid-cols-[170px_1fr_56px] sm:px-4">
           <div className="flex items-center gap-2.5 pr-2">
             <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-xs font-bold text-amber-600">
               ♪

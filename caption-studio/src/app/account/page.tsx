@@ -34,7 +34,7 @@ export default function AccountPage() {
   return (
     <main className="studio-grid relative min-h-screen overflow-x-hidden text-[#111111]">
       <BlueprintBg />
-      <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 backdrop-blur-md md:px-12">
+      <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-4 py-3 backdrop-blur-md sm:px-6 sm:py-4 md:px-12">
         <Link
           href="/"
           aria-label="Caption Studio Home"
@@ -44,11 +44,11 @@ export default function AccountPage() {
           <img
             src="/brand/logo-wordmark.png"
             alt="Caption Studio"
-            className="h-14 w-auto object-contain"
+            className="h-10 w-auto object-contain sm:h-14"
           />
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Suspense
             fallback={
               <span className="hidden h-6 w-24 animate-pulse rounded-full bg-neutral-100 sm:inline-block" />
@@ -60,7 +60,7 @@ export default function AccountPage() {
         </div>
       </header>
 
-      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-16 pt-28 md:px-12">
+      <section className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-22 sm:px-6 sm:pt-28 md:px-12">
         <div className="flex items-center gap-3">
           <BackButton href="/dashboard" />
           <div className="inline-block rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-semibold text-neutral-600 shadow-2xs">
@@ -68,7 +68,7 @@ export default function AccountPage() {
           </div>
         </div>
 
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#111111] md:text-4xl">
+        <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#111111] sm:text-3xl md:text-4xl">
           Your profile, credits &amp; task history.
         </h1>
 

@@ -17,9 +17,12 @@ export type CaptionFontFamily =
 export type CaptionWordStyle = {
   bold?: boolean;
   italic?: boolean;
+  underline?: boolean;
+  uppercase?: boolean;
   highlightColor?: string;
   textColor?: string;
   fontFamily?: CaptionFontFamily;
+  fontSize?: number;
 };
 
 export type CaptionSegment = {

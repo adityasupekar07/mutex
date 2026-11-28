@@ -18,6 +18,69 @@ type AccountPayload = {
   orders: MongoOrderDoc[];
 };
 
+type RazorpayPaymentSuccess = {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+};
+
+type RazorpayCheckoutOptions = {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  prefill?: {
+    name?: string;
+    email?: string;
+  };
+  theme?: {
+    color?: string;
+  };
+  modal?: {
+    ondismiss?: () => void;
+  };
+  handler: (response: RazorpayPaymentSuccess) => void | Promise<void>;
+};
+
+type RazorpayInstance = {
+  open: () => void;
+  on: (
+    event: "payment.failed",
+    handler: (resp: { error?: { description?: string } }) => void
+  ) => void;
+};
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: RazorpayCheckoutOptions) => RazorpayInstance;
+  }
+}
+
+function loadRazorpayCheckoutScript(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  if (window.Razorpay) return Promise.resolve(true);
+
+  return new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+    );
+    if (existing) {
+      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)));
+      existing.addEventListener("error", () => resolve(false));
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export default function AccountDashboard() {
   const [data, setData] = useState<AccountPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -103,32 +166,97 @@ export default function AccountDashboard() {
     setBuyingPlan(planId);
 
     try {
-      const res = await fetch("/api/plans/purchase", {
+      const orderRes = await fetch("/api/payments/razorpay/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          planId,
-          idempotencyKey: crypto.randomUUID(),
-        }),
+        body: JSON.stringify({ planId }),
       });
-      const json = (await res.json()) as {
-        plan?: UserPlan;
-        credits?: number;
-        order?: MongoOrderDoc;
+
+      const orderJson = (await orderRes.json()) as {
+        orderId?: string;
+        amount?: number;
+        currency?: string;
+        keyId?: string;
+        planName?: string;
+        creditsAdded?: number;
+        prefill?: { name?: string; email?: string };
         error?: string;
       };
-      if (!res.ok || !json.order) {
-        setError(json.error ?? "Unable to complete plan upgrade.");
+
+      if (
+        !orderRes.ok ||
+        !orderJson.orderId ||
+        !orderJson.keyId ||
+        !orderJson.amount ||
+        !orderJson.currency
+      ) {
+        setError(orderJson.error ?? "Unable to start Razorpay checkout.");
+        setBuyingPlan(null);
         return;
       }
 
-      setMessage(
-        `Upgraded to ${PLANS[planId].name}! Added +${json.order.creditsAdded} credits.`
-      );
-      await refreshAccount();
+      const loaded = await loadRazorpayCheckoutScript();
+      if (!loaded || !window.Razorpay) {
+        setError("Failed to load Razorpay Checkout. Please check your connection.");
+        setBuyingPlan(null);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: orderJson.keyId,
+        amount: orderJson.amount,
+        currency: orderJson.currency,
+        name: "Caption Studio",
+        description: `${orderJson.planName ?? PLANS[planId].name} (+${orderJson.creditsAdded ?? PLANS[planId].creditsAdded} credits)`,
+        order_id: orderJson.orderId,
+        prefill: orderJson.prefill,
+        theme: { color: "#111111" },
+        modal: {
+          ondismiss: () => {
+            setBuyingPlan(null);
+          },
+        },
+        handler: async (paymentResp) => {
+          try {
+            const verifyRes = await fetch("/api/payments/razorpay/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                planId,
+                ...paymentResp,
+              }),
+            });
+
+            const verifyJson = (await verifyRes.json()) as {
+              order?: MongoOrderDoc;
+              error?: string;
+            };
+
+            if (!verifyRes.ok || !verifyJson.order) {
+              setError(verifyJson.error ?? "Payment verification failed.");
+              return;
+            }
+
+            setMessage(
+              `Payment successful! Upgraded to ${PLANS[planId].name} and added +${verifyJson.order.creditsAdded} credits.`
+            );
+            await refreshAccount();
+          } catch {
+            setError("Network error while verifying Razorpay payment.");
+          } finally {
+            setBuyingPlan(null);
+          }
+        },
+      });
+
+      rzp.on("payment.failed", (resp) => {
+        setError(resp.error?.description ?? "Razorpay payment failed.");
+        setBuyingPlan(null);
+      });
+
+      rzp.open();
     } catch {
-      setError("Network error while upgrading plan.");
-    } finally {
+      setError("Network error while starting Razorpay checkout.");
       setBuyingPlan(null);
     }
   }
@@ -445,7 +573,8 @@ export default function AccountDashboard() {
                   </p>
                 </div>
                 <span className="font-mono font-semibold text-emerald-800">
-                  ${(order.amountCents / 100).toFixed(2)}
+                  {order.currency === "USD" ? "$" : "₹"}
+                  {(order.amountCents / 100).toFixed(2)}
                 </span>
               </div>
             ))}

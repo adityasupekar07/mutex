@@ -48,6 +48,13 @@ export async function POST(req: Request) {
         );
       }
 
+      if (user.emailVerified === false) {
+        return NextResponse.json(
+          { error: "Please verify your email address before signing in." },
+          { status: 403 }
+        );
+      }
+
       await setSessionCookie(user.id, user.tokenVersion ?? 0);
 
       return NextResponse.json({

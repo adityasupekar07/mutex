@@ -38,9 +38,12 @@ const fontFamilyEnum = z.enum([
 export const captionWordStyleSchema = z.object({
   bold: z.boolean().optional(),
   italic: z.boolean().optional(),
+  underline: z.boolean().optional(),
+  uppercase: z.boolean().optional(),
   highlightColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   textColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
   fontFamily: fontFamilyEnum.optional(),
+  fontSize: z.number().min(10).max(120).finite().optional(),
 });
 
 export const captionSegmentSchema = z.object({
@@ -109,5 +112,50 @@ export const purchasePlanSchema = z
   .object({
     planId: z.enum(["pro", "studio"]),
     idempotencyKey: z.string().trim().min(8).max(128),
+  })
+  .strict();
+
+export const razorpayOrderSchema = z
+  .object({
+    planId: z.enum(["pro", "studio"]),
+  })
+  .strict();
+
+export const razorpayVerifySchema = z
+  .object({
+    planId: z.enum(["pro", "studio"]),
+    razorpay_order_id: z.string().trim().min(6).max(128),
+    razorpay_payment_id: z.string().trim().min(6).max(128),
+    razorpay_signature: z.string().trim().min(16).max(256),
+  })
+  .strict();
+
+export const verifyOtpRegisterSchema = z
+  .object({
+    email: z.string().trim().email("Please enter a valid email address.").max(254),
+    otp: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/, "Please enter the 6-digit verification code."),
+  })
+  .strict();
+
+export const forgotPasswordSendOtpSchema = z
+  .object({
+    email: z.string().trim().email("Please enter a valid email address.").max(254),
+  })
+  .strict();
+
+export const resetPasswordSchema = z
+  .object({
+    email: z.string().trim().email("Please enter a valid email address.").max(254),
+    otp: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/, "Please enter the 6-digit verification code."),
+    newPassword: z
+      .string()
+      .min(6, "New password must contain at least 6 characters.")
+      .max(256),
   })
   .strict();

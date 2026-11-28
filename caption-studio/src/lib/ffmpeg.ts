@@ -393,19 +393,22 @@ def main():
         def measure_words(cur_size):
             total_w = 0
             max_h = 0
+            scale_ratio = cur_size / float(font_size) if font_size > 0 else 1.0
             items = []
             for w_idx, raw_w in enumerate(words):
                 ws = word_styles.get(str(w_idx)) or {}
-                w_text = raw_w.upper() if is_upper else raw_w
+                w_text = raw_w.upper() if (is_upper or ws.get("uppercase")) else raw_w
                 w_bold = bool(ws.get("bold")) or bold
                 w_fam = ws.get("fontFamily") or base_family
-                w_font = load_font(w_fam, w_bold, cur_size)
-                w_stroke = max(1, int(round(cur_size * 0.08))) if (outline and not ws.get("highlightColor")) else 0
+                raw_w_size = ws.get("fontSize")
+                w_size = max(12, int(round(float(raw_w_size) * scale * scale_ratio))) if raw_w_size else cur_size
+                w_font = load_font(w_fam, w_bold, w_size)
+                w_stroke = max(1, int(round(w_size * 0.08))) if (outline and not ws.get("highlightColor")) else 0
                 bb = dummy_draw.textbbox((0, 0), w_text, font=w_font, stroke_width=w_stroke)
                 ww = bb[2] - bb[0]
                 wh = bb[3] - bb[1]
-                hl_pad_x = max(5, int(round(cur_size * 0.2))) if ws.get("highlightColor") else 0
-                items.append((w_text, ws, w_font, w_stroke, ww, wh, bb[0], bb[1], hl_pad_x))
+                hl_pad_x = max(5, int(round(w_size * 0.2))) if ws.get("highlightColor") else 0
+                items.append((w_text, ws, w_font, w_stroke, ww, wh, bb[0], bb[1], hl_pad_x, w_size))
                 total_w += ww + hl_pad_x * 2 + (space_w if w_idx > 0 else 0)
                 max_h = max(max_h, wh)
             return items, total_w, max_h
@@ -433,23 +436,30 @@ def main():
 
         cur_x = x + pad_x
         cur_y = y + pad_y
-        for w_idx, (w_text, ws, w_font, w_stroke, ww, wh, bx0, by0, hl_pad_x) in enumerate(word_items):
+        for w_idx, (w_text, ws, w_font, w_stroke, ww, wh, bx0, by0, hl_pad_x, w_size) in enumerate(word_items):
+            word_y = cur_y + (lh - wh)
             if ws.get("highlightColor"):
                 hl_rgba = hex_to_rgba(ws["highlightColor"], 1.0)
                 draw.rounded_rectangle(
-                    [(cur_x, cur_y - 2), (cur_x + ww + hl_pad_x * 2, cur_y + lh + 2)],
+                    [(cur_x, word_y - 2), (cur_x + ww + hl_pad_x * 2, cur_y + lh + 2)],
                     radius=6,
                     fill=hl_rgba,
                 )
             w_rgba = hex_to_rgba(ws["textColor"], 1.0) if ws.get("textColor") else text_rgba
             draw.text(
-                (cur_x + hl_pad_x - bx0, cur_y - by0),
+                (cur_x + hl_pad_x - bx0, word_y - by0),
                 w_text,
                 font=w_font,
                 fill=w_rgba,
                 stroke_width=w_stroke,
                 stroke_fill=stroke_rgba if (outline and not ws.get("highlightColor")) else None,
             )
+            if ws.get("underline"):
+                ul_h = max(2, int(round(w_size * 0.08)))
+                draw.rectangle(
+                    [(cur_x + hl_pad_x, cur_y + lh + 1), (cur_x + hl_pad_x + ww, cur_y + lh + 1 + ul_h)],
+                    fill=w_rgba,
+                )
             cur_x += ww + hl_pad_x * 2 + space_w
 
         out_name = f"cap_{idx}.png"

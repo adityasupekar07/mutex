@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { purchasePlanWithIdempotency } from "@/lib/db";
 import { toErrorResponse } from "@/lib/errors/http";
 import { runWithRequestContext } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
-import { purchasePlanSchema } from "@/lib/validation/schemas";
 
 export async function POST(req: Request) {
   return runWithRequestContext(req, async () => {
@@ -26,23 +24,13 @@ export async function POST(req: Request) {
         );
       }
 
-      const parsed = purchasePlanSchema.safeParse(
-        await req.json().catch(() => null)
+      return NextResponse.json(
+        {
+          error:
+            "Direct plan purchase is disabled. Please complete payment via Razorpay checkout.",
+        },
+        { status: 400 }
       );
-      if (!parsed.success) {
-        return NextResponse.json(
-          { error: parsed.error.issues[0]?.message ?? "Invalid plan payload." },
-          { status: 400 }
-        );
-      }
-
-      const result = await purchasePlanWithIdempotency({
-        userId: user.id,
-        planId: parsed.data.planId,
-        idempotencyKey: parsed.data.idempotencyKey,
-      });
-
-      return NextResponse.json(result, { status: result.replayed ? 200 : 201 });
     } catch (error) {
       return toErrorResponse(error, "Unable to process plan purchase.");
     }

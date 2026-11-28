@@ -105,17 +105,52 @@ Style: Default,${fontName},${Math.round(style.fontSize * 1.4)},${primaryColour},
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`;
 
-  const posX = Math.round(((style.horizontalOffset ?? 50) / 100) * 1280);
-  const posY = Math.round((style.verticalOffset / 100) * playResY);
-
   const events = segments
     .filter((seg) => seg.text.trim().length > 0)
     .map((seg) => {
       const start = formatAssTime(seg.start);
       const end = formatAssTime(Math.max(seg.end, seg.start + 0.1));
-      const cleanLine = seg.text.replace(/\s+/g, " ").trim();
-      const rawText = style.uppercase ? cleanLine.toUpperCase() : cleanLine;
-      return `Dialogue: 0,${start},${end},Default,,0,0,0,,{\\an5\\pos(${posX},${posY})}${escapeAssText(rawText)}`;
+      const segPosX = Math.round(((seg.horizontalOffset ?? style.horizontalOffset ?? 50) / 100) * 1280);
+      const segPosY = Math.round(((seg.verticalOffset ?? style.verticalOffset) / 100) * playResY);
+      const words = seg.text.trim().split(/\s+/).filter(Boolean);
+      const formattedWords = words.map((rawWord, wIdx) => {
+        const ws = seg.wordStyles?.[String(wIdx)];
+        const wordText = escapeAssText(
+          style.uppercase || ws?.uppercase ? rawWord.toUpperCase() : rawWord
+        );
+        if (!ws) return wordText;
+
+        const tags: string[] = [];
+        const resetTags: string[] = [];
+        if (ws.bold) {
+          tags.push("\\b1");
+          resetTags.push(`\\b${boldFlag === -1 ? 1 : 0}`);
+        }
+        if (ws.italic) {
+          tags.push("\\i1");
+          resetTags.push(`\\i${italicFlag === -1 ? 1 : 0}`);
+        }
+        if (ws.underline) {
+          tags.push("\\u1");
+          resetTags.push("\\u0");
+        }
+        if (ws.fontFamily) {
+          tags.push(`\\fn${fontMap[ws.fontFamily] ?? fontName}`);
+          resetTags.push(`\\fn${fontName}`);
+        }
+        if (ws.fontSize) {
+          tags.push(`\\fs${Math.round(ws.fontSize * 1.4)}`);
+          resetTags.push(`\\fs${Math.round(style.fontSize * 1.4)}`);
+        }
+        if (ws.textColor) {
+          tags.push(`\\c${hexToAssColor(ws.textColor, 1)}`);
+          resetTags.push(`\\c${primaryColour}`);
+        }
+
+        if (tags.length === 0) return wordText;
+        return `{${tags.join("")}}${wordText}{${resetTags.join("")}}`;
+      });
+      return `Dialogue: 0,${start},${end},Default,,0,0,0,,{\\an5\\pos(${segPosX},${segPosY})}${formattedWords.join(" ")}`;
     });
 
   return `${header}\n${events.join("\n")}\n`;

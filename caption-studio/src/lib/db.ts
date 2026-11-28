@@ -28,6 +28,7 @@ export type DbUser = {
   googleId?: string;
   plan?: UserPlan;
   credits?: number;
+  emailVerified?: boolean;
 };
 
 export type ProjectRecord = {
@@ -89,6 +90,7 @@ export async function createUser(input: {
       authProvider: "password",
       plan: "free",
       credits: 10,
+      emailVerified: true,
     });
   } catch (error) {
     if (error instanceof MongoServerError && error.code === 11000) {
@@ -106,6 +108,7 @@ export async function createUser(input: {
     authProvider: "password",
     plan: "free",
     credits: 10,
+    emailVerified: true,
   };
 }
 
@@ -139,6 +142,7 @@ export async function upsertGoogleUser(input: {
         $set: {
           googleId: input.googleId,
           authProvider: nextProvider,
+          emailVerified: true,
           ...(input.avatarUrl ? { avatarUrl: input.avatarUrl } : {}),
           ...(existing.plan ? {} : { plan: "free" as UserPlan }),
           ...(typeof existing.credits === "number" ? {} : { credits: 10 }),
@@ -162,6 +166,7 @@ export async function upsertGoogleUser(input: {
     avatarUrl: input.avatarUrl,
     plan: "free",
     credits: 10,
+    emailVerified: true,
   };
 
   await users.insertOne(newUser);
@@ -351,6 +356,11 @@ export async function purchasePlanWithIdempotency(input: {
   userId: string;
   planId: "pro" | "studio";
   idempotencyKey: string;
+  amountSubunits?: number;
+  currency?: string;
+  paymentProvider?: "razorpay" | "direct";
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
 }): Promise<{
   order: MongoOrderDoc;
   plan: UserPlan;
@@ -383,7 +393,11 @@ export async function purchasePlanWithIdempotency(input: {
     id: crypto.randomUUID(),
     userId: input.userId,
     planId: plan.id,
-    amountCents: plan.priceCents,
+    amountCents: input.amountSubunits ?? plan.priceInrPaise,
+    ...(input.currency ? { currency: input.currency } : {}),
+    ...(input.paymentProvider ? { paymentProvider: input.paymentProvider } : {}),
+    ...(input.razorpayOrderId ? { razorpayOrderId: input.razorpayOrderId } : {}),
+    ...(input.razorpayPaymentId ? { razorpayPaymentId: input.razorpayPaymentId } : {}),
     creditsAdded: plan.creditsAdded,
     idempotencyKey: input.idempotencyKey,
     status: "completed",
@@ -434,4 +448,38 @@ export async function purchasePlanWithIdempotency(input: {
     credits: updatedUser?.credits ?? plan.creditsAdded,
     replayed: false,
   };
+}
+
+/**
+ * Updates a user's password hash after email OTP verification and invalidates old sessions.
+ */
+export async function resetUserPasswordByEmail(input: {
+  email: string;
+  passwordHash: string;
+}): Promise<boolean> {
+  const users = await getUsersCollection();
+  const normalizedEmail = input.email.toLowerCase().trim();
+  const existing = await users.findOne(
+    { email: normalizedEmail },
+    { projection: { _id: 0, id: 1, authProvider: 1 } }
+  );
+  if (!existing) return false;
+
+  const nextProvider: AuthProvider =
+    existing.authProvider === "google"
+      ? "both"
+      : (existing.authProvider ?? "password");
+
+  await users.updateOne(
+    { id: existing.id },
+    {
+      $set: {
+        password_hash: input.passwordHash,
+        authProvider: nextProvider,
+        emailVerified: true,
+      },
+      $inc: { tokenVersion: 1 },
+    }
+  );
+  return true;
 }
