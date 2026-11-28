@@ -1,4 +1,6 @@
+import "server-only";
 import { MongoClient, type Collection, type Db } from "mongodb";
+import { getServerEnv } from "@/lib/env";
 import type { CaptionSegment, CaptionStyle } from "@/types/captions";
 
 export type MongoUserDoc = {
@@ -25,18 +27,11 @@ declare global {
 }
 
 function getMongoUri(): string {
-  const uri = process.env.MONGODB_URI?.trim();
-  if (uri) return uri;
-
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("MONGODB_URI must be set in production.");
-  }
-
-  return "mongodb://127.0.0.1:27017";
+  return getServerEnv().resolvedMongoUri;
 }
 
 function getMongoDbName(): string {
-  return process.env.MONGODB_DB?.trim() || "caption_studio";
+  return getServerEnv().MONGODB_DB;
 }
 
 async function getClient(): Promise<MongoClient> {

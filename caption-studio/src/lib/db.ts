@@ -1,3 +1,4 @@
+import "server-only";
 import crypto from "node:crypto";
 import { MongoServerError } from "mongodb";
 import { getProjectsCollection, getUsersCollection } from "@/lib/mongodb";

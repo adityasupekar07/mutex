@@ -1,7 +1,9 @@
+import "server-only";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { findUserById } from "@/lib/db";
+import { getServerEnv } from "@/lib/env";
 
 const SESSION_COOKIE_NAME = "cs_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -18,16 +20,7 @@ type SessionPayload = {
 };
 
 function getSessionSecret(): string {
-  const envSecret = process.env.SESSION_SECRET;
-  if (envSecret && envSecret.length >= 16) {
-    return envSecret;
-  }
-
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("SESSION_SECRET must be set in production.");
-  }
-
-  return "caption-studio-local-dev-secret-change-me";
+  return getServerEnv().resolvedSessionSecret;
 }
 
 export function hashPassword(password: string): string {
@@ -92,8 +85,7 @@ export async function setSessionCookie(userId: string): Promise<void> {
   cookieStore.set(SESSION_COOKIE_NAME, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure:
-      process.env.COOKIE_SECURE === "true" || process.env.VERCEL === "1",
+    secure: getServerEnv().isCookieSecure,
     path: "/",
     maxAge: SESSION_MAX_AGE_SECONDS,
   });
