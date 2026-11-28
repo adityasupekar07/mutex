@@ -37,12 +37,15 @@ export default function AccountPage() {
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 backdrop-blur-md md:px-12">
         <Link
           href="/"
-          className="flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
+          aria-label="Caption Studio Home"
+          className="flex items-center"
         >
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
-            CS
-          </span>
-          <span>captionstudio</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/logo-wordmark.png"
+            alt="Caption Studio"
+            className="h-8 w-auto object-contain"
+          />
         </Link>
 
         <div className="flex items-center gap-3">

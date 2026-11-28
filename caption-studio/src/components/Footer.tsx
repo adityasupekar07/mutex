@@ -41,9 +41,15 @@ export default function Footer() {
           <div>
             <Link
               href="/"
-              className="text-xl font-bold tracking-tight text-white"
+              aria-label="Caption Studio"
+              className="inline-flex items-center"
             >
-              Caption Studio
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/logo-wordmark-light.png"
+                alt="Caption Studio"
+                className="h-8 w-auto object-contain"
+              />
             </Link>
           </div>
 

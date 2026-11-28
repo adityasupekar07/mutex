@@ -79,12 +79,15 @@ export default function Navbar() {
         >
           <Link
             href="/"
-            className="flex items-center gap-2 text-lg font-bold tracking-tight text-[#111111]"
+            aria-label="Caption Studio Home"
+            className="flex items-center"
           >
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
-              CS
-            </span>
-            <span>captionstudio</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo-wordmark.png"
+              alt="Caption Studio"
+              className="h-8 w-auto object-contain"
+            />
           </Link>
 
           <div className="hidden items-center gap-7 md:flex">

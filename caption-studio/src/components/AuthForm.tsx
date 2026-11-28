@@ -94,11 +94,15 @@ export default function AuthForm({ mode, isModal = false }: AuthFormProps) {
           <BackButton fallbackHref="/" />
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-bold tracking-tight text-[#111111]"
+            aria-label="Caption Studio Home"
+            className="inline-flex items-center"
           >
-            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#111111] font-mono text-[10px] font-bold text-white">
-              CS
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/logo-wordmark.png"
+              alt="Caption Studio"
+              className="h-7 w-auto object-contain"
+            />
           </Link>
         </div>
 
@@ -277,11 +281,13 @@ export default function AuthForm({ mode, isModal = false }: AuthFormProps) {
       >
         <div className="studio-grid h-full w-full blur-[4px]">
           <div className="flex items-center justify-between border-b border-neutral-200/80 bg-white/90 px-6 py-4 md:px-12">
-            <div className="flex items-center gap-2 text-lg font-bold tracking-tight text-[#111111]">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
-                CS
-              </span>
-              <span>captionstudio</span>
+            <div className="flex items-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/brand/logo-wordmark.png"
+                alt="Caption Studio"
+                className="h-8 w-auto object-contain"
+              />
             </div>
             <span className="rounded-full bg-[#111111] px-5 py-2 text-sm font-medium text-white">
               Get started
