@@ -167,8 +167,8 @@ export default function AccountDashboard() {
         </div>
       )}
 
-      {/* Transparent Glass Profile Card (matching reference layout) */}
-      <section className="mx-auto max-w-2xl rounded-3xl border border-neutral-300/75 bg-white/20 p-7 shadow-[0_24px_70px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md sm:p-9">
+      {/* Transparent Profile Card */}
+      <section className="mx-auto max-w-2xl rounded-3xl border border-neutral-300/75 bg-transparent p-7 sm:p-9">
         <div className="flex flex-col items-center text-center">
           {user.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -219,24 +219,24 @@ export default function AccountDashboard() {
             </div>
           </div>
 
-          {/* 3 Translucent Pill Action Buttons */}
+          {/* 3 Transparent Pill Action Buttons */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/dashboard"
-              className="rounded-full border border-neutral-300/80 bg-white/35 px-5 py-2 text-xs font-semibold text-[#111111] backdrop-blur-xs transition hover:border-neutral-800 hover:bg-white/60"
+              className="rounded-full border border-neutral-300/80 bg-transparent px-5 py-2 text-xs font-semibold text-[#111111] transition hover:border-neutral-800"
             >
               Open Studio
             </Link>
             <button
               type="button"
               onClick={() => setEditingName((prev) => !prev)}
-              className="rounded-full border border-neutral-300/80 bg-white/35 px-5 py-2 text-xs font-semibold text-[#111111] backdrop-blur-xs transition hover:border-neutral-800 hover:bg-white/60"
+              className="rounded-full border border-neutral-300/80 bg-transparent px-5 py-2 text-xs font-semibold text-[#111111] transition hover:border-neutral-800"
             >
               {editingName ? "Cancel Edit" : "Edit Name"}
             </button>
             <a
               href="#plans-section"
-              className="rounded-full border border-neutral-300/80 bg-white/35 px-5 py-2 text-xs font-semibold text-[#111111] backdrop-blur-xs transition hover:border-neutral-800 hover:bg-white/60"
+              className="rounded-full border border-neutral-300/80 bg-transparent px-5 py-2 text-xs font-semibold text-[#111111] transition hover:border-neutral-800"
             >
               Buy Credits
             </a>
@@ -246,7 +246,7 @@ export default function AccountDashboard() {
         {editingName && (
           <form
             onSubmit={handleUpdateName}
-            className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-neutral-300/70 bg-white/30 p-4"
+            className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-neutral-300/70 bg-transparent p-4"
           >
             <div className="min-w-[200px] flex-1">
               <label
@@ -260,7 +260,7 @@ export default function AccountDashboard() {
                 type="text"
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
-                className="w-full rounded-xl border border-neutral-300/80 bg-white/60 px-3.5 py-2 text-sm text-[#111111] outline-none transition focus:border-neutral-800"
+                className="w-full rounded-xl border border-neutral-300/80 bg-transparent px-3.5 py-2 text-sm text-[#111111] outline-none transition focus:border-neutral-800"
               />
             </div>
             <button
