@@ -24,7 +24,7 @@ export default function DashboardPage() {
   return (
     <main className="studio-grid relative min-h-screen overflow-x-hidden text-[#111111]">
       <BlueprintBg />
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 backdrop-blur-md md:px-12">
+      <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 backdrop-blur-md md:px-12">
         <Link
           href="/"
           className="flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
@@ -47,7 +47,7 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <section className="relative z-10 mx-auto max-w-6xl px-6 py-12 md:px-12">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-12 pt-28 md:px-12">
         <div className="inline-block rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-semibold text-neutral-600 shadow-2xs">
           Your Studio Workspace
         </div>

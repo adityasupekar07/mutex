@@ -9,7 +9,8 @@ const navItems = [
 
 export default function Navbar() {
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-200/70 bg-white/85 backdrop-blur-md">
+    <>
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-neutral-200/70 bg-white/85 backdrop-blur-md">
       <nav
         aria-label="Primary navigation"
         className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:px-12"
@@ -52,5 +53,7 @@ export default function Navbar() {
         </div>
       </nav>
     </header>
+    <div aria-hidden="true" className="h-[69px]" />
+    </>
   );
 }
