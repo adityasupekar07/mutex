@@ -187,7 +187,7 @@ export default function CaptionOverlay({
           transform: "translate(-50%, -50%)",
         }}
         title={onPositionChange ? "Drag anywhere on video to position captions" : undefined}
-        className={`group absolute max-w-[88%] ${
+        className={`group absolute max-w-[96%] ${
           onPositionChange
             ? "pointer-events-auto cursor-grab select-none active:cursor-grabbing"
             : "pointer-events-none"
@@ -217,7 +217,7 @@ export default function CaptionOverlay({
               ? "0 2px 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.95)"
               : "none",
           }}
-          className={`relative rounded-lg px-4 py-1.5 leading-snug shadow-lg transition-shadow duration-100 ${fontClass} ${weightClass} ${
+          className={`relative whitespace-nowrap rounded-lg px-4 py-1.5 leading-snug shadow-lg transition-shadow duration-100 ${fontClass} ${weightClass} ${
             style.italic ? "italic" : ""
           } ${style.uppercase ? "uppercase" : ""}`}
         >

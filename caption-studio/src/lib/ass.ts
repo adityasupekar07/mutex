@@ -87,7 +87,7 @@ export function segmentsToAss(
 ScriptType: v4.00+
 PlayResX: 1280
 PlayResY: ${playResY}
-WrapStyle: 0
+WrapStyle: 2
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
@@ -105,9 +105,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`
     .map((seg) => {
       const start = formatAssTime(seg.start);
       const end = formatAssTime(Math.max(seg.end, seg.start + 0.1));
-      const rawText = style.uppercase
-        ? seg.text.trim().toUpperCase()
-        : seg.text.trim();
+      const cleanLine = seg.text.replace(/\s+/g, " ").trim();
+      const rawText = style.uppercase ? cleanLine.toUpperCase() : cleanLine;
       return `Dialogue: 0,${start},${end},Default,,0,0,0,,{\\an5\\pos(${posX},${posY})}${escapeAssText(rawText)}`;
     });
 

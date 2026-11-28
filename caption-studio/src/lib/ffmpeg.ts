@@ -351,20 +351,26 @@ def main():
             concat_lines.append("file 'blank.png'")
             concat_lines.append(f"duration {start - cursor:.3f}")
 
-        lines = wrap_lines(dummy_draw, text, font, max_text_w, stroke_w)
-        if not lines:
+        single_line = " ".join(text.split())
+        if not single_line:
             continue
 
-        line_metrics = []
-        max_w = 0
-        total_h = 0
-        for i, line in enumerate(lines):
-            bbox = dummy_draw.textbbox((0, 0), line, font=font, stroke_width=stroke_w)
-            lw = bbox[2] - bbox[0]
-            lh = bbox[3] - bbox[1]
-            line_metrics.append((line, lw, lh, bbox[0], bbox[1]))
-            max_w = max(max_w, lw)
-            total_h += lh + (line_gap if i > 0 else 0)
+        cue_font = font
+        cue_stroke_w = stroke_w
+        max_single_w = max(120, int(width * 0.90))
+        bbox = dummy_draw.textbbox((0, 0), single_line, font=cue_font, stroke_width=cue_stroke_w)
+        if (bbox[2] - bbox[0]) > max_single_w and (bbox[2] - bbox[0]) > 0:
+            shrink = max_single_w / float(bbox[2] - bbox[0])
+            fitted_size = max(12, int(font_size * shrink))
+            cue_font = load_font(style.get("fontFamily", "sans"), bold, fitted_size)
+            cue_stroke_w = max(1, int(round(fitted_size * 0.08))) if outline else 0
+            bbox = dummy_draw.textbbox((0, 0), single_line, font=cue_font, stroke_width=cue_stroke_w)
+
+        lw = bbox[2] - bbox[0]
+        lh = bbox[3] - bbox[1]
+        line_metrics = [(single_line, lw, lh, bbox[0], bbox[1])]
+        max_w = lw
+        total_h = lh
 
         box_w = min(width, max_w + pad_x * 2)
         box_h = min(height, total_h + pad_y * 2)
@@ -391,9 +397,9 @@ def main():
             draw.text(
                 (lx, cur_y - by0),
                 line,
-                font=font,
+                font=cue_font,
                 fill=text_rgba,
-                stroke_width=stroke_w,
+                stroke_width=cue_stroke_w,
                 stroke_fill=stroke_rgba if outline else None,
             )
             cur_y += lh + line_gap
