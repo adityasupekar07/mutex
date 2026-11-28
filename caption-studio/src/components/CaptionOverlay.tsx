@@ -31,6 +31,14 @@ const FONT_CLASS_MAP: Record<CaptionStyle["fontFamily"], string> = {
   display: "font-caption-display",
   modern: "font-caption-modern",
   hand: "font-caption-hand",
+  anton: "font-caption-anton",
+  oswald: "font-caption-oswald",
+  montserrat: "font-caption-montserrat",
+  poppins: "font-caption-poppins",
+  cinzel: "font-caption-cinzel",
+  lora: "font-caption-lora",
+  jetbrains: "font-caption-jetbrains",
+  bangers: "font-caption-bangers",
 };
 
 export default function CaptionOverlay({

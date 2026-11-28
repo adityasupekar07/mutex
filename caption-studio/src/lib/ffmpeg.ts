@@ -260,6 +260,37 @@ def load_font(family, bold, size):
             "/System/Library/Fonts/Supplemental/Comic Sans MS Bold.ttf" if bold else "/System/Library/Fonts/Supplemental/Comic Sans MS.ttf",
             "/System/Library/Fonts/Supplemental/Arial.ttf",
         ],
+        "anton": [
+            "/System/Library/Fonts/Supplemental/Impact.ttf",
+            "/System/Library/Fonts/Supplemental/Arial Black.ttf",
+        ],
+        "oswald": [
+            "/System/Library/Fonts/Supplemental/Arial Narrow Bold.ttf" if bold else "/System/Library/Fonts/Supplemental/Arial Narrow.ttf",
+            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        ],
+        "montserrat": [
+            "/System/Library/Fonts/HelveticaNeue.ttc",
+            "/System/Library/Fonts/Supplemental/Arial Bold.ttf" if bold else "/System/Library/Fonts/Supplemental/Arial.ttf",
+        ],
+        "poppins": [
+            "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+            "/System/Library/Fonts/HelveticaNeue.ttc",
+        ],
+        "cinzel": [
+            "/System/Library/Fonts/Supplemental/Georgia Bold.ttf" if bold else "/System/Library/Fonts/Supplemental/Georgia.ttf",
+        ],
+        "lora": [
+            "/System/Library/Fonts/Supplemental/Georgia.ttf",
+            "/System/Library/Fonts/Supplemental/Times New Roman.ttf",
+        ],
+        "jetbrains": [
+            "/System/Library/Fonts/Menlo.ttc",
+            "/System/Library/Fonts/Supplemental/Courier New Bold.ttf",
+        ],
+        "bangers": [
+            "/System/Library/Fonts/Supplemental/Impact.ttf",
+            "/System/Library/Fonts/Supplemental/Comic Sans MS Bold.ttf",
+        ],
     }
     for p in candidates.get(family, candidates["sans"]) + candidates["sans"]:
         if os.path.exists(p):

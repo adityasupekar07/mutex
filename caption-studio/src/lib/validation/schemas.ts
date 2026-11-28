@@ -26,7 +26,22 @@ export const captionSegmentSchema = z.object({
 });
 
 export const captionStyleSchema = z.object({
-  fontFamily: z.enum(["sans", "serif", "mono", "display", "modern", "hand"]),
+  fontFamily: z.enum([
+    "sans",
+    "serif",
+    "mono",
+    "display",
+    "modern",
+    "hand",
+    "anton",
+    "oswald",
+    "montserrat",
+    "poppins",
+    "cinzel",
+    "lora",
+    "jetbrains",
+    "bangers",
+  ]),
   fontSize: z.number().min(10).max(120).finite(),
   fontWeight: z.enum(["normal", "bold", "extrabold"]),
   italic: z.boolean(),

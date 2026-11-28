@@ -49,6 +49,14 @@ export function segmentsToAss(
     display: "Impact",
     modern: "Helvetica Neue",
     hand: "Comic Sans MS",
+    anton: "Impact",
+    oswald: "Arial Narrow",
+    montserrat: "Helvetica Neue",
+    poppins: "Arial",
+    cinzel: "Georgia",
+    lora: "Georgia",
+    jetbrains: "Courier New",
+    bangers: "Impact",
   };
   const fontName = fontMap[style.fontFamily] ?? "Arial";
 

@@ -11,7 +11,15 @@ export type CaptionFontFamily =
   | "mono"
   | "display"
   | "modern"
-  | "hand";
+  | "hand"
+  | "anton"
+  | "oswald"
+  | "montserrat"
+  | "poppins"
+  | "cinzel"
+  | "lora"
+  | "jetbrains"
+  | "bangers";
 
 export type CaptionStyle = {
   fontFamily: CaptionFontFamily;

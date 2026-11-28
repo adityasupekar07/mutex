@@ -32,6 +32,30 @@
 .font-caption-hand {
   font-family: var(--font-hand), cursive;
 }
+.font-caption-anton {
+  font-family: var(--font-anton), Impact, sans-serif;
+}
+.font-caption-oswald {
+  font-family: var(--font-oswald), sans-serif;
+}
+.font-caption-montserrat {
+  font-family: var(--font-montserrat), sans-serif;
+}
+.font-caption-poppins {
+  font-family: var(--font-poppins), sans-serif;
+}
+.font-caption-cinzel {
+  font-family: var(--font-cinzel), Georgia, serif;
+}
+.font-caption-lora {
+  font-family: var(--font-lora), Georgia, serif;
+}
+.font-caption-jetbrains {
+  font-family: var(--font-jetbrains), monospace;
+}
+.font-caption-bangers {
+  font-family: var(--font-bangers), Impact, sans-serif;
+}
 
 .cracked-border {
   position: relative;
@@ -276,5 +300,5 @@ body {
 }
 
 .animate-marquee {
-  animation: marquee-scroll 150s linear infinite;
+  animation: marquee-scroll 95s linear infinite;
 }

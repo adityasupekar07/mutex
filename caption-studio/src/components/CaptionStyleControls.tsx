@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { DEFAULT_CAPTION_STYLE, type CaptionStyle } from "@/types/captions";
 
 type CaptionStyleControlsProps = {
@@ -10,14 +11,23 @@ type CaptionStyleControlsProps = {
 const fontOptions: Array<{
   value: CaptionStyle["fontFamily"];
   label: string;
+  tag: string;
   previewClass: string;
 }> = [
-  { value: "sans", label: "Geist Sans", previewClass: "font-caption-sans" },
-  { value: "modern", label: "Grotesk", previewClass: "font-caption-modern" },
-  { value: "display", label: "Bebas", previewClass: "font-caption-display" },
-  { value: "serif", label: "Playfair", previewClass: "font-caption-serif" },
-  { value: "mono", label: "Mono", previewClass: "font-caption-mono" },
-  { value: "hand", label: "Caveat", previewClass: "font-caption-hand" },
+  { value: "sans", label: "Geist Sans", tag: "Clean", previewClass: "font-caption-sans" },
+  { value: "modern", label: "Grotesk", tag: "Modern", previewClass: "font-caption-modern" },
+  { value: "display", label: "Bebas", tag: "Bold", previewClass: "font-caption-display" },
+  { value: "serif", label: "Playfair", tag: "Editorial", previewClass: "font-caption-serif" },
+  { value: "mono", label: "Mono", tag: "Tech", previewClass: "font-caption-mono" },
+  { value: "hand", label: "Caveat", tag: "Script", previewClass: "font-caption-hand" },
+  { value: "anton", label: "Anton", tag: "Viral", previewClass: "font-caption-anton" },
+  { value: "oswald", label: "Oswald", tag: "Tall", previewClass: "font-caption-oswald" },
+  { value: "montserrat", label: "Montserrat", tag: "Creator", previewClass: "font-caption-montserrat" },
+  { value: "poppins", label: "Poppins", tag: "Rounded", previewClass: "font-caption-poppins" },
+  { value: "cinzel", label: "Cinzel", tag: "Cinema", previewClass: "font-caption-cinzel" },
+  { value: "lora", label: "Lora", tag: "Story", previewClass: "font-caption-lora" },
+  { value: "jetbrains", label: "JetBrains", tag: "Code", previewClass: "font-caption-jetbrains" },
+  { value: "bangers", label: "Bangers", tag: "Comic", previewClass: "font-caption-bangers" },
 ];
 
 const presets: Array<{ name: string; style: Partial<CaptionStyle> }> = [
@@ -66,6 +76,8 @@ export default function CaptionStyleControls({
   style,
   onChange,
 }: CaptionStyleControlsProps) {
+  const [fontsDrawerOpen, setFontsDrawerOpen] = useState(false);
+
   function update<K extends keyof CaptionStyle>(key: K, value: CaptionStyle[K]) {
     onChange({ ...style, [key]: value });
   }
@@ -105,13 +117,25 @@ export default function CaptionStyleControls({
         </div>
       </div>
 
-      {/* 6 Font Families */}
+      {/* Font Families + Expandable Font Library Card */}
       <div>
-        <label className="mb-2 block font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase">
-          Font Family
-        </label>
+        <div className="mb-2 flex items-center justify-between">
+          <label className="font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase">
+            Font Family
+          </label>
+          <button
+            type="button"
+            onClick={() => setFontsDrawerOpen((prev) => !prev)}
+            className="rounded-full border border-neutral-300/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-neutral-700 transition hover:border-neutral-800 hover:text-[#111111]"
+          >
+            {fontsDrawerOpen
+              ? "Hide All Fonts ▲"
+              : `More Fonts (+${fontOptions.length - 6}) ▾`}
+          </button>
+        </div>
+
         <div className="grid grid-cols-3 gap-2">
-          {fontOptions.map((opt) => (
+          {fontOptions.slice(0, 6).map((opt) => (
             <button
               key={opt.value}
               type="button"
@@ -126,6 +150,49 @@ export default function CaptionStyleControls({
             </button>
           ))}
         </div>
+
+        {fontsDrawerOpen && (
+          <div className="mt-3 rounded-xl border border-neutral-300/80 bg-white/75 p-3 shadow-sm backdrop-blur-sm">
+            <div className="mb-2.5 flex items-center justify-between">
+              <span className="font-mono text-[10px] font-semibold tracking-wider text-neutral-600 uppercase">
+                Studio Font Library ({fontOptions.length})
+              </span>
+              <span className="font-mono text-[10px] text-neutral-400">
+                Click to apply
+              </span>
+            </div>
+            <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto pr-1">
+              {fontOptions.map((opt) => {
+                const active = style.fontFamily === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => update("fontFamily", opt.value)}
+                    className={`flex items-center justify-between rounded-lg border px-2.5 py-2 text-left transition ${
+                      active
+                        ? "border-neutral-800 bg-neutral-800 text-white"
+                        : "border-neutral-200/80 bg-white/60 text-neutral-800 hover:border-neutral-400"
+                    }`}
+                  >
+                    <span className={`text-sm leading-tight ${opt.previewClass}`}>
+                      {opt.label}
+                    </span>
+                    <span
+                      className={`rounded px-1.5 py-0.5 font-mono text-[9px] uppercase ${
+                        active
+                          ? "bg-white/20 text-white"
+                          : "bg-neutral-100 text-neutral-500"
+                      }`}
+                    >
+                      {opt.tag}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Weight, Style & Alignment */}
