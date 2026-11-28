@@ -18,6 +18,9 @@ const serverEnvSchema = z.object({
   YOUTUBE_ACCESS_TOKEN: z.string().optional(),
   INSTAGRAM_ACCESS_TOKEN: z.string().optional(),
   INSTAGRAM_IG_USER_ID: z.string().optional(),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_REDIRECT_URI: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema> & {

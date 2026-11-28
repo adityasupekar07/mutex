@@ -1,7 +1,12 @@
 import "server-only";
 import crypto from "node:crypto";
 import { MongoServerError } from "mongodb";
-import { getProjectsCollection, getUsersCollection } from "@/lib/mongodb";
+import {
+  getProjectsCollection,
+  getUsersCollection,
+  type AuthProvider,
+  type UserPlan,
+} from "@/lib/mongodb";
 import type { CaptionSegment, CaptionStyle } from "@/types/captions";
 
 export type DbUser = {
@@ -11,6 +16,11 @@ export type DbUser = {
   password_hash: string;
   created_at: string;
   tokenVersion?: number;
+  avatarUrl?: string;
+  authProvider?: AuthProvider;
+  googleId?: string;
+  plan?: UserPlan;
+  credits?: number;
 };
 
 export type ProjectRecord = {
@@ -69,6 +79,9 @@ export async function createUser(input: {
       password_hash: input.passwordHash,
       created_at: createdAt,
       tokenVersion: 0,
+      authProvider: "password",
+      plan: "free",
+      credits: 10,
     });
   } catch (error) {
     if (error instanceof MongoServerError && error.code === 11000) {
@@ -83,7 +96,69 @@ export async function createUser(input: {
     email: normalizedEmail,
     created_at: createdAt,
     tokenVersion: 0,
+    authProvider: "password",
+    plan: "free",
+    credits: 10,
   };
+}
+
+/**
+ * Finds or creates a user from a verified Google OAuth profile, linking by email if present.
+ */
+export async function upsertGoogleUser(input: {
+  googleId: string;
+  email: string;
+  name: string;
+  avatarUrl?: string;
+}): Promise<DbUser> {
+  const users = await getUsersCollection();
+  const normalizedEmail = input.email.toLowerCase().trim();
+  const cleanName = input.name.trim() || normalizedEmail.split("@")[0] || "Creator";
+
+  const existing = await users.findOne(
+    { $or: [{ googleId: input.googleId }, { email: normalizedEmail }] },
+    { projection: { _id: 0 } }
+  );
+
+  if (existing) {
+    const nextProvider: AuthProvider =
+      existing.authProvider === "password" || Boolean(existing.password_hash)
+        ? "both"
+        : "google";
+
+    const updated = await users.findOneAndUpdate(
+      { id: existing.id },
+      {
+        $set: {
+          googleId: input.googleId,
+          authProvider: nextProvider,
+          ...(input.avatarUrl ? { avatarUrl: input.avatarUrl } : {}),
+          ...(existing.plan ? {} : { plan: "free" as UserPlan }),
+          ...(typeof existing.credits === "number" ? {} : { credits: 10 }),
+        },
+      },
+      { returnDocument: "after", projection: { _id: 0 } }
+    );
+
+    if (updated) return updated;
+  }
+
+  const newUser: DbUser = {
+    id: crypto.randomUUID(),
+    name: cleanName,
+    email: normalizedEmail,
+    password_hash: "",
+    created_at: new Date().toISOString(),
+    tokenVersion: 0,
+    authProvider: "google",
+    googleId: input.googleId,
+    avatarUrl: input.avatarUrl,
+    plan: "free",
+    credits: 10,
+  };
+
+  await users.insertOne(newUser);
+  return newUser;
 }
 
 export async function incrementUserTokenVersion(userId: string): Promise<void> {

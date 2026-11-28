@@ -3,6 +3,9 @@ import { MongoClient, type Collection, type Db } from "mongodb";
 import { getServerEnv } from "@/lib/env";
 import type { CaptionSegment, CaptionStyle } from "@/types/captions";
 
+export type UserPlan = "free" | "pro" | "studio";
+export type AuthProvider = "password" | "google" | "both";
+
 export type MongoUserDoc = {
   id: string;
   name: string;
@@ -10,6 +13,11 @@ export type MongoUserDoc = {
   password_hash: string;
   created_at: string;
   tokenVersion?: number;
+  avatarUrl?: string;
+  authProvider?: AuthProvider;
+  googleId?: string;
+  plan?: UserPlan;
+  credits?: number;
 };
 
 export type MongoProjectDoc = {
@@ -51,6 +59,9 @@ async function ensureIndexes(db: Db): Promise<void> {
     globalThis.__captionStudioMongoIndexesPromise = Promise.all([
       db.collection("users").createIndex({ email: 1 }, { unique: true }),
       db.collection("users").createIndex({ id: 1 }, { unique: true }),
+      db
+        .collection("users")
+        .createIndex({ googleId: 1 }, { unique: true, sparse: true }),
       db
         .collection("projects")
         .createIndex({ id: 1, userId: 1 }, { unique: true }),
