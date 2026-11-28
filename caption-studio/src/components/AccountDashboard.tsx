@@ -22,6 +22,7 @@ export default function AccountDashboard() {
   const [data, setData] = useState<AccountPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [nameInput, setNameInput] = useState("");
+  const [editingName, setEditingName] = useState(false);
   const [savingName, setSavingName] = useState(false);
   const [buyingPlan, setBuyingPlan] = useState<UserPlan | null>(null);
   const [message, setMessage] = useState("");
@@ -86,6 +87,7 @@ export default function AccountDashboard() {
         return;
       }
       setData((prev) => (prev ? { ...prev, user: json.user! } : prev));
+      setEditingName(false);
       setMessage("Profile name updated.");
     } catch {
       setError("Network error while updating profile.");
@@ -165,45 +167,91 @@ export default function AccountDashboard() {
         </div>
       )}
 
-      {/* Profile + Credits Summary */}
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <section className="rounded-2xl border border-neutral-300/70 bg-transparent p-6">
-          <div className="flex items-center justify-between gap-4 border-b border-neutral-300/60 pb-4">
-            <div className="flex items-center gap-3.5">
-              {user.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={user.avatarUrl}
-                  alt={user.name}
-                  className="h-12 w-12 rounded-full border border-neutral-300 object-cover"
-                />
-              ) : (
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-neutral-800 font-mono text-base font-bold text-white">
-                  {user.name.slice(0, 2).toUpperCase()}
-                </span>
-              )}
-              <div>
-                <h2 className="text-lg font-bold text-[#111111]">
-                  {user.name}
-                </h2>
-                <p className="text-xs text-neutral-600">{user.email}</p>
-              </div>
-            </div>
-
-            <span className="rounded-full border border-neutral-300 px-3 py-1 font-mono text-[10px] font-semibold uppercase text-neutral-700">
-              {user.authProvider === "google"
-                ? "Google Auth"
-                : user.authProvider === "both"
-                  ? "Google + Email"
-                  : "Email Auth"}
+      {/* Transparent Glass Profile Card (matching reference layout) */}
+      <section className="mx-auto max-w-2xl rounded-3xl border border-neutral-300/75 bg-white/20 p-7 shadow-[0_24px_70px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md sm:p-9">
+        <div className="flex flex-col items-center text-center">
+          {user.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={user.avatarUrl}
+              alt={user.name}
+              className="h-24 w-24 rounded-full border-4 border-white/70 object-cover shadow-md"
+            />
+          ) : (
+            <span className="inline-flex h-24 w-24 items-center justify-center rounded-full border-4 border-white/70 bg-neutral-800 font-mono text-2xl font-bold text-white shadow-md">
+              {user.name.slice(0, 2).toUpperCase()}
             </span>
+          )}
+
+          <h2 className="mt-4 text-2xl font-bold tracking-tight text-[#111111]">
+            {user.name}
+          </h2>
+          <p className="mt-1 text-sm text-neutral-600">
+            {PLANS[user.plan]?.name ?? user.plan} Plan ·{" "}
+            {user.authProvider === "google"
+              ? "Google Account"
+              : user.authProvider === "both"
+                ? "Google + Email"
+                : "Email Account"}
+          </p>
+
+          {/* 4-Column Stats Row */}
+          <div className="mt-6 grid w-full grid-cols-4 gap-3 border-y border-neutral-300/60 py-4">
+            <div>
+              <p className="text-lg font-bold text-[#111111]">{user.credits}</p>
+              <p className="text-[11px] text-neutral-500">Credits</p>
+            </div>
+            <div>
+              <p className="text-lg font-bold text-[#111111]">{tasks.length}</p>
+              <p className="text-[11px] text-neutral-500">Tasks</p>
+            </div>
+            <div>
+              <p className="text-lg font-bold text-[#111111]">
+                {projects.length}
+              </p>
+              <p className="text-[11px] text-neutral-500">Saved Cuts</p>
+            </div>
+            <div>
+              <p className="text-lg font-bold text-[#111111]">
+                {orders.length}
+              </p>
+              <p className="text-[11px] text-neutral-500">Orders</p>
+            </div>
           </div>
 
-          <form onSubmit={handleUpdateName} className="mt-5 flex flex-wrap items-end gap-3">
-            <div className="min-w-[220px] flex-1">
+          {/* 3 Translucent Pill Action Buttons */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/dashboard"
+              className="rounded-full border border-neutral-300/80 bg-white/35 px-5 py-2 text-xs font-semibold text-[#111111] backdrop-blur-xs transition hover:border-neutral-800 hover:bg-white/60"
+            >
+              Open Studio
+            </Link>
+            <button
+              type="button"
+              onClick={() => setEditingName((prev) => !prev)}
+              className="rounded-full border border-neutral-300/80 bg-white/35 px-5 py-2 text-xs font-semibold text-[#111111] backdrop-blur-xs transition hover:border-neutral-800 hover:bg-white/60"
+            >
+              {editingName ? "Cancel Edit" : "Edit Name"}
+            </button>
+            <a
+              href="#plans-section"
+              className="rounded-full border border-neutral-300/80 bg-white/35 px-5 py-2 text-xs font-semibold text-[#111111] backdrop-blur-xs transition hover:border-neutral-800 hover:bg-white/60"
+            >
+              Buy Credits
+            </a>
+          </div>
+        </div>
+
+        {editingName && (
+          <form
+            onSubmit={handleUpdateName}
+            className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-neutral-300/70 bg-white/30 p-4"
+          >
+            <div className="min-w-[200px] flex-1">
               <label
                 htmlFor="account-name"
-                className="mb-1.5 block font-mono text-[10px] font-semibold tracking-wider text-neutral-500 uppercase"
+                className="mb-1.5 block font-mono text-[10px] font-semibold tracking-wider text-neutral-600 uppercase"
               >
                 Display Name
               </label>
@@ -212,7 +260,7 @@ export default function AccountDashboard() {
                 type="text"
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
-                className="w-full rounded-xl border border-neutral-300/80 bg-transparent px-3.5 py-2 text-sm text-[#111111] outline-none transition focus:border-neutral-800"
+                className="w-full rounded-xl border border-neutral-300/80 bg-white/60 px-3.5 py-2 text-sm text-[#111111] outline-none transition focus:border-neutral-800"
               />
             </div>
             <button
@@ -220,43 +268,31 @@ export default function AccountDashboard() {
               disabled={savingName || !nameInput.trim()}
               className="rounded-full bg-neutral-800 px-5 py-2 text-xs font-semibold text-white transition hover:bg-neutral-700 disabled:opacity-50"
             >
-              {savingName ? "Saving..." : "Save Name"}
+              {savingName ? "Saving..." : "Save"}
             </button>
           </form>
-        </section>
+        )}
 
-        <section className="flex flex-col justify-between rounded-2xl border border-neutral-300/70 bg-transparent p-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <p className="font-mono text-[10px] font-semibold tracking-wider text-neutral-500 uppercase">
-                Current Plan &amp; Balance
-              </p>
-              <p className="mt-2 text-3xl font-bold tracking-tight text-[#111111]">
-                {user.credits}{" "}
-                <span className="text-base font-medium text-neutral-500">
-                  credits
-                </span>
-              </p>
-            </div>
-            <span className="rounded-full border border-emerald-300 bg-emerald-50/80 px-3 py-1 font-mono text-xs font-bold text-emerald-800 uppercase">
-              {PLANS[user.plan]?.name ?? user.plan}
-            </span>
+        {/* About & Account Metadata */}
+        <div className="mt-6 border-t border-neutral-300/60 pt-5 text-left">
+          <h3 className="text-sm font-bold text-[#111111]">About</h3>
+          <p className="mt-1.5 text-xs leading-relaxed text-neutral-700">
+            Caption Studio creator workspace with MongoDB-backed task history,
+            atomic credits (Transcribe: 2 credits, MP4 Export: 1 credit), and
+            saved caption styles synced across sessions.
+          </p>
+          <div className="mt-4 space-y-1 font-mono text-[11px] text-neutral-600">
+            <p>Email: {user.email}</p>
+            <p>
+              Member since:{" "}
+              {new Date(user.createdAt).toLocaleDateString()}
+            </p>
           </div>
-
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-300/60 pt-4 text-xs text-neutral-600">
-            <span>Transcribe: 2 credits · Export MP4: 1 credit</span>
-            <Link
-              href="/dashboard"
-              className="font-semibold text-[#111111] underline underline-offset-4"
-            >
-              Open Studio →
-            </Link>
-          </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
       {/* Buy Plans */}
-      <section>
+      <section id="plans-section">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-mono text-xs font-semibold tracking-widest text-neutral-500 uppercase">
             Plans &amp; Top-Up Credits
