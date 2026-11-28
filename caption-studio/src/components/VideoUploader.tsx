@@ -33,6 +33,7 @@ export default function VideoUploader() {
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
 
+  const [inspectorTab, setInspectorTab] = useState<"cues" | "style">("cues");
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
@@ -95,11 +96,7 @@ export default function VideoUploader() {
 
     if (!file) return;
 
-    const supportedTypes = [
-      "video/mp4",
-      "video/webm",
-      "video/quicktime",
-    ];
+    const supportedTypes = ["video/mp4", "video/webm", "video/quicktime"];
 
     if (!supportedTypes.includes(file.type)) {
       setError("Please select an MP4, WebM, or MOV video.");
@@ -199,10 +196,29 @@ export default function VideoUploader() {
     void videoRef.current.play().catch(() => {});
   }
 
-  function handleUpdateSegmentText(id: number, text: string) {
+  function handleUpdateSegment(
+    id: number,
+    patch: Partial<Pick<CaptionSegment, "text" | "start" | "end">>
+  ) {
     setSegments((prev) =>
-      prev.map((seg) => (seg.id === id ? { ...seg, text } : seg))
+      prev.map((seg) => (seg.id === id ? { ...seg, ...patch } : seg))
     );
+  }
+
+  function handleAddSegment() {
+    const nextId =
+      segments.length > 0 ? Math.max(...segments.map((s) => s.id)) + 1 : 0;
+    const start = Number(currentTime.toFixed(1));
+    const end = Number((start + 2.5).toFixed(1));
+    setSegments((prev) => [
+      ...prev,
+      { id: nextId, start, end, text: "New caption cue" },
+    ]);
+    setInspectorTab("cues");
+  }
+
+  function handleDeleteSegment(id: number) {
+    setSegments((prev) => prev.filter((seg) => seg.id !== id));
   }
 
   async function handleSaveProject() {
@@ -264,7 +280,7 @@ export default function VideoUploader() {
   function handleLoadProject(project: ProjectRecord) {
     setActiveProjectId(project.id);
     setSegments(project.segments);
-    setCaptionStyle(project.style);
+    setCaptionStyle({ ...DEFAULT_CAPTION_STYLE, ...project.style });
     setSaveMessage("");
   }
 
@@ -327,7 +343,7 @@ export default function VideoUploader() {
 
   function formatDuration(seconds: number | null) {
     if (seconds === null || !Number.isFinite(seconds)) {
-      return "Reading duration...";
+      return "0:00";
     }
 
     const minutes = Math.floor(seconds / 60);
@@ -336,7 +352,8 @@ export default function VideoUploader() {
     return `${minutes}:${String(secs).padStart(2, "0")}`;
   }
 
-  const hasCaptions = segments.length > 0 || transcriptText.length > 0;
+  const totalDuration = duration && duration > 0 ? duration : 1;
+  const playheadPercent = Math.min(100, (currentTime / totalDuration) * 100);
 
   return (
     <section className="w-full text-left">
@@ -352,7 +369,7 @@ export default function VideoUploader() {
             setDragging(false);
             selectVideo(event.dataTransfer.files[0]);
           }}
-          className={`rounded-2xl border-2 border-dashed p-10 text-center transition ${
+          className={`cracked-border rounded-2xl border-2 border-dashed p-10 text-center transition ${
             dragging
               ? "border-sky-500 bg-sky-50/70"
               : "border-neutral-300 bg-neutral-50/60 hover:border-neutral-400"
@@ -367,7 +384,8 @@ export default function VideoUploader() {
           </h2>
 
           <p className="mt-2 text-sm text-neutral-600">
-            Drag a video here or select one from your computer.
+            Drag a video here or select one from your computer (original quality
+            preserved).
           </p>
 
           <p className="mt-1.5 font-mono text-xs text-neutral-400">
@@ -395,195 +413,243 @@ export default function VideoUploader() {
           </button>
         </div>
       ) : (
-        <div className="space-y-6">
-          <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50/70 px-5 py-4">
-              <div>
-                <h2 className="font-semibold text-[#111111]">Video preview</h2>
-                <p className="mt-0.5 break-all text-sm text-neutral-500">
+        <div className="cracked-border overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+          {/* Top NLE Editor Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 bg-neutral-50/80 px-4 py-3 sm:px-5">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+                <p className="truncate text-sm font-semibold text-[#111111]">
                   {video.file.name}
                 </p>
               </div>
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+              <p className="mt-0.5 font-mono text-[11px] text-neutral-500">
+                {formatSize(video.file.size)} · {formatDuration(duration)} ·
+                Lossless source
+                {language ? ` · ${language.toUpperCase()}` : ""}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleGenerateCaptions}
+                disabled={isTranscribing}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-60"
+              >
+                {isTranscribing && (
+                  <span
+                    aria-hidden="true"
+                    className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent"
+                  />
+                )}
                 {isTranscribing
                   ? "Transcribing..."
-                  : hasCaptions
-                    ? `${segments.length} captions synced`
-                    : "Ready for captions"}
-              </span>
-            </div>
+                  : segments.length > 0
+                    ? "Regenerate"
+                    : "Generate captions"}
+              </button>
 
-            <div className="relative bg-neutral-950">
-              <video
-                ref={videoRef}
-                key={video.url}
-                src={video.url}
-                controls
-                playsInline
-                preload="metadata"
-                onLoadedMetadata={(event) => {
-                  const value = event.currentTarget.duration;
-                  setDuration(Number.isFinite(value) ? value : null);
-                }}
-                onTimeUpdate={(event) =>
-                  setCurrentTime(event.currentTarget.currentTime)
-                }
-                onSeeked={(event) =>
-                  setCurrentTime(event.currentTarget.currentTime)
-                }
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-                onEnded={() => setIsPlaying(false)}
-                className="max-h-[480px] w-full bg-neutral-950"
+              <button
+                type="button"
+                onClick={handleSaveProject}
+                disabled={segments.length === 0 || isSaving}
+                className="rounded-full border border-emerald-300 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-40"
               >
-                Your browser does not support video playback.
-              </video>
+                {isSaving ? "Saving..." : saveMessage ? "Saved ✓" : "Save"}
+              </button>
 
-              <CaptionOverlay segment={activeSegment} style={captionStyle} />
-            </div>
+              <button
+                type="button"
+                onClick={handleDownloadSrt}
+                disabled={segments.length === 0}
+                className="rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111111] transition hover:border-[#111111] disabled:opacity-40"
+              >
+                .SRT
+              </button>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-neutral-200 px-5 py-4">
-              <div className="flex flex-wrap gap-4 text-sm text-neutral-600">
-                <p>
-                  <span className="font-medium text-[#111111]">Size:</span>{" "}
-                  {formatSize(video.file.size)}
-                </p>
-                <p>
-                  <span className="font-medium text-[#111111]">Duration:</span>{" "}
-                  {formatDuration(duration)}
-                </p>
-              </div>
+              <button
+                type="button"
+                onClick={handleExportMp4}
+                disabled={segments.length === 0 || isExporting}
+                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-900 bg-neutral-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-700 disabled:opacity-40"
+              >
+                {isExporting ? "Rendering..." : "Export MP4"}
+              </button>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={removeVideo}
-                  disabled={isTranscribing}
-                  className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition hover:border-red-400 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Remove video
-                </button>
+              <button
+                type="button"
+                onClick={() => setPublishOpen(true)}
+                disabled={segments.length === 0}
+                className="rounded-full border border-sky-300 bg-sky-50 px-3.5 py-1.5 text-xs font-semibold text-sky-800 transition hover:bg-sky-100 disabled:opacity-40"
+              >
+                Publish
+              </button>
 
-                <button
-                  type="button"
-                  onClick={handleGenerateCaptions}
-                  disabled={isTranscribing}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {isTranscribing && (
-                    <span
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent"
-                    />
-                  )}
-                  {isTranscribing
-                    ? "Generating captions..."
-                    : hasCaptions
-                      ? "Regenerate captions"
-                      : "Generate captions"}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={removeVideo}
+                disabled={isTranscribing}
+                className="rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-500 transition hover:border-red-300 hover:text-red-600 disabled:opacity-40"
+              >
+                Remove
+              </button>
             </div>
           </div>
 
           {isTranscribing && (
-            <div className="rounded-2xl border border-sky-200 bg-sky-50/70 px-5 py-4 text-sm text-sky-800">
-              Extracting audio with FFmpeg and transcribing speech with Whisper.
-              This may take a few seconds...
+            <div className="border-b border-sky-200 bg-sky-50/80 px-5 py-2.5 text-xs font-medium text-sky-800">
+              Extracting audio with FFmpeg and transcribing speech with Whisper...
             </div>
           )}
 
-          {hasCaptions && (
-            <div className="grid gap-6 lg:grid-cols-[1.25fr_0.95fr]">
-              <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 pb-4">
-                  <div>
-                    <h3 className="text-base font-semibold text-[#111111]">
-                      Caption Timeline &amp; Editor
-                    </h3>
-                    <p className="mt-0.5 text-xs text-neutral-500">
-                      Click any timestamp to jump to that frame, or edit caption
-                      text inline.
-                      {language ? ` · Language: ${language.toUpperCase()}` : ""}
-                    </p>
-                  </div>
+          {/* Main 2-Pane NLE Editor Split */}
+          <div className="grid divide-y divide-neutral-200 lg:grid-cols-[1.4fr_1fr] lg:divide-x lg:divide-y-0">
+            {/* Left Pane: Video Canvas + Visual Timeline Track */}
+            <div className="flex flex-col justify-between bg-neutral-50/40 p-4 sm:p-5">
+              <div className="relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 shadow-inner">
+                <video
+                  ref={videoRef}
+                  key={video.url}
+                  src={video.url}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  onLoadedMetadata={(event) => {
+                    const value = event.currentTarget.duration;
+                    setDuration(Number.isFinite(value) ? value : null);
+                  }}
+                  onTimeUpdate={(event) =>
+                    setCurrentTime(event.currentTarget.currentTime)
+                  }
+                  onSeeked={(event) =>
+                    setCurrentTime(event.currentTarget.currentTime)
+                  }
+                  onPlay={() => setIsPlaying(true)}
+                  onPause={() => setIsPlaying(false)}
+                  onEnded={() => setIsPlaying(false)}
+                  className="max-h-[460px] w-full bg-neutral-950"
+                >
+                  Your browser does not support video playback.
+                </video>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleSaveProject}
-                      disabled={segments.length === 0 || isSaving}
-                      className="rounded-full border border-emerald-300 bg-emerald-50 px-4 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100 disabled:opacity-50"
-                    >
-                      {isSaving
-                        ? "Saving..."
-                        : saveMessage
-                          ? "Saved ✓"
-                          : "Save Project"}
-                    </button>
+                <CaptionOverlay segment={activeSegment} style={captionStyle} />
+              </div>
 
-                    <button
-                      type="button"
-                      onClick={handleDownloadSrt}
-                      disabled={segments.length === 0}
-                      className="rounded-full border border-neutral-300 bg-white px-4 py-1.5 text-xs font-semibold text-[#111111] transition hover:border-[#111111] disabled:opacity-50"
-                    >
-                      Download .SRT
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleExportMp4}
-                      disabled={segments.length === 0 || isExporting}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {isExporting && (
-                        <span
-                          aria-hidden="true"
-                          className="h-3 w-3 animate-spin rounded-full border-2 border-white border-t-transparent"
-                        />
-                      )}
-                      {isExporting ? "Rendering MP4..." : "Export MP4"}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPublishOpen(true)}
-                      disabled={segments.length === 0}
-                      className="rounded-full border border-sky-300 bg-sky-50 px-4 py-1.5 text-xs font-semibold text-sky-800 transition hover:bg-sky-100 disabled:opacity-50"
-                    >
-                      Publish YT / IG
-                    </button>
-                  </div>
+              {/* Visual Timeline Track */}
+              <div className="mt-4 rounded-xl border border-neutral-200 bg-white p-3">
+                <div className="mb-2 flex items-center justify-between font-mono text-[10px] text-neutral-500 uppercase">
+                  <span>Timeline Track</span>
+                  <span>
+                    {formatDuration(currentTime)} / {formatDuration(duration)}
+                  </span>
                 </div>
 
-                {transcriptText && (
-                  <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50/70 p-4">
-                    <p className="font-mono text-[11px] font-semibold tracking-wider text-neutral-500 uppercase">
-                      Full Transcript
-                    </p>
-                    <p className="mt-1.5 text-sm leading-relaxed text-neutral-700">
-                      {transcriptText}
-                    </p>
-                  </div>
-                )}
+                <div
+                  onClick={(e) => {
+                    if (!duration || !videoRef.current) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const ratio = Math.max(
+                      0,
+                      Math.min(1, (e.clientX - rect.left) / rect.width)
+                    );
+                    handleSeek(ratio * duration);
+                  }}
+                  className="relative h-10 cursor-pointer overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100"
+                >
+                  {segments.map((seg) => {
+                    const left = (seg.start / totalDuration) * 100;
+                    const width = Math.max(
+                      1.5,
+                      ((seg.end - seg.start) / totalDuration) * 100
+                    );
+                    const isActive = seg.id === activeSegment?.id;
+                    return (
+                      <button
+                        key={seg.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSeek(seg.start);
+                        }}
+                        style={{ left: `${left}%`, width: `${width}%` }}
+                        title={seg.text}
+                        className={`absolute top-1.5 bottom-1.5 rounded border text-left transition ${
+                          isActive
+                            ? "border-sky-600 bg-sky-500 text-white"
+                            : "border-neutral-300 bg-white text-neutral-700 hover:border-[#111111]"
+                        }`}
+                      />
+                    );
+                  })}
 
-                <div className="mt-5">
-                  <CaptionList
-                    segments={segments}
-                    activeSegmentId={activeSegment?.id ?? null}
-                    onSeek={handleSeek}
-                    onUpdateText={handleUpdateSegmentText}
+                  {/* Playhead */}
+                  <div
+                    style={{ left: `${playheadPercent}%` }}
+                    className="pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-red-500"
                   />
                 </div>
               </div>
-
-              <CaptionStyleControls
-                style={captionStyle}
-                onChange={setCaptionStyle}
-              />
             </div>
-          )}
+
+            {/* Right Pane: Tabbed Pro Inspector */}
+            <div className="flex flex-col bg-white">
+              <div className="grid grid-cols-2 border-b border-neutral-200">
+                <button
+                  type="button"
+                  onClick={() => setInspectorTab("cues")}
+                  className={`py-3 font-mono text-xs font-semibold tracking-wider uppercase transition ${
+                    inspectorTab === "cues"
+                      ? "border-b-2 border-[#111111] bg-white text-[#111111]"
+                      : "bg-neutral-50/70 text-neutral-500 hover:text-[#111111]"
+                  }`}
+                >
+                  Cues ({segments.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInspectorTab("style")}
+                  className={`py-3 font-mono text-xs font-semibold tracking-wider uppercase transition ${
+                    inspectorTab === "style"
+                      ? "border-b-2 border-[#111111] bg-white text-[#111111]"
+                      : "bg-neutral-50/70 text-neutral-500 hover:text-[#111111]"
+                  }`}
+                >
+                  Style &amp; Fonts
+                </button>
+              </div>
+
+              <div className="p-4 sm:p-5">
+                {inspectorTab === "cues" ? (
+                  <div className="space-y-4">
+                    {transcriptText && (
+                      <div className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3">
+                        <p className="font-mono text-[10px] font-semibold tracking-wider text-neutral-500 uppercase">
+                          Transcript
+                        </p>
+                        <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-neutral-700">
+                          {transcriptText}
+                        </p>
+                      </div>
+                    )}
+                    <CaptionList
+                      segments={segments}
+                      activeSegmentId={activeSegment?.id ?? null}
+                      onSeek={handleSeek}
+                      onUpdateSegment={handleUpdateSegment}
+                      onAddSegment={handleAddSegment}
+                      onDeleteSegment={handleDeleteSegment}
+                    />
+                  </div>
+                ) : (
+                  <CaptionStyleControls
+                    style={captionStyle}
+                    onChange={setCaptionStyle}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
@@ -646,9 +712,12 @@ export default function VideoUploader() {
           </div>
         </div>
       )}
+
       <PublishModal
         open={publishOpen}
-        defaultTitle={video?.file.name.replace(/\.[^.]+$/, "") || "Captioned Reel"}
+        defaultTitle={
+          video?.file.name.replace(/\.[^.]+$/, "") || "Captioned Reel"
+        }
         transcriptText={transcriptText}
         isExporting={isExporting}
         onClose={() => setPublishOpen(false)}

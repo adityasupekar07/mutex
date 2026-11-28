@@ -155,3 +155,16 @@ This document tracks every milestone and file delivered in `caption-studio`.
    - Added sliding/fixed-window rate limiting on `/api/auth/login`, `/api/auth/register`, `/api/transcribe`, and `/api/export` returning `429` + `Retry-After`.
 2. **Full Production Verification**
    - Verified `npx tsc --noEmit`, `npm run lint`, `npm run build`, and live end-to-end API smoke tests across auth, projects CRUD, transcription, export, and social integration routes.
+
+---
+
+## Post-Day 10 Pro Editor & Quality Upgrade
+**Status:** Completed
+
+### What Was Delivered
+1. **Expanded Typography & Presets (`src/app/layout.tsx`, `src/app/globals.css`, `src/types/captions.ts`, `src/lib/ass.ts`)**
+   - Added 6 fonts (`Geist Sans`, `Space Grotesk`, `Bebas Neue`, `Playfair Display`, `Geist Mono`, `Caveat`), font weight, italic, uppercase, text alignment, letter spacing, fine vertical offset slider, and 1-click presets (`Classic Reel`, `Impact Shorts`, `Editorial`).
+2. **Pro NLE Editor Workspace (`src/components/VideoUploader.tsx`, `src/components/CaptionList.tsx`, `src/components/CaptionStyleControls.tsx`)**
+   - Added top editor toolbar, interactive visual timeline track with playhead scrubbing, tabbed **Cues** / **Style & Fonts** inspector, cue start/end timing editors, `+ Add cue` / delete controls, and `.cracked-border` fractured frame accents.
+3. **Lossless-Grade Export (`src/lib/ffmpeg.ts`)**
+   - Upgraded FFmpeg MP4 burn-in to `-crf 14 -preset medium -pix_fmt yuv420p -c:a aac -b:a 320k` to preserve original video resolution and crispness.

@@ -42,16 +42,30 @@ export function segmentsToAss(
   segments: CaptionSegment[],
   style: CaptionStyle
 ): string {
-  const fontName =
-    style.fontFamily === "serif"
-      ? "Georgia"
-      : style.fontFamily === "mono"
-        ? "Courier New"
-        : "Arial";
+  const fontMap: Record<CaptionStyle["fontFamily"], string> = {
+    sans: "Arial",
+    serif: "Georgia",
+    mono: "Courier New",
+    display: "Impact",
+    modern: "Helvetica Neue",
+    hand: "Comic Sans MS",
+  };
+  const fontName = fontMap[style.fontFamily] ?? "Arial";
 
-  const alignment =
-    style.position === "top" ? 8 : style.position === "center" ? 5 : 2;
-  const marginV = style.position === "center" ? 0 : 42;
+  // ASS Alignment: 1=BL, 2=BC, 3=BR, 4=ML, 5=MC, 6=MR, 7=TL, 8=TC, 9=TR
+  const colOffset =
+    style.textAlign === "left" ? 0 : style.textAlign === "right" ? 2 : 1;
+  const rowBase =
+    style.position === "top" ? 7 : style.position === "center" ? 4 : 1;
+  const alignment = rowBase + colOffset;
+
+  const playResY = 720;
+  const marginV =
+    style.position === "top"
+      ? Math.round((style.verticalOffset / 100) * playResY)
+      : style.position === "bottom"
+        ? Math.round(((100 - style.verticalOffset) / 100) * playResY)
+        : 0;
 
   const primaryColour = hexToAssColor(style.textColor, 1);
   const backColour = hexToAssColor(
@@ -59,6 +73,9 @@ export function segmentsToAss(
     style.backgroundOpacity
   );
   const outlineColour = hexToAssColor("#000000", style.outline ? 0.9 : 0);
+
+  const boldFlag = style.fontWeight === "normal" ? 0 : -1;
+  const italicFlag = style.italic ? -1 : 0;
 
   // BorderStyle=3 draws a solid/semi-transparent box behind text when opacity > 0
   const useBox = style.backgroundOpacity > 0.02;
@@ -69,13 +86,13 @@ export function segmentsToAss(
   const header = `[Script Info]
 ScriptType: v4.00+
 PlayResX: 1280
-PlayResY: 720
+PlayResY: ${playResY}
 WrapStyle: 0
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,${fontName},${Math.round(style.fontSize * 1.4)},${primaryColour},${primaryColour},${outlineColour},${backColour},-1,0,0,0,100,100,0,0,${borderStyle},${outlineSize},${shadowSize},${alignment},40,40,${marginV},1
+Style: Default,${fontName},${Math.round(style.fontSize * 1.4)},${primaryColour},${primaryColour},${outlineColour},${backColour},${boldFlag},${italicFlag},0,0,100,100,${style.letterSpacing},0,${borderStyle},${outlineSize},${shadowSize},${alignment},40,40,${Math.max(0, marginV)},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`;
@@ -85,7 +102,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text`
     .map((seg) => {
       const start = formatAssTime(seg.start);
       const end = formatAssTime(Math.max(seg.end, seg.start + 0.1));
-      return `Dialogue: 0,${start},${end},Default,,0,0,0,,${escapeAssText(seg.text.trim())}`;
+      const rawText = style.uppercase
+        ? seg.text.trim().toUpperCase()
+        : seg.text.trim();
+      return `Dialogue: 0,${start},${end},Default,,0,0,0,,${escapeAssText(rawText)}`;
     });
 
   return `${header}\n${events.join("\n")}\n`;

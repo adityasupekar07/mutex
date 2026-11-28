@@ -7,18 +7,60 @@ type CaptionStyleControlsProps = {
   onChange: (next: CaptionStyle) => void;
 };
 
-const fontOptions: Array<{ value: CaptionStyle["fontFamily"]; label: string }> = [
-  { value: "sans", label: "Sans" },
-  { value: "serif", label: "Serif" },
-  { value: "mono", label: "Mono" },
+const fontOptions: Array<{
+  value: CaptionStyle["fontFamily"];
+  label: string;
+  previewClass: string;
+}> = [
+  { value: "sans", label: "Geist Sans", previewClass: "font-caption-sans" },
+  { value: "modern", label: "Grotesk", previewClass: "font-caption-modern" },
+  { value: "display", label: "Bebas", previewClass: "font-caption-display" },
+  { value: "serif", label: "Playfair", previewClass: "font-caption-serif" },
+  { value: "mono", label: "Mono", previewClass: "font-caption-mono" },
+  { value: "hand", label: "Caveat", previewClass: "font-caption-hand" },
 ];
 
-const positionOptions: Array<{ value: CaptionStyle["position"]; label: string }> =
-  [
-    { value: "top", label: "Top" },
-    { value: "center", label: "Center" },
-    { value: "bottom", label: "Bottom" },
-  ];
+const presets: Array<{ name: string; style: Partial<CaptionStyle> }> = [
+  {
+    name: "Classic Reel",
+    style: {
+      fontFamily: "sans",
+      fontWeight: "bold",
+      uppercase: false,
+      textColor: "#FFFFFF",
+      backgroundColor: "#000000",
+      backgroundOpacity: 0.75,
+      outline: true,
+    },
+  },
+  {
+    name: "Impact Shorts",
+    style: {
+      fontFamily: "display",
+      fontSize: 32,
+      fontWeight: "extrabold",
+      uppercase: true,
+      letterSpacing: 1,
+      textColor: "#FACC15",
+      backgroundColor: "#000000",
+      backgroundOpacity: 0,
+      outline: true,
+    },
+  },
+  {
+    name: "Editorial",
+    style: {
+      fontFamily: "serif",
+      fontSize: 26,
+      italic: true,
+      uppercase: false,
+      textColor: "#111111",
+      backgroundColor: "#FFFFFF",
+      backgroundOpacity: 0.92,
+      outline: false,
+    },
+  },
+];
 
 export default function CaptionStyleControls({
   style,
@@ -28,82 +70,132 @@ export default function CaptionStyleControls({
     onChange({ ...style, [key]: value });
   }
 
-  return (
-    <div className="rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
-      <div className="flex items-center justify-between border-b border-neutral-200 pb-4">
-        <div>
-          <h3 className="text-base font-semibold text-[#111111]">
-            Caption Style Studio
-          </h3>
-          <p className="mt-0.5 text-xs text-neutral-500">
-            Changes preview live on the video above.
-          </p>
-        </div>
+  function handlePositionChange(pos: CaptionStyle["position"]) {
+    const verticalOffset = pos === "top" ? 14 : pos === "center" ? 50 : 84;
+    onChange({ ...style, position: pos, verticalOffset });
+  }
 
-        <button
-          type="button"
-          onClick={() => onChange(DEFAULT_CAPTION_STYLE)}
-          className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs font-medium text-neutral-600 transition hover:border-[#111111] hover:text-[#111111]"
-        >
-          Reset
-        </button>
+  return (
+    <div className="space-y-5">
+      {/* Quick Presets */}
+      <div>
+        <div className="mb-2 flex items-center justify-between">
+          <span className="font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase">
+            Quick Presets
+          </span>
+          <button
+            type="button"
+            onClick={() => onChange(DEFAULT_CAPTION_STYLE)}
+            className="font-mono text-[10px] font-semibold text-neutral-500 underline underline-offset-2 hover:text-[#111111]"
+          >
+            Reset
+          </button>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {presets.map((preset) => (
+            <button
+              key={preset.name}
+              type="button"
+              onClick={() => onChange({ ...style, ...preset.style })}
+              className="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-xs font-semibold text-[#111111] transition hover:border-[#111111] hover:bg-white"
+            >
+              {preset.name}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="mt-5 space-y-5">
-        {/* Placement */}
-        <div>
-          <label className="mb-2 block font-mono text-[11px] font-semibold tracking-wider text-neutral-500 uppercase">
-            Placement
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {positionOptions.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => update("position", opt.value)}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                  style.position === opt.value
-                    ? "border-[#111111] bg-[#111111] text-white"
-                    : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+      {/* 6 Font Families */}
+      <div>
+        <label className="mb-2 block font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase">
+          Font Family
+        </label>
+        <div className="grid grid-cols-3 gap-2">
+          {fontOptions.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => update("fontFamily", opt.value)}
+              className={`rounded-lg border px-2.5 py-2 text-xs transition ${opt.previewClass} ${
+                style.fontFamily === opt.value
+                  ? "border-[#111111] bg-[#111111] text-white"
+                  : "border-neutral-200 bg-neutral-50 text-neutral-800 hover:border-neutral-400"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
+      </div>
 
-        {/* Font Family */}
-        <div>
-          <label className="mb-2 block font-mono text-[11px] font-semibold tracking-wider text-neutral-500 uppercase">
-            Font Family
-          </label>
-          <div className="grid grid-cols-3 gap-2">
-            {fontOptions.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => update("fontFamily", opt.value)}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                  style.fontFamily === opt.value
-                    ? "border-[#111111] bg-[#111111] text-white"
-                    : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+      {/* Weight, Style & Alignment */}
+      <div>
+        <label className="mb-2 block font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase">
+          Format &amp; Align
+        </label>
+        <div className="flex flex-wrap gap-1.5">
+          {(["normal", "bold", "extrabold"] as const).map((w) => (
+            <button
+              key={w}
+              type="button"
+              onClick={() => update("fontWeight", w)}
+              className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold capitalize transition ${
+                style.fontWeight === w
+                  ? "border-[#111111] bg-[#111111] text-white"
+                  : "border-neutral-200 bg-neutral-50 text-neutral-700"
+              }`}
+            >
+              {w === "extrabold" ? "Black" : w}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => update("italic", !style.italic)}
+            className={`rounded-lg border px-3 py-1.5 text-xs italic transition ${
+              style.italic
+                ? "border-[#111111] bg-[#111111] text-white"
+                : "border-neutral-200 bg-neutral-50 text-neutral-700"
+            }`}
+          >
+            I
+          </button>
+          <button
+            type="button"
+            onClick={() => update("uppercase", !style.uppercase)}
+            className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs font-semibold transition ${
+              style.uppercase
+                ? "border-[#111111] bg-[#111111] text-white"
+                : "border-neutral-200 bg-neutral-50 text-neutral-700"
+            }`}
+          >
+            AA
+          </button>
+          {(["left", "center", "right"] as const).map((align) => (
+            <button
+              key={align}
+              type="button"
+              onClick={() => update("textAlign", align)}
+              className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs uppercase transition ${
+                style.textAlign === align
+                  ? "border-[#111111] bg-[#111111] text-white"
+                  : "border-neutral-200 bg-neutral-50 text-neutral-700"
+              }`}
+            >
+              {align[0]}
+            </button>
+          ))}
         </div>
+      </div>
 
-        {/* Font Size */}
+      {/* Size & Letter Spacing */}
+      <div className="grid grid-cols-2 gap-4">
         <div>
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-1.5 flex items-center justify-between">
             <label
               htmlFor="caption-font-size"
-              className="font-mono text-[11px] font-semibold tracking-wider text-neutral-500 uppercase"
+              className="font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase"
             >
-              Font Size
+              Size
             </label>
             <span className="font-mono text-xs font-semibold text-[#111111]">
               {style.fontSize}px
@@ -113,7 +205,7 @@ export default function CaptionStyleControls({
             id="caption-font-size"
             type="range"
             min={16}
-            max={48}
+            max={52}
             step={1}
             value={style.fontSize}
             onChange={(e) => update("fontSize", Number(e.target.value))}
@@ -121,98 +213,160 @@ export default function CaptionStyleControls({
           />
         </div>
 
-        {/* Colors */}
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label
-              htmlFor="caption-text-color"
-              className="mb-2 block font-mono text-[11px] font-semibold tracking-wider text-neutral-500 uppercase"
-            >
-              Text Color
-            </label>
-            <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2">
-              <input
-                id="caption-text-color"
-                type="color"
-                value={style.textColor}
-                onChange={(e) => update("textColor", e.target.value)}
-                className="h-6 w-8 cursor-pointer border-0 bg-transparent p-0"
-              />
-              <span className="font-mono text-xs text-neutral-700">
-                {style.textColor.toUpperCase()}
-              </span>
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="caption-bg-color"
-              className="mb-2 block font-mono text-[11px] font-semibold tracking-wider text-neutral-500 uppercase"
-            >
-              Background
-            </label>
-            <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2">
-              <input
-                id="caption-bg-color"
-                type="color"
-                value={style.backgroundColor}
-                onChange={(e) => update("backgroundColor", e.target.value)}
-                className="h-6 w-8 cursor-pointer border-0 bg-transparent p-0"
-              />
-              <span className="font-mono text-xs text-neutral-700">
-                {style.backgroundColor.toUpperCase()}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Background Opacity */}
         <div>
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-1.5 flex items-center justify-between">
             <label
-              htmlFor="caption-bg-opacity"
-              className="font-mono text-[11px] font-semibold tracking-wider text-neutral-500 uppercase"
+              htmlFor="caption-letter-spacing"
+              className="font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase"
             >
-              Background Opacity
+              Spacing
             </label>
             <span className="font-mono text-xs font-semibold text-[#111111]">
-              {Math.round(style.backgroundOpacity * 100)}%
+              {style.letterSpacing}px
             </span>
           </div>
           <input
-            id="caption-bg-opacity"
+            id="caption-letter-spacing"
             type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={style.backgroundOpacity}
-            onChange={(e) =>
-              update("backgroundOpacity", Number(e.target.value))
-            }
+            min={-1}
+            max={6}
+            step={0.5}
+            value={style.letterSpacing}
+            onChange={(e) => update("letterSpacing", Number(e.target.value))}
             className="w-full accent-[#111111]"
           />
         </div>
+      </div>
 
-        {/* Outline Toggle */}
-        <div className="flex items-center justify-between rounded-xl border border-neutral-200 bg-neutral-50/70 px-4 py-3">
-          <div>
-            <p className="text-sm font-medium text-[#111111]">Text Outline</p>
-            <p className="text-xs text-neutral-500">
-              Adds crisp contrast shadow over bright frames.
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={style.outline}
-            onClick={() => update("outline", !style.outline)}
-            className={`inline-flex h-6 w-11 items-center rounded-full p-0.5 transition ${
-              style.outline ? "justify-end bg-[#111111]" : "justify-start bg-neutral-300"
-            }`}
-          >
-            <span className="h-5 w-5 rounded-full bg-white shadow-xs" />
-          </button>
+      {/* Placement + Fine Vertical Offset */}
+      <div>
+        <label className="mb-2 block font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase">
+          Placement &amp; Vertical Offset ({style.verticalOffset}%)
+        </label>
+        <div className="grid grid-cols-3 gap-2">
+          {(["top", "center", "bottom"] as const).map((pos) => (
+            <button
+              key={pos}
+              type="button"
+              onClick={() => handlePositionChange(pos)}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition ${
+                style.position === pos
+                  ? "border-[#111111] bg-[#111111] text-white"
+                  : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400"
+              }`}
+            >
+              {pos}
+            </button>
+          ))}
         </div>
+        <input
+          aria-label="Fine vertical position"
+          type="range"
+          min={8}
+          max={90}
+          step={1}
+          value={style.verticalOffset}
+          onChange={(e) => {
+            const val = Number(e.target.value);
+            const pos = val < 35 ? "top" : val > 65 ? "bottom" : "center";
+            onChange({ ...style, verticalOffset: val, position: pos });
+          }}
+          className="mt-2.5 w-full accent-[#111111]"
+        />
+      </div>
+
+      {/* Colors & Opacity */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label
+            htmlFor="caption-text-color"
+            className="mb-1.5 block font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase"
+          >
+            Text Color
+          </label>
+          <div className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5">
+            <input
+              id="caption-text-color"
+              type="color"
+              value={style.textColor}
+              onChange={(e) => update("textColor", e.target.value)}
+              className="h-5 w-7 cursor-pointer border-0 bg-transparent p-0"
+            />
+            <span className="font-mono text-[11px] text-neutral-700">
+              {style.textColor.toUpperCase()}
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="caption-bg-color"
+            className="mb-1.5 block font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase"
+          >
+            Box Color
+          </label>
+          <div className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5">
+            <input
+              id="caption-bg-color"
+              type="color"
+              value={style.backgroundColor}
+              onChange={(e) => update("backgroundColor", e.target.value)}
+              className="h-5 w-7 cursor-pointer border-0 bg-transparent p-0"
+            />
+            <span className="font-mono text-[11px] text-neutral-700">
+              {style.backgroundColor.toUpperCase()}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-1.5 flex items-center justify-between">
+          <label
+            htmlFor="caption-bg-opacity"
+            className="font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase"
+          >
+            Box Opacity
+          </label>
+          <span className="font-mono text-xs font-semibold text-[#111111]">
+            {Math.round(style.backgroundOpacity * 100)}%
+          </span>
+        </div>
+        <input
+          id="caption-bg-opacity"
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={style.backgroundOpacity}
+          onChange={(e) => update("backgroundOpacity", Number(e.target.value))}
+          className="w-full accent-[#111111]"
+        />
+      </div>
+
+      {/* Outline Toggle */}
+      <div className="flex items-center justify-between rounded-xl border border-neutral-200 bg-neutral-50/70 px-3.5 py-2.5">
+        <div>
+          <p className="text-xs font-semibold text-[#111111]">
+            Text Outline &amp; Shadow
+          </p>
+          <p className="text-[11px] text-neutral-500">
+            Improves legibility over bright frames.
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={style.outline}
+          onClick={() => update("outline", !style.outline)}
+          className={`inline-flex h-5 w-10 items-center rounded-full p-0.5 transition ${
+            style.outline
+              ? "justify-end bg-[#111111]"
+              : "justify-start bg-neutral-300"
+          }`}
+        >
+          <span className="h-4 w-4 rounded-full bg-white shadow-xs" />
+        </button>
       </div>
     </div>
   );

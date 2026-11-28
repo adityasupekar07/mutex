@@ -5,23 +5,43 @@ export type CaptionSegment = {
   text: string;
 };
 
+export type CaptionFontFamily =
+  | "sans"
+  | "serif"
+  | "mono"
+  | "display"
+  | "modern"
+  | "hand";
+
 export type CaptionStyle = {
-  fontFamily: "sans" | "serif" | "mono";
+  fontFamily: CaptionFontFamily;
   fontSize: number;
+  fontWeight: "normal" | "bold" | "extrabold";
+  italic: boolean;
+  uppercase: boolean;
+  letterSpacing: number; // px
+  textAlign: "left" | "center" | "right";
   textColor: string;
   backgroundColor: string;
   backgroundOpacity: number; // 0 to 1
   position: "top" | "center" | "bottom";
+  verticalOffset: number; // % from top (5 to 90)
   outline: boolean;
 };
 
 export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
   fontFamily: "sans",
   fontSize: 24,
+  fontWeight: "bold",
+  italic: false,
+  uppercase: false,
+  letterSpacing: 0,
+  textAlign: "center",
   textColor: "#FFFFFF",
   backgroundColor: "#000000",
   backgroundOpacity: 0.75,
   position: "bottom",
+  verticalOffset: 84,
   outline: true,
 };
 

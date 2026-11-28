@@ -6,13 +6,19 @@ type CaptionListProps = {
   segments: CaptionSegment[];
   activeSegmentId: number | null;
   onSeek: (seconds: number) => void;
-  onUpdateText: (id: number, text: string) => void;
+  onUpdateSegment: (
+    id: number,
+    patch: Partial<Pick<CaptionSegment, "text" | "start" | "end">>
+  ) => void;
+  onAddSegment: () => void;
+  onDeleteSegment: (id: number) => void;
 };
 
 function formatTimestamp(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-  const tenths = Math.floor((seconds % 1) * 10);
+  const safe = Math.max(0, seconds);
+  const mins = Math.floor(safe / 60);
+  const secs = Math.floor(safe % 60);
+  const tenths = Math.floor((safe % 1) * 10);
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}.${tenths}`;
 }
 
@@ -20,52 +26,112 @@ export default function CaptionList({
   segments,
   activeSegmentId,
   onSeek,
-  onUpdateText,
+  onUpdateSegment,
+  onAddSegment,
+  onDeleteSegment,
 }: CaptionListProps) {
-  if (segments.length === 0) {
-    return (
-      <p className="text-sm text-neutral-500">
-        No speech segments were detected in this video.
-      </p>
-    );
-  }
-
   return (
-    <div className="max-h-[360px] space-y-2.5 overflow-y-auto pr-1">
-      {segments.map((segment) => {
-        const isActive = segment.id === activeSegmentId;
-        return (
-          <div
-            key={segment.id}
-            className={`flex flex-col gap-2 rounded-xl border px-3.5 py-3 transition sm:flex-row sm:items-center sm:gap-3 ${
-              isActive
-                ? "border-sky-400 bg-sky-50/70 shadow-2xs"
-                : "border-neutral-200/80 bg-neutral-50/40 hover:border-neutral-300"
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => onSeek(segment.start)}
-              title="Seek video to this caption"
-              className={`shrink-0 self-start rounded-md border px-2.5 py-1 font-mono text-xs transition sm:self-center ${
-                isActive
-                  ? "border-sky-400 bg-sky-500 font-semibold text-white"
-                  : "border-neutral-200 bg-white text-neutral-600 hover:border-[#111111] hover:text-[#111111]"
-              }`}
-            >
-              {formatTimestamp(segment.start)} → {formatTimestamp(segment.end)}
-            </button>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase">
+          Cue Inspector ({segments.length})
+        </span>
+        <button
+          type="button"
+          onClick={onAddSegment}
+          className="rounded-full border border-neutral-300 bg-white px-3 py-1 font-mono text-[11px] font-semibold text-[#111111] transition hover:border-[#111111]"
+        >
+          + Add cue
+        </button>
+      </div>
 
-            <input
-              type="text"
-              value={segment.text}
-              onChange={(e) => onUpdateText(segment.id, e.target.value)}
-              aria-label={`Caption text at ${formatTimestamp(segment.start)}`}
-              className="w-full rounded-lg border border-transparent bg-transparent px-2.5 py-1 text-sm text-[#111111] outline-none transition focus:border-neutral-300 focus:bg-white"
-            />
-          </div>
-        );
-      })}
+      {segments.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-neutral-200 p-4 text-center text-xs text-neutral-500">
+          No cues yet. Generate captions or click &ldquo;+ Add cue&rdquo;.
+        </p>
+      ) : (
+        <div className="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
+          {segments.map((segment) => {
+            const isActive = segment.id === activeSegmentId;
+            return (
+              <div
+                key={segment.id}
+                className={`rounded-xl border p-3 transition ${
+                  isActive
+                    ? "border-sky-400 bg-sky-50/70 shadow-2xs"
+                    : "border-neutral-200/90 bg-neutral-50/40 hover:border-neutral-300"
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onSeek(segment.start)}
+                      title="Jump to start"
+                      className={`rounded-md px-2 py-0.5 font-mono text-[11px] transition ${
+                        isActive
+                          ? "bg-sky-500 font-semibold text-white"
+                          : "border border-neutral-200 bg-white text-neutral-600 hover:border-[#111111]"
+                      }`}
+                    >
+                      ▶ {formatTimestamp(segment.start)}
+                    </button>
+
+                    <input
+                      type="number"
+                      step={0.1}
+                      min={0}
+                      value={Number(segment.start.toFixed(1))}
+                      onChange={(e) =>
+                        onUpdateSegment(segment.id, {
+                          start: Math.max(0, Number(e.target.value)),
+                        })
+                      }
+                      aria-label="Cue start time in seconds"
+                      className="w-16 rounded border border-neutral-200 bg-white px-1.5 py-0.5 font-mono text-[11px] text-[#111111]"
+                    />
+                    <span className="font-mono text-[10px] text-neutral-400">
+                      →
+                    </span>
+                    <input
+                      type="number"
+                      step={0.1}
+                      min={0}
+                      value={Number(segment.end.toFixed(1))}
+                      onChange={(e) =>
+                        onUpdateSegment(segment.id, {
+                          end: Math.max(segment.start + 0.1, Number(e.target.value)),
+                        })
+                      }
+                      aria-label="Cue end time in seconds"
+                      className="w-16 rounded border border-neutral-200 bg-white px-1.5 py-0.5 font-mono text-[11px] text-[#111111]"
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onDeleteSegment(segment.id)}
+                    aria-label="Delete cue"
+                    className="rounded px-1.5 py-0.5 font-mono text-[11px] text-neutral-400 transition hover:bg-red-50 hover:text-red-600"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <textarea
+                  rows={2}
+                  value={segment.text}
+                  onChange={(e) =>
+                    onUpdateSegment(segment.id, { text: e.target.value })
+                  }
+                  aria-label={`Caption text at ${formatTimestamp(segment.start)}`}
+                  className="mt-2 w-full resize-none rounded-lg border border-neutral-200/70 bg-white px-2.5 py-1.5 text-sm text-[#111111] outline-none transition focus:border-[#111111]"
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

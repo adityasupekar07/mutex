@@ -18,27 +18,42 @@ function hexToRgba(hex: string, opacity: number): string {
   return `rgba(${r}, ${g}, ${b}, ${opacity})`;
 }
 
+const FONT_CLASS_MAP: Record<CaptionStyle["fontFamily"], string> = {
+  sans: "font-caption-sans",
+  serif: "font-caption-serif",
+  mono: "font-caption-mono",
+  display: "font-caption-display",
+  modern: "font-caption-modern",
+  hand: "font-caption-hand",
+};
+
 export default function CaptionOverlay({ segment, style }: CaptionOverlayProps) {
   if (!segment || !segment.text.trim()) return null;
 
-  const positionClass =
-    style.position === "top"
-      ? "top-5"
-      : style.position === "center"
-        ? "top-1/2 -translate-y-1/2"
-        : "bottom-14";
+  const fontClass = FONT_CLASS_MAP[style.fontFamily] ?? "font-caption-sans";
 
-  const fontClass =
-    style.fontFamily === "serif"
-      ? "font-serif"
-      : style.fontFamily === "mono"
-        ? "font-mono"
-        : "font-sans";
+  const justifyClass =
+    style.textAlign === "left"
+      ? "justify-start"
+      : style.textAlign === "right"
+        ? "justify-end"
+        : "justify-center";
+
+  const weightClass =
+    style.fontWeight === "extrabold"
+      ? "font-extrabold"
+      : style.fontWeight === "bold"
+        ? "font-bold"
+        : "font-normal";
+
+  const topPercent =
+    style.position === "center" ? 50 : style.verticalOffset;
 
   return (
     <div
       aria-live="polite"
-      className={`pointer-events-none absolute inset-x-4 z-10 flex justify-center ${positionClass}`}
+      style={{ top: `${topPercent}%` }}
+      className={`pointer-events-none absolute inset-x-4 z-10 flex -translate-y-1/2 ${justifyClass}`}
     >
       <p
         style={{
@@ -48,11 +63,15 @@ export default function CaptionOverlay({ segment, style }: CaptionOverlayProps) 
             style.backgroundOpacity
           ),
           fontSize: `${style.fontSize}px`,
+          letterSpacing: `${style.letterSpacing}px`,
+          textAlign: style.textAlign,
           textShadow: style.outline
             ? "0 2px 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.95)"
             : "none",
         }}
-        className={`max-w-[90%] rounded-lg px-4 py-1.5 text-center font-semibold leading-snug shadow-lg transition-all duration-100 ${fontClass}`}
+        className={`max-w-[90%] rounded-lg px-4 py-1.5 leading-snug shadow-lg transition-all duration-100 ${fontClass} ${weightClass} ${
+          style.italic ? "italic" : ""
+        } ${style.uppercase ? "uppercase" : ""}`}
       >
         {segment.text}
       </p>
