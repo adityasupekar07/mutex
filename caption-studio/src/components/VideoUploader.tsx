@@ -455,10 +455,10 @@ export default function VideoUploader() {
           </div>
         </div>
       ) : (
-        <div className="relative left-1/2 w-[calc(100vw-2rem)] max-w-[1440px] -translate-x-1/2 rounded-[28px] border border-neutral-400/50 bg-transparent p-2.5 shadow-[0_20px_60px_rgba(15,23,42,0.06)] sm:w-[calc(100vw-4rem)] sm:p-3.5">
-          <div className="overflow-hidden rounded-2xl border border-neutral-400/50 bg-transparent">
+        <div className="relative left-1/2 w-[calc(100vw-2rem)] max-w-[1440px] -translate-x-1/2 sm:w-[calc(100vw-4rem)]">
+          <div className="space-y-6">
           {/* Top NLE Editor Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-300/60 bg-transparent px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
@@ -547,9 +547,9 @@ export default function VideoUploader() {
           )}
 
           {/* Main 2-Pane NLE Editor Split */}
-          <div className="grid divide-y divide-neutral-900/10 lg:grid-cols-[1.4fr_1fr] lg:divide-x lg:divide-y-0">
+          <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
             {/* Left Pane: Video Canvas + Visual Timeline Track */}
-            <div className="flex flex-col justify-between bg-transparent p-4 sm:p-6">
+            <div className="flex flex-col justify-between gap-4 bg-transparent">
               <div
                 ref={playerContainerRef}
                 className={`relative overflow-hidden border border-neutral-800 bg-neutral-950 shadow-inner ${
@@ -657,7 +657,7 @@ export default function VideoUploader() {
                 </button>
               </div>
 
-              <div className="p-4 sm:p-5">
+              <div className="pt-4 sm:pt-5">
                 {inspectorTab === "cues" ? (
                   <div className="space-y-4">
                     {transcriptText && (
