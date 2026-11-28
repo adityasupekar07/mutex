@@ -4,7 +4,7 @@ import { setSessionCookie } from "@/lib/auth";
 import { upsertGoogleUser } from "@/lib/db";
 import { getServerEnv } from "@/lib/env";
 import { getLogger, runWithRequestContext } from "@/lib/logger";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
 
 const firebaseTokenSchema = z
@@ -30,7 +30,11 @@ export async function POST(req: Request) {
       if (originErr) return originErr;
 
       const ip = getClientIp(req);
-      const rl = checkRateLimit(`firebase-auth:${ip}`, 20, 10 * 60 * 1000);
+      const rl = await checkDistributedRateLimit(
+        `firebase-auth:${ip}`,
+        20,
+        10 * 60 * 1000
+      );
       if (!rl.allowed) {
         return NextResponse.json(
           { error: "Too many sign-in attempts. Please wait a moment." },

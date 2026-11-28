@@ -33,6 +33,7 @@ const serverEnvSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
+  REDIS_URL: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema> & {

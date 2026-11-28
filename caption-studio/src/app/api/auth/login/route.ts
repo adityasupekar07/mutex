@@ -3,7 +3,7 @@ import { findUserByEmail } from "@/lib/db";
 import { setSessionCookie, verifyPassword } from "@/lib/auth";
 import { toErrorResponse } from "@/lib/errors/http";
 import { runWithRequestContext } from "@/lib/logger";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
 import { loginSchema } from "@/lib/validation/schemas";
 
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
       const originErr = verifyTrustedOrigin(req);
       if (originErr) return originErr;
 
-      const rl = checkRateLimit(
+      const rl = await checkDistributedRateLimit(
         `login:${getClientIp(req)}`,
         15,
         15 * 60 * 1000

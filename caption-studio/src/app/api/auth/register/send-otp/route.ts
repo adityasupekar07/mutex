@@ -96,6 +96,7 @@ export async function POST(req: Request) {
             attempts: 0,
             maxAttempts: OTP_MAX_ATTEMPTS,
             expiresAt: Date.now() + OTP_TTL_MS,
+            expireAt: new Date(Date.now() + OTP_TTL_MS),
             createdAt: new Date().toISOString(),
           },
         },

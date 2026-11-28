@@ -13,6 +13,7 @@ import {
   type TaskType,
   type UserPlan,
 } from "@/lib/mongodb";
+import { cacheDel, cacheWrap } from "@/lib/cache";
 import { PLANS } from "@/lib/plans";
 import type { CaptionSegment, CaptionStyle } from "@/types/captions";
 
@@ -57,15 +58,20 @@ export async function findUserByEmail(email: string): Promise<DbUser | null> {
   return doc ?? null;
 }
 
+const USER_CACHE_TTL_SECONDS = 30;
+const LIST_CACHE_TTL_SECONDS = 60;
+
 export async function findUserById(
   id: string
 ): Promise<Omit<DbUser, "password_hash"> | null> {
-  const users = await getUsersCollection();
-  const doc = await users.findOne(
-    { id },
-    { projection: { _id: 0, password_hash: 0 } }
-  );
-  return doc ?? null;
+  return cacheWrap(`cs:user:${id}`, USER_CACHE_TTL_SECONDS, async () => {
+    const users = await getUsersCollection();
+    const doc = await users.findOne(
+      { id },
+      { projection: { _id: 0, password_hash: 0 } }
+    );
+    return doc ?? null;
+  });
 }
 
 export async function createUser(input: {
@@ -151,7 +157,10 @@ export async function upsertGoogleUser(input: {
       { returnDocument: "after", projection: { _id: 0 } }
     );
 
-    if (updated) return updated;
+    if (updated) {
+      await cacheDel(`cs:user:${existing.id}`);
+      return updated;
+    }
   }
 
   const newUser: DbUser = {
@@ -176,16 +185,19 @@ export async function upsertGoogleUser(input: {
 export async function incrementUserTokenVersion(userId: string): Promise<void> {
   const users = await getUsersCollection();
   await users.updateOne({ id: userId }, { $inc: { tokenVersion: 1 } });
+  await cacheDel(`cs:user:${userId}`);
 }
 
 export async function listProjectsByUser(
   userId: string
 ): Promise<ProjectRecord[]> {
-  const projects = await getProjectsCollection();
-  return projects
-    .find({ userId }, { projection: { _id: 0 } })
-    .sort({ updatedAt: -1 })
-    .toArray();
+  return cacheWrap(`cs:projects:${userId}`, LIST_CACHE_TTL_SECONDS, async () => {
+    const projects = await getProjectsCollection();
+    return projects
+      .find({ userId }, { projection: { _id: 0 } })
+      .sort({ updatedAt: -1 })
+      .toArray();
+  });
 }
 
 export async function saveProject(input: {
@@ -214,6 +226,7 @@ export async function saveProject(input: {
     );
 
     if (updated) {
+      await cacheDel(`cs:projects:${input.userId}`);
       return updated;
     }
   }
@@ -229,6 +242,7 @@ export async function saveProject(input: {
   };
 
   await projects.insertOne(newDoc);
+  await cacheDel(`cs:projects:${input.userId}`);
   return newDoc;
 }
 
@@ -238,7 +252,11 @@ export async function deleteProject(
 ): Promise<boolean> {
   const projects = await getProjectsCollection();
   const result = await projects.deleteOne({ id, userId });
-  return result.deletedCount > 0;
+  if (result.deletedCount > 0) {
+    await cacheDel(`cs:projects:${userId}`);
+    return true;
+  }
+  return false;
 }
 
 export async function updateUserName(
@@ -251,6 +269,9 @@ export async function updateUserName(
     { $set: { name: name.trim() } },
     { returnDocument: "after", projection: { _id: 0, password_hash: 0 } }
   );
+  if (updated) {
+    await cacheDel(`cs:user:${userId}`);
+  }
   return updated ?? null;
 }
 
@@ -275,6 +296,7 @@ export async function deductUserCredits(
   );
 
   if (updated) {
+    await cacheDel(`cs:user:${userId}`);
     return { ok: true, credits: updated.credits ?? 0 };
   }
 
@@ -292,6 +314,7 @@ export async function refundUserCredits(
   if (cost <= 0) return;
   const users = await getUsersCollection();
   await users.updateOne({ id: userId }, { $inc: { credits: cost } });
+  await cacheDel(`cs:user:${userId}`);
 }
 
 export async function recordUserTask(input: {
@@ -322,6 +345,7 @@ export async function recordUserTask(input: {
     createdAt: new Date().toISOString(),
   };
   await tasks.insertOne(doc);
+  await cacheDel(`cs:tasks:${input.userId}:40`);
   return doc;
 }
 
@@ -329,24 +353,36 @@ export async function listUserTasks(
   userId: string,
   limit = 40
 ): Promise<MongoTaskDoc[]> {
-  const tasks = await getTasksCollection();
-  return tasks
-    .find({ userId }, { projection: { _id: 0 } })
-    .sort({ createdAt: -1 })
-    .limit(limit)
-    .toArray();
+  return cacheWrap(
+    `cs:tasks:${userId}:${limit}`,
+    LIST_CACHE_TTL_SECONDS,
+    async () => {
+      const tasks = await getTasksCollection();
+      return tasks
+        .find({ userId }, { projection: { _id: 0 } })
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .toArray();
+    }
+  );
 }
 
 export async function listUserOrders(
   userId: string,
   limit = 20
 ): Promise<MongoOrderDoc[]> {
-  const orders = await getOrdersCollection();
-  return orders
-    .find({ userId }, { projection: { _id: 0 } })
-    .sort({ createdAt: -1 })
-    .limit(limit)
-    .toArray();
+  return cacheWrap(
+    `cs:orders:${userId}:${limit}`,
+    LIST_CACHE_TTL_SECONDS,
+    async () => {
+      const orders = await getOrdersCollection();
+      return orders
+        .find({ userId }, { projection: { _id: 0 } })
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .toArray();
+    }
+  );
 }
 
 /**
@@ -442,6 +478,8 @@ export async function purchasePlanWithIdempotency(input: {
     { returnDocument: "after", projection: { _id: 0, plan: 1, credits: 1 } }
   );
 
+  await cacheDel(`cs:user:${input.userId}`, `cs:orders:${input.userId}:20`);
+
   return {
     order: orderDoc,
     plan: updatedUser?.plan ?? plan.id,
@@ -481,5 +519,6 @@ export async function resetUserPasswordByEmail(input: {
       $inc: { tokenVersion: 1 },
     }
   );
+  await cacheDel(`cs:user:${existing.id}`);
   return true;
 }

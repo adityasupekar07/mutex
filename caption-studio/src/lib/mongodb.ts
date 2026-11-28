@@ -70,6 +70,7 @@ export type MongoEmailOtpDoc = {
   attempts: number;
   maxAttempts: number;
   expiresAt: number;
+  expireAt?: Date;
   createdAt: string;
 };
 
@@ -79,6 +80,7 @@ export type MongoPasswordResetOtpDoc = {
   attempts: number;
   maxAttempts: number;
   expiresAt: number;
+  expireAt?: Date;
   createdAt: string;
 };
 
@@ -98,7 +100,9 @@ function getMongoDbName(): string {
 async function getClient(): Promise<MongoClient> {
   if (!globalThis.__captionStudioMongoClientPromise) {
     const client = new MongoClient(getMongoUri(), {
-      maxPoolSize: 10,
+      maxPoolSize: 25,
+      minPoolSize: 2,
+      maxIdleTimeMS: 30_000,
       serverSelectionTimeoutMS: 5000,
     });
     globalThis.__captionStudioMongoClientPromise = client.connect();
@@ -126,8 +130,14 @@ async function ensureIndexes(db: Db): Promise<void> {
       db.collection("orders").createIndex({ userId: 1, createdAt: -1 }),
       db.collection("email_otps").createIndex({ email: 1 }, { unique: true }),
       db
+        .collection("email_otps")
+        .createIndex({ expireAt: 1 }, { expireAfterSeconds: 0 }),
+      db
         .collection("password_reset_otps")
         .createIndex({ email: 1 }, { unique: true }),
+      db
+        .collection("password_reset_otps")
+        .createIndex({ expireAt: 1 }, { expireAfterSeconds: 0 }),
     ]).then(() => undefined);
   }
   return globalThis.__captionStudioMongoIndexesPromise;

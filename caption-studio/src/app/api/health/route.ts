@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getLogger, runWithRequestContext } from "@/lib/logger";
 import { getMongoDb } from "@/lib/mongodb";
+import { getRedisClient } from "@/lib/redis";
 
 /**
  * Liveness (`?probe=live`) and Readiness (`GET /api/health`) endpoint.
@@ -15,13 +16,24 @@ export async function GET(req: Request) {
       return NextResponse.json({ status: "ok" }, { status: 200 });
     }
 
+    let redisStatus: "ok" | "not_configured" | "degraded" = "not_configured";
+    const redis = getRedisClient();
+    if (redis) {
+      try {
+        await redis.ping();
+        redisStatus = "ok";
+      } catch {
+        redisStatus = "degraded";
+      }
+    }
+
     try {
       const db = await getMongoDb();
       await db.command({ ping: 1 });
       return NextResponse.json(
         {
           status: "ok",
-          checks: { database: "ok" },
+          checks: { database: "ok", redis: redisStatus },
         },
         { status: 200 }
       );
@@ -33,7 +45,7 @@ export async function GET(req: Request) {
       return NextResponse.json(
         {
           status: "degraded",
-          checks: { database: "unavailable" },
+          checks: { database: "unavailable", redis: redisStatus },
         },
         { status: 503 }
       );

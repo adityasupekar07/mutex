@@ -1,5 +1,6 @@
 import "server-only";
 import { getServerEnv } from "@/lib/env";
+import { getRedisClient } from "@/lib/redis";
 
 type Bucket = {
   count: number;
@@ -60,4 +61,38 @@ export function checkRateLimit(
 
   existing.count += 1;
   return { allowed: true, retryAfterSeconds: 0 };
+}
+
+/**
+ * Distributed fixed-window rate limiter backed by Redis when `REDIS_URL` is configured,
+ * with automatic fallback to the bounded in-memory limiter.
+ */
+export async function checkDistributedRateLimit(
+  key: string,
+  limit: number,
+  windowMs: number
+): Promise<RateLimitResult> {
+  const redis = getRedisClient();
+  if (!redis) {
+    return checkRateLimit(key, limit, windowMs);
+  }
+
+  const redisKey = `cs:rl:${key}`;
+  try {
+    const count = await redis.incr(redisKey);
+    if (count === 1) {
+      await redis.pexpire(redisKey, windowMs);
+    }
+    if (count > limit) {
+      const pttl = await redis.pttl(redisKey);
+      const retryAfterSeconds = Math.max(
+        1,
+        Math.ceil((pttl > 0 ? pttl : windowMs) / 1000)
+      );
+      return { allowed: false, retryAfterSeconds };
+    }
+    return { allowed: true, retryAfterSeconds: 0 };
+  } catch {
+    return checkRateLimit(key, limit, windowMs);
+  }
 }
