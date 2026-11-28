@@ -158,48 +158,61 @@ export default function HowItWorksCarousel() {
 
       {/* 3D Orbiting Hanging Step Cards */}
       <div className="relative -mt-10 h-full w-full">
-        {workflowCards.map((card, idx) => (
-          <div
-            key={card.number}
-            ref={(el) => {
-              cardRefs.current[idx] = el;
-            }}
-            className="absolute top-[26%] left-1/2 w-44 will-change-transform sm:w-52"
-          >
-            {/* Wire hanger */}
-            <svg
-              viewBox="0 0 80 32"
-              aria-hidden="true"
-              className="mx-auto -mb-1 h-7 w-16"
-              fill="none"
-            >
-              <path
-                d="M40 2C43 2 45 4 45 7C45 10 40 12 40 15L10 29H70L40 15"
-                stroke="#71717A"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+        {workflowCards.map((card, idx) => {
+          const tornClass =
+            idx % 3 === 0
+              ? "torn-card-a"
+              : idx % 3 === 1
+                ? "torn-card-b"
+                : "torn-card-c";
 
-            {/* Hanging Step Card */}
-            <article
-              className={`rounded-xl border p-4 shadow-[0_14px_30px_rgba(0,0,0,0.08)] ${card.bgClass}`}
+          return (
+            <div
+              key={card.number}
+              ref={(el) => {
+                cardRefs.current[idx] = el;
+              }}
+              className="absolute top-[26%] left-1/2 w-44 drop-shadow-[0_14px_26px_rgba(0,0,0,0.12)] will-change-transform sm:w-52"
             >
-              <span
-                className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${card.badgeClass}`}
+              {/* Wire hanger */}
+              <svg
+                viewBox="0 0 80 32"
+                aria-hidden="true"
+                className="mx-auto -mb-1 h-7 w-16"
+                fill="none"
               >
-                {card.number}
-              </span>
-              <h3 className="mt-2.5 text-sm font-bold text-[#111111]">
-                {card.title}
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-neutral-600">
-                {card.description}
-              </p>
-            </article>
-          </div>
-        ))}
+                <path
+                  d="M40 2C43 2 45 4 45 7C45 10 40 12 40 15L10 29H70L40 15"
+                  stroke="#71717A"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+
+              {/* Torn-Paper Hanging Step Card */}
+              <article
+                className={`${tornClass} relative border p-4 ${card.bgClass}`}
+              >
+                <div
+                  aria-hidden="true"
+                  className="paper-crease pointer-events-none absolute inset-0"
+                />
+                <span
+                  className={`relative z-10 inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${card.badgeClass}`}
+                >
+                  {card.number}
+                </span>
+                <h3 className="relative z-10 mt-2.5 text-sm font-bold text-[#111111]">
+                  {card.title}
+                </h3>
+                <p className="relative z-10 mt-1 text-xs leading-relaxed text-neutral-600">
+                  {card.description}
+                </p>
+              </article>
+            </div>
+          );
+        })}
       </div>
 
       <p className="pointer-events-none absolute bottom-3 right-4 font-mono text-[10px] text-neutral-400 uppercase">
