@@ -1,7 +1,13 @@
 "use client";
 
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import {
+  getAuth,
+  getRedirectResult,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+} from "firebase/auth";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim() ?? "",
@@ -32,7 +38,38 @@ export function getMissingFirebaseFields(): string[] {
   return missing;
 }
 
-export async function signInWithFirebaseGoogle(): Promise<string> {
+function getFirebaseAuthInstance() {
+  const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  return { auth, provider };
+}
+
+function isMobileBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(
+    navigator.userAgent
+  );
+}
+
+/**
+ * Completes a pending Firebase redirect sign-in (used on mobile browsers where popups are blocked).
+ */
+export async function getFirebaseRedirectIdToken(): Promise<string | null> {
+  if (!isFirebaseConfigured() || typeof window === "undefined") return null;
+  const { auth } = getFirebaseAuthInstance();
+  const result = await getRedirectResult(auth);
+  if (!result?.user) return null;
+  return result.user.getIdToken();
+}
+
+/**
+ * Signs in with Google via Firebase.
+ * Uses redirect flow on mobile browsers (or when popup is blocked) and popup on desktop.
+ * Returns `null` when a full-page redirect has been initiated.
+ */
+export async function signInWithFirebaseGoogle(): Promise<string | null> {
   if (!isFirebaseConfigured()) {
     const missing = getMissingFirebaseFields().join(", ");
     throw new Error(
@@ -40,11 +77,29 @@ export async function signInWithFirebaseGoogle(): Promise<string> {
     );
   }
 
-  const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
+  const { auth, provider } = getFirebaseAuthInstance();
 
-  const credential = await signInWithPopup(auth, provider);
-  return credential.user.getIdToken();
+  if (isMobileBrowser()) {
+    await signInWithRedirect(auth, provider);
+    return null;
+  }
+
+  try {
+    const credential = await signInWithPopup(auth, provider);
+    return credential.user.getIdToken();
+  } catch (err) {
+    const code =
+      typeof err === "object" && err !== null && "code" in err
+        ? String((err as { code?: unknown }).code)
+        : "";
+    if (
+      code === "auth/popup-blocked" ||
+      code === "auth/operation-not-supported-in-this-environment" ||
+      code === "auth/internal-error"
+    ) {
+      await signInWithRedirect(auth, provider);
+      return null;
+    }
+    throw err;
+  }
 }

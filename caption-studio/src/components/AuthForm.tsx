@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BackButton from "@/components/BackButton";
-import { signInWithFirebaseGoogle } from "@/lib/firebase-client";
+import {
+  getFirebaseRedirectIdToken,
+  signInWithFirebaseGoogle,
+} from "@/lib/firebase-client";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -40,24 +43,62 @@ export default function AuthForm({ mode, isModal = false }: AuthFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
+  async function completeFirebaseLogin(idToken: string) {
+    const res = await fetch("/api/auth/firebase", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken }),
+    });
+    const data = (await res.json()) as { error?: string };
+    if (!res.ok) {
+      setError(data.error ?? "Google Sign-In failed. Please try again.");
+      return;
+    }
+    router.push("/dashboard");
+    router.refresh();
+  }
+
+  // Complete mobile Firebase redirect sign-in if returning from Google
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const idToken = await getFirebaseRedirectIdToken();
+        if (!active || !idToken) return;
+        setGoogleLoading(true);
+        await completeFirebaseLogin(idToken);
+      } catch (err) {
+        if (!active) return;
+        const msg =
+          err instanceof Error
+            ? err.message
+            : "Google Sign-In failed. Please try again.";
+        setError(
+          msg.includes("auth/unauthorized-domain")
+            ? "This domain/IP is not authorized in Firebase Console → Authentication → Settings → Authorized domains."
+            : msg
+        );
+      } finally {
+        if (active) setGoogleLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function handleGoogleSignIn() {
     if (googleLoading || submitting) return;
     setError("");
     setGoogleLoading(true);
     try {
       const idToken = await signInWithFirebaseGoogle();
-      const res = await fetch("/api/auth/firebase", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
-      });
-      const data = (await res.json()) as { error?: string };
-      if (!res.ok) {
-        setError(data.error ?? "Google Sign-In failed. Please try again.");
+      if (!idToken) {
+        // Redirect flow started for mobile browser
         return;
       }
-      router.push("/dashboard");
-      router.refresh();
+      await completeFirebaseLogin(idToken);
     } catch (err) {
       const msg =
         err instanceof Error
@@ -65,6 +106,10 @@ export default function AuthForm({ mode, isModal = false }: AuthFormProps) {
           : "Google Sign-In failed. Please try again.";
       if (msg.includes("auth/popup-closed-by-user")) {
         setError("Google Sign-In popup was closed before completing.");
+      } else if (msg.includes("auth/unauthorized-domain")) {
+        setError(
+          "This domain/IP is not authorized in Firebase Console → Authentication → Settings → Authorized domains."
+        );
       } else {
         setError(msg);
       }
