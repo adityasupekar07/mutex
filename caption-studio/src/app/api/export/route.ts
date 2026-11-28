@@ -115,7 +115,10 @@ export async function POST(req: Request) {
       );
 
       await fsp.writeFile(assPath, assContent, "utf8");
-      await burnSubtitlesIntoVideo(inputPath, assPath, outputPath);
+      await burnSubtitlesIntoVideo(inputPath, assPath, outputPath, {
+        segments,
+        style,
+      });
 
       return fsp.readFile(outputPath);
     });
