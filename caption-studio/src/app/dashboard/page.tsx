@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import BlueprintBg from "@/components/BlueprintBg";
 import SignOutButton from "@/components/SignOutButton";
 import VideoUploader from "@/components/VideoUploader";
 
@@ -35,7 +36,8 @@ async function AuthenticatedWorkspace() {
   }
 
   return (
-    <main className="studio-grid min-h-screen text-[#111111]">
+    <main className="studio-grid relative min-h-screen text-[#111111]">
+      <BlueprintBg />
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 backdrop-blur-md md:px-12">
         <Link
           href="/"
@@ -55,7 +57,7 @@ async function AuthenticatedWorkspace() {
         </div>
       </header>
 
-      <section className="mx-auto max-w-6xl px-6 py-12 md:px-12">
+      <section className="relative z-10 mx-auto max-w-6xl px-6 py-12 md:px-12">
         <div className="inline-block rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-semibold text-neutral-600 shadow-2xs">
           Your Studio Workspace
         </div>
