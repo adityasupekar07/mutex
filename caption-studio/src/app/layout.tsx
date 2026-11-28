@@ -96,6 +96,19 @@ export const metadata: Metadata = {
   title: "Caption Studio — AI Video Captioning SaaS",
   description:
     "Upload videos, generate frame-synchronized AI subtitles, customize typography and placement, and export for YouTube and Instagram.",
+  icons: {
+    icon: [
+      {
+        url: "/brand/logo-mark.png",
+        media: "(prefers-color-scheme: light)",
+      },
+      {
+        url: "/brand/logo-mark-light.png",
+        media: "(prefers-color-scheme: dark)",
+      },
+    ],
+    apple: "/brand/logo-mark.png",
+  },
 };
 
 export default function RootLayout({
