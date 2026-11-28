@@ -44,7 +44,7 @@ export default function AccountPage() {
           <img
             src="/brand/logo-wordmark.png"
             alt="Caption Studio"
-            className="h-8 w-auto object-contain"
+            className="h-11 w-auto object-contain"
           />
         </Link>
 
