@@ -97,7 +97,7 @@ export default function CaptionStyleControls({
               key={preset.name}
               type="button"
               onClick={() => onChange({ ...style, ...preset.style })}
-              className="rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-xs font-semibold text-[#111111] transition hover:border-[#111111] hover:bg-white"
+              className="rounded-lg border border-neutral-300/70 bg-transparent px-2.5 py-2 text-xs font-semibold text-[#111111] transition hover:border-[#111111] hover:bg-white"
             >
               {preset.name}
             </button>
@@ -119,7 +119,7 @@ export default function CaptionStyleControls({
               className={`rounded-lg border px-2.5 py-2 text-xs transition ${opt.previewClass} ${
                 style.fontFamily === opt.value
                   ? "border-neutral-800 bg-neutral-800 text-white"
-                  : "border-neutral-200 bg-neutral-50 text-neutral-800 hover:border-neutral-400"
+                  : "border-neutral-300/70 bg-transparent text-neutral-800 hover:border-neutral-400"
               }`}
             >
               {opt.label}
@@ -142,7 +142,7 @@ export default function CaptionStyleControls({
               className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold capitalize transition ${
                 style.fontWeight === w
                   ? "border-neutral-800 bg-neutral-800 text-white"
-                  : "border-neutral-200 bg-neutral-50 text-neutral-700"
+                  : "border-neutral-300/70 bg-transparent text-neutral-700"
               }`}
             >
               {w === "extrabold" ? "Black" : w}
@@ -154,7 +154,7 @@ export default function CaptionStyleControls({
             className={`rounded-lg border px-3 py-1.5 text-xs italic transition ${
               style.italic
                 ? "border-neutral-800 bg-neutral-800 text-white"
-                : "border-neutral-200 bg-neutral-50 text-neutral-700"
+                : "border-neutral-300/70 bg-transparent text-neutral-700"
             }`}
           >
             I
@@ -165,7 +165,7 @@ export default function CaptionStyleControls({
             className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs font-semibold transition ${
               style.uppercase
                 ? "border-neutral-800 bg-neutral-800 text-white"
-                : "border-neutral-200 bg-neutral-50 text-neutral-700"
+                : "border-neutral-300/70 bg-transparent text-neutral-700"
             }`}
           >
             AA
@@ -178,7 +178,7 @@ export default function CaptionStyleControls({
               className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs uppercase transition ${
                 style.textAlign === align
                   ? "border-neutral-800 bg-neutral-800 text-white"
-                  : "border-neutral-200 bg-neutral-50 text-neutral-700"
+                  : "border-neutral-300/70 bg-transparent text-neutral-700"
               }`}
             >
               {align[0]}
@@ -252,7 +252,7 @@ export default function CaptionStyleControls({
               className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition ${
                 style.position === pos
                   ? "border-neutral-800 bg-neutral-800 text-white"
-                  : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400"
+                  : "border-neutral-300/70 bg-transparent text-neutral-700 hover:border-neutral-400"
               }`}
             >
               {pos}
@@ -304,7 +304,7 @@ export default function CaptionStyleControls({
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition ${
                   isActive
                     ? "border-neutral-800 bg-neutral-800 text-white"
-                    : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400"
+                    : "border-neutral-300/70 bg-transparent text-neutral-700 hover:border-neutral-400"
                 }`}
               >
                 {preset.label}
@@ -333,7 +333,7 @@ export default function CaptionStyleControls({
           >
             Text Color
           </label>
-          <div className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5">
+          <div className="flex items-center gap-2 rounded-lg border border-neutral-300/70 bg-transparent px-2.5 py-1.5">
             <input
               id="caption-text-color"
               type="color"
@@ -354,7 +354,7 @@ export default function CaptionStyleControls({
           >
             Box Color
           </label>
-          <div className="flex items-center gap-2 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5">
+          <div className="flex items-center gap-2 rounded-lg border border-neutral-300/70 bg-transparent px-2.5 py-1.5">
             <input
               id="caption-bg-color"
               type="color"
@@ -394,7 +394,7 @@ export default function CaptionStyleControls({
       </div>
 
       {/* Outline Toggle */}
-      <div className="flex items-center justify-between rounded-xl border border-neutral-200 bg-neutral-50/70 px-3.5 py-2.5">
+      <div className="flex items-center justify-between rounded-xl border border-neutral-300/70 bg-transparent/70 px-3.5 py-2.5">
         <div>
           <p className="text-xs font-semibold text-[#111111]">
             Text Outline &amp; Shadow

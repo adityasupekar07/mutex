@@ -49,9 +49,9 @@ export default function EditorTimeline({
   }
 
   return (
-    <div className="mt-4 overflow-hidden rounded-2xl border border-neutral-200 bg-[#FAFAFA] shadow-[0_6px_24px_rgba(0,0,0,0.04)]">
+    <div className="mt-4 overflow-hidden rounded-2xl border border-neutral-300/70 bg-transparent">
       {/* Top Timecode Ruler */}
-      <div className="grid grid-cols-[170px_1fr_56px] items-center border-b border-neutral-200 bg-neutral-50 px-4 py-2.5 text-xs">
+      <div className="grid grid-cols-[170px_1fr_56px] items-center border-b border-neutral-300/60 bg-transparent px-4 py-2.5 text-xs">
         <div className="truncate font-medium text-[#111111]">
           Timeline{" "}
           <span className="font-normal text-neutral-400">
@@ -81,7 +81,7 @@ export default function EditorTimeline({
       </div>
 
       {/* Multi-Track Lanes */}
-      <div className="relative divide-y divide-neutral-200/80 bg-white">
+      <div className="relative divide-y divide-neutral-300/60 bg-transparent">
         {/* Continuous Vertical Playhead Line across all lanes */}
         <div
           aria-hidden="true"
@@ -222,7 +222,7 @@ export default function EditorTimeline({
             className="relative flex h-7 cursor-pointer items-center"
           >
             <div className="h-px w-full bg-neutral-200" />
-            <span className="absolute right-2 bg-white pl-2 font-mono text-[10px] text-neutral-400">
+            <span className="absolute right-2 bg-transparent pl-2 font-mono text-[10px] text-neutral-500">
               {captionStyle.position} &gt;
             </span>
           </div>
@@ -268,7 +268,7 @@ export default function EditorTimeline({
       </div>
 
       {/* Bottom Summary Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 bg-neutral-50 px-4 py-2.5 text-xs text-neutral-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-300/60 bg-transparent px-4 py-2.5 text-xs text-neutral-500">
         <p className="truncate">
           Up next:{" "}
           <span className="font-medium text-[#111111]">

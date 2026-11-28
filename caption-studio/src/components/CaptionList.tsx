@@ -39,7 +39,7 @@ export default function CaptionList({
         <button
           type="button"
           onClick={onAddSegment}
-          className="rounded-full border border-neutral-300 bg-white px-3 py-1 font-mono text-[11px] font-semibold text-[#111111] transition hover:border-[#111111]"
+          className="rounded-full border border-neutral-300 bg-transparent px-3 py-1 font-mono text-[11px] font-semibold text-[#111111] transition hover:border-[#111111]"
         >
           + Add cue
         </button>
@@ -59,7 +59,7 @@ export default function CaptionList({
                 className={`rounded-xl border p-3 transition ${
                   isActive
                     ? "border-sky-400 bg-sky-50/70 shadow-2xs"
-                    : "border-neutral-200/90 bg-neutral-50/40 hover:border-neutral-300"
+                    : "border-neutral-300/70 bg-transparent hover:border-neutral-400"
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -88,7 +88,7 @@ export default function CaptionList({
                         })
                       }
                       aria-label="Cue start time in seconds"
-                      className="w-16 rounded border border-neutral-200 bg-white px-1.5 py-0.5 font-mono text-[11px] text-[#111111]"
+                      className="w-16 rounded border border-neutral-300/70 bg-transparent px-1.5 py-0.5 font-mono text-[11px] text-[#111111]"
                     />
                     <span className="font-mono text-[10px] text-neutral-400">
                       →
@@ -104,7 +104,7 @@ export default function CaptionList({
                         })
                       }
                       aria-label="Cue end time in seconds"
-                      className="w-16 rounded border border-neutral-200 bg-white px-1.5 py-0.5 font-mono text-[11px] text-[#111111]"
+                      className="w-16 rounded border border-neutral-300/70 bg-transparent px-1.5 py-0.5 font-mono text-[11px] text-[#111111]"
                     />
                   </div>
 
@@ -125,7 +125,7 @@ export default function CaptionList({
                     onUpdateSegment(segment.id, { text: e.target.value })
                   }
                   aria-label={`Caption text at ${formatTimestamp(segment.start)}`}
-                  className="mt-2 w-full resize-none rounded-lg border border-neutral-200/70 bg-white px-2.5 py-1.5 text-sm text-[#111111] outline-none transition focus:border-[#111111]"
+                  className="mt-2 w-full resize-none rounded-lg border border-neutral-300/70 bg-transparent px-2.5 py-1.5 text-sm text-[#111111] outline-none transition focus:border-[#111111]"
                 />
               </div>
             );

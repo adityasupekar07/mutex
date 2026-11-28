@@ -506,7 +506,7 @@ export default function VideoUploader() {
                 type="button"
                 onClick={handleDownloadSrt}
                 disabled={segments.length === 0}
-                className="rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111111] transition hover:border-[#111111] disabled:opacity-40"
+                className="rounded-full border border-neutral-300 bg-transparent px-3.5 py-1.5 text-xs font-semibold text-[#111111] transition hover:border-[#111111] disabled:opacity-40"
               >
                 .SRT
               </button>
@@ -533,7 +533,7 @@ export default function VideoUploader() {
                 type="button"
                 onClick={removeVideo}
                 disabled={isTranscribing}
-                className="rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-xs font-medium text-neutral-500 transition hover:border-red-300 hover:text-red-600 disabled:opacity-40"
+                className="rounded-full border border-neutral-300/80 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-600 transition hover:border-red-300 hover:text-red-600 disabled:opacity-40"
               >
                 Remove
               </button>
@@ -702,8 +702,8 @@ export default function VideoUploader() {
       )}
 
       {savedProjects.length > 0 && (
-        <div className="mt-8 rounded-2xl border border-neutral-200 bg-neutral-50/50 p-5">
-          <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
+        <div className="mt-8 rounded-2xl border border-neutral-300/70 bg-transparent p-5">
+          <div className="flex items-center justify-between border-b border-neutral-300/60 pb-3">
             <h3 className="text-sm font-semibold text-[#111111]">
               Saved Projects ({savedProjects.length})
             </h3>
@@ -716,7 +716,7 @@ export default function VideoUploader() {
             {savedProjects.map((project) => (
               <div
                 key={project.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-xl border border-neutral-300/70 bg-transparent px-4 py-3"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-[#111111]">
