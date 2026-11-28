@@ -238,12 +238,28 @@ def main():
     line_gap = max(4, int(round(font_size * 0.25)))
 
     overlays = []
-    for idx, seg in enumerate(segments):
+    valid_segs = [
+        seg for seg in segments
+        if (seg.get("text") or "").strip() and float(seg.get("end", 0)) > float(seg.get("start", 0))
+    ]
+    valid_segs.sort(key=lambda s: float(s.get("start", 0)))
+
+    blank_file = os.path.join(out_dir, "blank.png")
+    Image.new("RGBA", (width, height), (0, 0, 0, 0)).save(blank_file, "PNG")
+
+    concat_lines = ["ffconcat version 1.0"]
+    cursor = 0.0
+
+    for idx, seg in enumerate(valid_segs):
         text = (seg.get("text") or "").strip()
-        start = float(seg.get("start", 0))
+        start = max(cursor, float(seg.get("start", 0)))
         end = float(seg.get("end", 0))
-        if not text or end <= start:
+        if end - start < 0.04:
             continue
+
+        if start - cursor > 0.02:
+            concat_lines.append("file 'blank.png'")
+            concat_lines.append(f"duration {start - cursor:.3f}")
 
         lines = wrap_lines(dummy_draw, text, font, max_text_w, stroke_w)
         if not lines:
@@ -262,21 +278,26 @@ def main():
 
         box_w = min(width, max_w + pad_x * 2)
         box_h = min(height, total_h + pad_y * 2)
-        img = Image.new("RGBA", (box_w, box_h), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(img)
+        frame = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(frame)
+
+        cx = int(round((h_offset / 100.0) * width))
+        cy = int(round((v_offset / 100.0) * height))
+        x = max(0, min(width - box_w, cx - box_w // 2))
+        y = max(0, min(height - box_h, cy - box_h // 2))
 
         if bg_opacity > 0.02:
             radius = min(16, int(round(font_size * 0.35)))
-            draw.rounded_rectangle([(0, 0), (box_w - 1, box_h - 1)], radius=radius, fill=bg_rgba)
+            draw.rounded_rectangle([(x, y), (x + box_w - 1, y + box_h - 1)], radius=radius, fill=bg_rgba)
 
-        cur_y = pad_y
+        cur_y = y + pad_y
         for line, lw, lh, bx0, by0 in line_metrics:
             if align == "left":
-                lx = pad_x - bx0
+                lx = x + pad_x - bx0
             elif align == "right":
-                lx = box_w - pad_x - lw - bx0
+                lx = x + box_w - pad_x - lw - bx0
             else:
-                lx = (box_w - lw) // 2 - bx0
+                lx = x + (box_w - lw) // 2 - bx0
             draw.text(
                 (lx, cur_y - by0),
                 line,
@@ -287,14 +308,17 @@ def main():
             )
             cur_y += lh + line_gap
 
-        cx = int(round((h_offset / 100.0) * width))
-        cy = int(round((v_offset / 100.0) * height))
-        x = max(0, min(width - box_w, cx - box_w // 2))
-        y = max(0, min(height - box_h, cy - box_h // 2))
+        out_name = f"cap_{idx}.png"
+        frame.save(os.path.join(out_dir, out_name), "PNG")
+        concat_lines.append(f"file '{out_name}'")
+        concat_lines.append(f"duration {end - start:.3f}")
+        cursor = end
+        overlays.append({"file": out_name, "start": round(start, 3), "end": round(end, 3), "x": x, "y": y})
 
-        out_file = os.path.join(out_dir, f"cap_{idx}.png")
-        img.save(out_file, "PNG")
-        overlays.append({"file": out_file, "start": round(start, 3), "end": round(end, 3), "x": x, "y": y})
+    if overlays:
+        concat_lines.append("file 'blank.png'")
+        with open(os.path.join(out_dir, "captions.ffconcat"), "w", encoding="utf-8") as cf:
+            cf.write("\\n".join(concat_lines) + "\\n")
 
     print(json.dumps(overlays))
 
@@ -415,26 +439,22 @@ export async function burnSubtitlesIntoVideo(
     return;
   }
 
-  const inputArgs: string[] = ["-y", "-i", videoPath];
-  const filterSteps: string[] = [];
-  let prevLabel = "[0:v]";
-
-  overlays.forEach((ov, idx) => {
-    inputArgs.push("-i", ov.file);
-    const inputIdx = idx + 1;
-    const outLabel = idx === overlays.length - 1 ? "[vout]" : `[v${idx}]`;
-    filterSteps.push(
-      `${prevLabel}[${inputIdx}:v]overlay=x=${ov.x}:y=${ov.y}:enable='between(t,${ov.start},${ov.end})'${outLabel}`
-    );
-    prevLabel = outLabel;
-  });
+  const concatPath = path.join(workDir, "captions.ffconcat");
 
   await execFileAsync(
     "ffmpeg",
     [
-      ...inputArgs,
+      "-y",
+      "-i",
+      videoPath,
+      "-f",
+      "concat",
+      "-safe",
+      "0",
+      "-i",
+      concatPath,
       "-filter_complex",
-      filterSteps.join(";"),
+      "[0:v][1:v]overlay=0:0:eof_action=pass[vout]",
       "-map",
       "[vout]",
       "-map",

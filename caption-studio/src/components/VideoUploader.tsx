@@ -25,12 +25,14 @@ type SelectedVideo = {
 export default function VideoUploader() {
   const inputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const playerContainerRef = useRef<HTMLDivElement>(null);
   const videoUrlRef = useRef<string | null>(null);
 
   const [video, setVideo] = useState<SelectedVideo | null>(null);
   const [duration, setDuration] = useState<number | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
 
@@ -51,6 +53,43 @@ export default function VideoUploader() {
   const [captionStyle, setCaptionStyle] = useState<CaptionStyle>(
     DEFAULT_CAPTION_STYLE
   );
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (
+        document.fullscreenElement &&
+        document.fullscreenElement === videoRef.current &&
+        playerContainerRef.current
+      ) {
+        void document
+          .exitFullscreen()
+          .then(() => playerContainerRef.current?.requestFullscreen())
+          .catch(() => {});
+        return;
+      }
+      setIsFullscreen(
+        Boolean(
+          document.fullscreenElement &&
+            document.fullscreenElement === playerContainerRef.current
+        )
+      );
+    };
+
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  async function toggleFullscreen() {
+    const container = playerContainerRef.current;
+    if (!container) return;
+
+    if (document.fullscreenElement === container) {
+      await document.exitFullscreen();
+    } else {
+      await container.requestFullscreen();
+    }
+  }
 
   useEffect(() => {
     void fetch("/api/projects")
@@ -506,12 +545,20 @@ export default function VideoUploader() {
           <div className="grid divide-y divide-neutral-200 lg:grid-cols-[1.4fr_1fr] lg:divide-x lg:divide-y-0">
             {/* Left Pane: Video Canvas + Visual Timeline Track */}
             <div className="flex flex-col justify-between bg-neutral-50/40 p-4 sm:p-5">
-              <div className="relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 shadow-inner">
+              <div
+                ref={playerContainerRef}
+                className={`relative overflow-hidden border border-neutral-800 bg-neutral-950 shadow-inner ${
+                  isFullscreen
+                    ? "flex h-screen w-screen items-center justify-center rounded-none border-0"
+                    : "rounded-xl"
+                }`}
+              >
                 <video
                   ref={videoRef}
                   key={video.url}
                   src={video.url}
                   controls
+                  controlsList="nofullscreen"
                   playsInline
                   preload="metadata"
                   onLoadedMetadata={(event) => {
@@ -527,10 +574,23 @@ export default function VideoUploader() {
                   onPlay={() => setIsPlaying(true)}
                   onPause={() => setIsPlaying(false)}
                   onEnded={() => setIsPlaying(false)}
-                  className="max-h-[460px] w-full bg-neutral-950"
+                  className={
+                    isFullscreen
+                      ? "h-full w-full bg-neutral-950 object-contain"
+                      : "max-h-[460px] w-full bg-neutral-950"
+                  }
                 >
                   Your browser does not support video playback.
                 </video>
+
+                <button
+                  type="button"
+                  onClick={() => void toggleFullscreen()}
+                  title={isFullscreen ? "Exit fullscreen" : "Fullscreen with captions"}
+                  className="absolute top-3 right-3 z-20 rounded-lg border border-white/20 bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs transition hover:bg-black/85"
+                >
+                  {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+                </button>
 
                 {showOverlay && (
                   <CaptionOverlay
