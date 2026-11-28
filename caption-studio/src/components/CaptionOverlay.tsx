@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { CaptionSegment, CaptionStyle } from "@/types/captions";
 
 type CaptionOverlayProps = {
   segment: CaptionSegment | null;
   style: CaptionStyle;
+  videoRef?: RefObject<HTMLVideoElement | null>;
   onPositionChange?: (pos: {
     horizontalOffset: number;
     verticalOffset: number;
@@ -35,12 +36,81 @@ const FONT_CLASS_MAP: Record<CaptionStyle["fontFamily"], string> = {
 export default function CaptionOverlay({
   segment,
   style,
+  videoRef,
   onPositionChange,
 }: CaptionOverlayProps) {
+  const outerRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [frameBox, setFrameBox] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const outer = outerRef.current;
+    if (!outer) return;
+
+    const computeFrameBox = () => {
+      const cw = outer.clientWidth;
+      const ch = outer.clientHeight;
+      if (cw <= 0 || ch <= 0) return;
+
+      const vid = videoRef?.current;
+      const vw = vid?.videoWidth ?? 0;
+      const vh = vid?.videoHeight ?? 0;
+
+      if (vw > 0 && vh > 0) {
+        const containerAspect = cw / ch;
+        const videoAspect = vw / vh;
+        if (videoAspect > containerAspect) {
+          const renderedW = cw;
+          const renderedH = cw / videoAspect;
+          setFrameBox({
+            left: 0,
+            top: (ch - renderedH) / 2,
+            width: renderedW,
+            height: renderedH,
+          });
+        } else {
+          const renderedH = ch;
+          const renderedW = ch * videoAspect;
+          setFrameBox({
+            left: (cw - renderedW) / 2,
+            top: 0,
+            width: renderedW,
+            height: renderedH,
+          });
+        }
+      } else {
+        setFrameBox({ left: 0, top: 0, width: cw, height: ch });
+      }
+    };
+
+    computeFrameBox();
+    const ro = new ResizeObserver(computeFrameBox);
+    ro.observe(outer);
+
+    const vid = videoRef?.current;
+    vid?.addEventListener("loadedmetadata", computeFrameBox);
+    window.addEventListener("resize", computeFrameBox);
+
+    return () => {
+      ro.disconnect();
+      vid?.removeEventListener("loadedmetadata", computeFrameBox);
+      window.removeEventListener("resize", computeFrameBox);
+    };
+  }, [videoRef, segment?.id]);
 
   if (!segment || !segment.text.trim()) return null;
+
+  const fontScale = frameBox
+    ? Math.max(0.55, Math.min(2.6, frameBox.height / 420))
+    : 1;
+  const scaledFontSize = Math.round(style.fontSize * fontScale);
+  const scaledLetterSpacing = Number((style.letterSpacing * fontScale).toFixed(2));
 
   const fontClass = FONT_CLASS_MAP[style.fontFamily] ?? "font-caption-sans";
 
@@ -73,10 +143,24 @@ export default function CaptionOverlay({
 
   return (
     <div
-      ref={containerRef}
+      ref={outerRef}
       aria-live="polite"
       className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
     >
+      <div
+        ref={containerRef}
+        style={
+          frameBox
+            ? {
+                left: `${frameBox.left}px`,
+                top: `${frameBox.top}px`,
+                width: `${frameBox.width}px`,
+                height: `${frameBox.height}px`,
+              }
+            : undefined
+        }
+        className={frameBox ? "absolute overflow-hidden" : "absolute inset-0 overflow-hidden"}
+      >
       <div
         onPointerDown={(event) => {
           if (!onPositionChange) return;
@@ -126,8 +210,8 @@ export default function CaptionOverlay({
               style.backgroundColor,
               style.backgroundOpacity
             ),
-            fontSize: `${style.fontSize}px`,
-            letterSpacing: `${style.letterSpacing}px`,
+            fontSize: `${scaledFontSize}px`,
+            letterSpacing: `${scaledLetterSpacing}px`,
             textAlign: style.textAlign,
             textShadow: style.outline
               ? "0 2px 6px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.95)"
@@ -139,6 +223,7 @@ export default function CaptionOverlay({
         >
           {segment.text}
         </p>
+      </div>
       </div>
     </div>
   );

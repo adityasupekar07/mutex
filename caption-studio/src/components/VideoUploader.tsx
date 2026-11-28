@@ -613,6 +613,7 @@ export default function VideoUploader() {
                   <CaptionOverlay
                     segment={activeSegment}
                     style={captionStyle}
+                    videoRef={videoRef}
                     onPositionChange={({ horizontalOffset, verticalOffset }) =>
                       setCaptionStyle((prev) => ({
                         ...prev,
