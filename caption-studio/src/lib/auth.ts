@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { findUserById } from "@/lib/db";
 
 const SESSION_COOKIE_NAME = "cs_session";
@@ -104,6 +105,7 @@ export async function clearSessionCookie(): Promise<void> {
 }
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
+  await connection();
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
