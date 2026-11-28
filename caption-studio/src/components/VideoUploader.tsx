@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CaptionList from "@/components/CaptionList";
 import CaptionOverlay from "@/components/CaptionOverlay";
 import CaptionStyleControls from "@/components/CaptionStyleControls";
+import EditorTimeline from "@/components/EditorTimeline";
 import PublishModal from "@/components/PublishModal";
 import UploadCarouselBg from "@/components/UploadCarouselBg";
 import type { ProjectRecord } from "@/lib/db";
@@ -35,6 +36,7 @@ export default function VideoUploader() {
   const [dragging, setDragging] = useState(false);
 
   const [inspectorTab, setInspectorTab] = useState<"cues" | "style">("cues");
+  const [showOverlay, setShowOverlay] = useState(true);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
@@ -353,9 +355,6 @@ export default function VideoUploader() {
     return `${minutes}:${String(secs).padStart(2, "0")}`;
   }
 
-  const totalDuration = duration && duration > 0 ? duration : 1;
-  const playheadPercent = Math.min(100, (currentTime / totalDuration) * 100);
-
   return (
     <section className="w-full text-left">
       {!video ? (
@@ -538,63 +537,21 @@ export default function VideoUploader() {
                   Your browser does not support video playback.
                 </video>
 
-                <CaptionOverlay segment={activeSegment} style={captionStyle} />
+                {showOverlay && (
+                  <CaptionOverlay segment={activeSegment} style={captionStyle} />
+                )}
               </div>
 
-              {/* Visual Timeline Track */}
-              <div className="mt-4 rounded-xl border border-neutral-200 bg-white p-3">
-                <div className="mb-2 flex items-center justify-between font-mono text-[10px] text-neutral-500 uppercase">
-                  <span>Timeline Track</span>
-                  <span>
-                    {formatDuration(currentTime)} / {formatDuration(duration)}
-                  </span>
-                </div>
-
-                <div
-                  onClick={(e) => {
-                    if (!duration || !videoRef.current) return;
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const ratio = Math.max(
-                      0,
-                      Math.min(1, (e.clientX - rect.left) / rect.width)
-                    );
-                    handleSeek(ratio * duration);
-                  }}
-                  className="relative h-10 cursor-pointer overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100"
-                >
-                  {segments.map((seg) => {
-                    const left = (seg.start / totalDuration) * 100;
-                    const width = Math.max(
-                      1.5,
-                      ((seg.end - seg.start) / totalDuration) * 100
-                    );
-                    const isActive = seg.id === activeSegment?.id;
-                    return (
-                      <button
-                        key={seg.id}
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleSeek(seg.start);
-                        }}
-                        style={{ left: `${left}%`, width: `${width}%` }}
-                        title={seg.text}
-                        className={`absolute top-1.5 bottom-1.5 rounded border text-left transition ${
-                          isActive
-                            ? "border-sky-600 bg-sky-500 text-white"
-                            : "border-neutral-300 bg-white text-neutral-700 hover:border-[#111111]"
-                        }`}
-                      />
-                    );
-                  })}
-
-                  {/* Playhead */}
-                  <div
-                    style={{ left: `${playheadPercent}%` }}
-                    className="pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-red-500"
-                  />
-                </div>
-              </div>
+              <EditorTimeline
+                duration={duration}
+                currentTime={currentTime}
+                segments={segments}
+                activeSegment={activeSegment}
+                captionStyle={captionStyle}
+                showOverlay={showOverlay}
+                onToggleOverlay={() => setShowOverlay((prev) => !prev)}
+                onSeek={handleSeek}
+              />
             </div>
 
             {/* Right Pane: Tabbed Pro Inspector */}
