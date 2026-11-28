@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import BackButton from "@/components/BackButton";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -89,15 +90,17 @@ export default function AuthForm({ mode, isModal = false }: AuthFormProps) {
   const card = (
     <section className="relative z-10 w-full max-w-md rounded-2xl border border-neutral-200 bg-white/95 p-7 shadow-[0_20px_60px_rgba(17,17,17,0.14)] backdrop-blur-xs">
       <div className="flex items-center justify-between gap-2">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
-        >
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#111111] font-mono text-[10px] font-bold text-white">
-            CS
-          </span>
-          <span>captionstudio</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <BackButton fallbackHref="/" />
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm font-bold tracking-tight text-[#111111]"
+          >
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#111111] font-mono text-[10px] font-bold text-white">
+              CS
+            </span>
+          </Link>
+        </div>
 
         <div className="flex items-center gap-2">
           <span className="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700">

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import BackButton from "@/components/BackButton";
 import BlueprintBg from "@/components/BlueprintBg";
 import HowItWorksCarousel from "@/components/HowItWorksCarousel";
 import SignOutButton from "@/components/SignOutButton";
@@ -35,15 +36,18 @@ export default function DashboardPage() {
     <main className="studio-grid relative min-h-screen overflow-x-hidden text-[#111111]">
       <BlueprintBg />
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 backdrop-blur-md md:px-12">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
-        >
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
-            CS
-          </span>
-          <span>captionstudio</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <BackButton fallbackHref="/" />
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
+          >
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
+              CS
+            </span>
+            <span>captionstudio</span>
+          </Link>
+        </div>
 
         <div className="flex items-center gap-3">
           <Suspense

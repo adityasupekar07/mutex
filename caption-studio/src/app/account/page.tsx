@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import AccountDashboard from "@/components/AccountDashboard";
+import BackButton from "@/components/BackButton";
 import BlueprintBg from "@/components/BlueprintBg";
 import SignOutButton from "@/components/SignOutButton";
 
@@ -34,22 +35,25 @@ export default function AccountPage() {
     <main className="studio-grid relative min-h-screen overflow-x-hidden text-[#111111]">
       <BlueprintBg />
       <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 backdrop-blur-md md:px-12">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
-        >
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
-            CS
-          </span>
-          <span>captionstudio</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <BackButton fallbackHref="/dashboard" />
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
+          >
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
+              CS
+            </span>
+            <span>captionstudio</span>
+          </Link>
+        </div>
 
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard"
-            className="rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111111] transition hover:border-[#111111]"
+            className="hidden rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111111] transition hover:border-[#111111] sm:inline-block"
           >
-            Back to Studio
+            Studio
           </Link>
           <Suspense
             fallback={
