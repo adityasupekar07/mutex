@@ -5,6 +5,7 @@ import CaptionList from "@/components/CaptionList";
 import CaptionOverlay from "@/components/CaptionOverlay";
 import CaptionStyleControls from "@/components/CaptionStyleControls";
 import PublishModal from "@/components/PublishModal";
+import UploadCarouselBg from "@/components/UploadCarouselBg";
 import type { ProjectRecord } from "@/lib/db";
 import { segmentsToSrt } from "@/lib/srt";
 import {
@@ -369,48 +370,52 @@ export default function VideoUploader() {
             setDragging(false);
             selectVideo(event.dataTransfer.files[0]);
           }}
-          className={`cracked-border rounded-2xl border-2 border-dashed p-10 text-center transition ${
+          className={`cracked-border relative flex min-h-[340px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed p-10 text-center transition ${
             dragging
               ? "border-sky-500 bg-sky-50/70"
-              : "border-neutral-300 bg-neutral-50/60 hover:border-neutral-400"
+              : "border-neutral-300 bg-white hover:border-neutral-400"
           }`}
         >
-          <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-neutral-200 bg-white text-lg font-semibold text-[#111111] shadow-2xs">
-            ↑
+          <UploadCarouselBg />
+
+          <div className="relative z-20 flex flex-col items-center">
+            <div className="mx-auto mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-neutral-200 bg-white text-lg font-semibold text-[#111111] shadow-sm">
+              ↑
+            </div>
+
+            <h2 className="text-xl font-semibold text-[#111111]">
+              Upload your video
+            </h2>
+
+            <p className="mt-2 text-sm text-neutral-700">
+              Drag a video here or select one from your computer (original quality
+              preserved).
+            </p>
+
+            <p className="mt-1.5 font-mono text-xs text-neutral-500">
+              MP4, WebM, or MOV · Maximum 100 MB
+            </p>
+
+            <input
+              ref={inputRef}
+              type="file"
+              accept="video/mp4,video/webm,video/quicktime"
+              className="sr-only"
+              onChange={(event) => {
+                selectVideo(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+              aria-label="Choose video file"
+            />
+
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="mt-6 rounded-full bg-[#111111] px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-neutral-800"
+            >
+              Choose video
+            </button>
           </div>
-
-          <h2 className="text-xl font-semibold text-[#111111]">
-            Upload your video
-          </h2>
-
-          <p className="mt-2 text-sm text-neutral-600">
-            Drag a video here or select one from your computer (original quality
-            preserved).
-          </p>
-
-          <p className="mt-1.5 font-mono text-xs text-neutral-400">
-            MP4, WebM, or MOV · Maximum 100 MB
-          </p>
-
-          <input
-            ref={inputRef}
-            type="file"
-            accept="video/mp4,video/webm,video/quicktime"
-            className="sr-only"
-            onChange={(event) => {
-              selectVideo(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-            aria-label="Choose video file"
-          />
-
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            className="mt-6 rounded-full bg-[#111111] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-neutral-800"
-          >
-            Choose video
-          </button>
         </div>
       ) : (
         <div className="cracked-border overflow-hidden rounded-2xl border border-neutral-200 bg-white">
