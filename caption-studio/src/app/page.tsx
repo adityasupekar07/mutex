@@ -204,75 +204,97 @@ export default function HomePage() {
             id="workflow"
             className="mt-14 grid items-start gap-10 md:grid-cols-3 md:gap-12"
           >
-            {/* Card 1: Landscape lower-aligned */}
-            <article className="group md:mt-24">
-              <div className="overflow-hidden bg-white shadow-[0_12px_35px_rgba(0,0,0,0.08)]">
-                <Image
-                  src="/showcase/frame-6.jpg"
-                  alt="Upload and AI transcription"
-                  width={800}
-                  height={600}
-                  className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                />
+            {/* Card 1: Torn poster frame (left) */}
+            <article className="group md:mt-20">
+              <div className="drop-shadow-[0_18px_35px_rgba(0,0,0,0.12)] transition duration-500 group-hover:-translate-y-1.5">
+                <div className="torn-card-a relative overflow-hidden bg-white p-2">
+                  <Image
+                    src="/showcase/frame-6.jpg"
+                    alt="Upload and AI transcription"
+                    width={800}
+                    height={600}
+                    className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="paper-crease pointer-events-none absolute inset-0"
+                  />
+                </div>
               </div>
-              <div className="mt-4 font-mono text-xs tracking-wider text-neutral-700 uppercase">
-                <p className="font-medium text-[#111111]">
+              <div className="mt-5 text-center font-mono text-[11px] tracking-widest text-neutral-700 uppercase">
+                <span className="inline-block rounded-full border border-neutral-400 px-3 py-0.5 text-[10px] font-semibold text-[#111111]">
+                  01 · SYNC
+                </span>
+                <p className="mt-2.5 font-semibold text-[#111111]">
                   TRANSCRIBE — WHISPER AI
                 </p>
-                <p className="mt-2 text-right text-neutral-500">01 · SYNC</p>
               </div>
-              <p className="mt-3 text-xs leading-5 text-neutral-600">
+              <p className="mt-2 text-center text-xs leading-5 text-neutral-600">
                 Upload MP4, WebM, or MOV. FFmpeg extracts audio and Whisper
                 generates frame-accurate timestamps.
               </p>
             </article>
 
-            {/* Card 2: Tall portrait elevated center */}
+            {/* Card 2: Torn poster frame (center) */}
             <article className="group mx-auto w-full max-w-[290px] md:-mt-2">
-              <div className="overflow-hidden bg-white p-2 shadow-[0_16px_45px_rgba(0,0,0,0.1)]">
-                <Image
-                  src="/showcase/frame-3.jpg"
-                  alt="Customize caption font, size, and placement"
-                  width={600}
-                  height={800}
-                  className="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                />
+              <div className="drop-shadow-[0_22px_45px_rgba(0,0,0,0.15)] transition duration-500 group-hover:-translate-y-1.5">
+                <div className="torn-card-b relative overflow-hidden bg-white p-2">
+                  <Image
+                    src="/showcase/frame-3.jpg"
+                    alt="Customize caption font, size, and placement"
+                    width={600}
+                    height={800}
+                    className="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="paper-crease pointer-events-none absolute inset-0"
+                  />
+                </div>
               </div>
-              <div className="mt-4 font-mono text-xs tracking-wider text-neutral-700 uppercase">
-                <p className="font-medium text-[#111111]">
+              <div className="mt-5 text-center font-mono text-[11px] tracking-widest text-neutral-700 uppercase">
+                <span className="inline-block rounded-full border border-neutral-400 px-3 py-0.5 text-[10px] font-semibold text-[#111111]">
+                  02 · LIVE
+                </span>
+                <p className="mt-2.5 font-semibold text-[#111111]">
                   STYLE STUDIO (FONTS)
                 </p>
-                <p className="mt-1.5 pl-6 text-neutral-600">
+                <p className="mt-1 text-neutral-500">
                   SIZE · PLACEMENT · COLOR
                 </p>
-                <p className="mt-2 text-right text-neutral-500">02 · LIVE</p>
               </div>
-              <p className="mt-3 text-xs leading-5 text-neutral-600">
+              <p className="mt-2 text-center text-xs leading-5 text-neutral-600">
                 Position captions at Top, Center, or Bottom and customize font,
                 size, opacity, and outline live.
               </p>
             </article>
 
-            {/* Card 3: Landscape mid-aligned */}
-            <article className="group md:mt-16">
-              <div className="overflow-hidden bg-white shadow-[0_12px_35px_rgba(0,0,0,0.08)]">
-                <Image
-                  src="/showcase/frame-8.jpg"
-                  alt="Export MP4 and publish to YouTube and Instagram"
-                  width={800}
-                  height={600}
-                  className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
-                />
+            {/* Card 3: Torn poster frame (right) */}
+            <article className="group md:mt-14">
+              <div className="drop-shadow-[0_18px_35px_rgba(0,0,0,0.12)] transition duration-500 group-hover:-translate-y-1.5">
+                <div className="torn-card-c relative overflow-hidden bg-white p-2">
+                  <Image
+                    src="/showcase/frame-8.jpg"
+                    alt="Export MP4 and publish to YouTube and Instagram"
+                    width={800}
+                    height={600}
+                    className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="paper-crease pointer-events-none absolute inset-0"
+                  />
+                </div>
               </div>
-              <div className="mt-4 font-mono text-xs tracking-wider text-neutral-700 uppercase">
-                <p className="font-medium text-[#111111]">
+              <div className="mt-5 text-center font-mono text-[11px] tracking-widest text-neutral-700 uppercase">
+                <span className="inline-block rounded-full border border-neutral-400 px-3 py-0.5 text-[10px] font-semibold text-[#111111]">
+                  03 · YT + IG
+                </span>
+                <p className="mt-2.5 font-semibold text-[#111111]">
                   EXPORT &amp; PUBLISH
                 </p>
-                <p className="mt-2 text-right text-neutral-500">
-                  03 · YT + IG
-                </p>
               </div>
-              <p className="mt-3 text-xs leading-5 text-neutral-600">
+              <p className="mt-2 text-center text-xs leading-5 text-neutral-600">
                 Download .SRT files, burn styled captions into .MP4, and publish
                 to YouTube or Instagram.
               </p>
