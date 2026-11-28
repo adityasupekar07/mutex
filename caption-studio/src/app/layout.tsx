@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -18,7 +19,13 @@ export const metadata: Metadata = {
     "Upload videos, generate frame-synchronized AI subtitles, customize typography and placement, and export for YouTube and Instagram.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+  auth,
+}: {
+  children: ReactNode;
+  auth: ReactNode;
+}) {
   return (
     <html
       lang="en"
@@ -26,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col bg-white text-[#111111]">
         {children}
+        {auth}
       </body>
     </html>
   );
