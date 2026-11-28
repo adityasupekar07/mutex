@@ -455,9 +455,10 @@ export default function VideoUploader() {
           </div>
         </div>
       ) : (
-        <div className="relative left-1/2 w-[calc(100vw-2rem)] max-w-[1440px] -translate-x-1/2 overflow-hidden rounded-3xl border border-neutral-300/70 bg-transparent sm:w-[calc(100vw-4rem)]">
+        <div className="relative left-1/2 w-[calc(100vw-2rem)] max-w-[1440px] -translate-x-1/2 rounded-[28px] border border-neutral-900/15 bg-white/15 p-2.5 shadow-[0_20px_60px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md sm:w-[calc(100vw-4rem)] sm:p-3.5">
+          <div className="overflow-hidden rounded-2xl border border-white/65 bg-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] backdrop-blur-sm">
           {/* Top NLE Editor Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-300/60 bg-transparent px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-900/10 bg-white/20 px-4 py-3 sm:px-6">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
@@ -546,7 +547,7 @@ export default function VideoUploader() {
           )}
 
           {/* Main 2-Pane NLE Editor Split */}
-          <div className="grid divide-y divide-neutral-200/60 lg:grid-cols-[1.4fr_1fr] lg:divide-x lg:divide-y-0">
+          <div className="grid divide-y divide-neutral-900/10 lg:grid-cols-[1.4fr_1fr] lg:divide-x lg:divide-y-0">
             {/* Left Pane: Video Canvas + Visual Timeline Track */}
             <div className="flex flex-col justify-between bg-transparent p-4 sm:p-6">
               <div
@@ -630,15 +631,15 @@ export default function VideoUploader() {
             </div>
 
             {/* Right Pane: Tabbed Pro Inspector */}
-            <div className="flex flex-col bg-transparent">
-              <div className="grid grid-cols-2 border-b border-neutral-300/60">
+            <div className="flex flex-col bg-white/15">
+              <div className="grid grid-cols-2 border-b border-neutral-900/10">
                 <button
                   type="button"
                   onClick={() => setInspectorTab("cues")}
                   className={`py-3 font-mono text-xs font-semibold tracking-wider uppercase transition ${
                     inspectorTab === "cues"
-                      ? "border-b-2 border-neutral-800 bg-transparent text-[#111111]"
-                      : "bg-transparent text-neutral-600 hover:text-[#111111]"
+                      ? "border-b-2 border-neutral-800 bg-white/35 text-[#111111]"
+                      : "bg-transparent text-neutral-600 hover:bg-white/20 hover:text-[#111111]"
                   }`}
                 >
                   Cues ({segments.length})
@@ -648,8 +649,8 @@ export default function VideoUploader() {
                   onClick={() => setInspectorTab("style")}
                   className={`py-3 font-mono text-xs font-semibold tracking-wider uppercase transition ${
                     inspectorTab === "style"
-                      ? "border-b-2 border-neutral-800 bg-transparent text-[#111111]"
-                      : "bg-transparent text-neutral-600 hover:text-[#111111]"
+                      ? "border-b-2 border-neutral-800 bg-white/35 text-[#111111]"
+                      : "bg-transparent text-neutral-600 hover:bg-white/20 hover:text-[#111111]"
                   }`}
                 >
                   Style &amp; Fonts
@@ -660,7 +661,7 @@ export default function VideoUploader() {
                 {inspectorTab === "cues" ? (
                   <div className="space-y-4">
                     {transcriptText && (
-                      <div className="rounded-xl border border-neutral-300/70 bg-transparent p-3">
+                      <div className="rounded-xl border border-white/60 bg-white/25 p-3">
                         <p className="font-mono text-[10px] font-semibold tracking-wider text-neutral-500 uppercase">
                           Transcript
                         </p>
@@ -686,6 +687,7 @@ export default function VideoUploader() {
                 )}
               </div>
             </div>
+          </div>
           </div>
         </div>
       )}
