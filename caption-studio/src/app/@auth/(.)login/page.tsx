@@ -1,5 +1,5 @@
-import AuthForm from "@/components/AuthForm";
+import AuthRouteGate from "@/components/AuthRouteGate";
 
 export default function InterceptedLoginPage() {
-  return <AuthForm mode="login" isModal />;
+  return <AuthRouteGate mode="login" isModal />;
 }
