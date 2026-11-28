@@ -14,9 +14,12 @@ async function AuthenticatedUserBadge() {
   }
 
   return (
-    <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 sm:inline-block">
-      {user.name}
-    </span>
+    <Link
+      href="/account"
+      className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 transition hover:border-emerald-400 hover:bg-emerald-100 sm:inline-block"
+    >
+      {user.name} · {user.credits} credits
+    </Link>
   );
 }
 

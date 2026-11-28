@@ -1,0 +1,70 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import AccountDashboard from "@/components/AccountDashboard";
+import BlueprintBg from "@/components/BlueprintBg";
+import SignOutButton from "@/components/SignOutButton";
+
+async function AuthenticatedAccountBadge() {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
+  return (
+    <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 sm:inline-block">
+      {user.name} · {user.credits} credits
+    </span>
+  );
+}
+
+export default function AccountPage() {
+  return (
+    <main className="studio-grid relative min-h-screen overflow-x-hidden text-[#111111]">
+      <BlueprintBg />
+      <header className="fixed inset-x-0 top-0 z-50 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 backdrop-blur-md md:px-12">
+        <Link
+          href="/"
+          className="flex items-center gap-2 text-base font-bold tracking-tight text-[#111111]"
+        >
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#111111] font-mono text-xs font-bold text-white">
+            CS
+          </span>
+          <span>captionstudio</span>
+        </Link>
+
+        <div className="flex items-center gap-3">
+          <Link
+            href="/dashboard"
+            className="rounded-full border border-neutral-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111111] transition hover:border-[#111111]"
+          >
+            Back to Studio
+          </Link>
+          <Suspense
+            fallback={
+              <span className="hidden h-6 w-24 animate-pulse rounded-full bg-neutral-100 sm:inline-block" />
+            }
+          >
+            <AuthenticatedAccountBadge />
+          </Suspense>
+          <SignOutButton />
+        </div>
+      </header>
+
+      <section className="relative z-10 mx-auto max-w-6xl px-6 pb-16 pt-28 md:px-12">
+        <div className="inline-block rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-semibold text-neutral-600 shadow-2xs">
+          Account, History &amp; Plans
+        </div>
+
+        <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#111111] md:text-4xl">
+          Your profile, credits &amp; task history.
+        </h1>
+
+        <div className="mt-8">
+          <AccountDashboard />
+        </div>
+      </section>
+    </main>
+  );
+}

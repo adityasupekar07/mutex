@@ -9,8 +9,10 @@ import { verifyVideoUpload } from "@/lib/security/file-signature";
 import {
   loginSchema,
   projectIdSchema,
+  purchasePlanSchema,
   registerSchema,
   saveProjectSchema,
+  updateAccountSchema,
 } from "@/lib/validation/schemas";
 
 describe("Zod validation schemas", () => {
@@ -54,6 +56,23 @@ describe("Zod validation schemas", () => {
         style: { textColor: "red" },
       }).success
     ).toBe(false);
+  });
+
+  it("validates account update and plan purchase schemas", () => {
+    expect(updateAccountSchema.safeParse({ name: "  " }).success).toBe(false);
+    expect(updateAccountSchema.safeParse({ name: "Aditya" }).success).toBe(true);
+    expect(
+      purchasePlanSchema.safeParse({
+        planId: "free",
+        idempotencyKey: "12345678",
+      }).success
+    ).toBe(false);
+    expect(
+      purchasePlanSchema.safeParse({
+        planId: "pro",
+        idempotencyKey: "idem-key-12345678",
+      }).success
+    ).toBe(true);
   });
 });
 
