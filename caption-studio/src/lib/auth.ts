@@ -113,7 +113,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   const payload = verifyToken(token);
   if (!payload) return null;
 
-  const user = findUserById(payload.sub);
+  const user = await findUserById(payload.sub);
   if (!user) return null;
 
   return {

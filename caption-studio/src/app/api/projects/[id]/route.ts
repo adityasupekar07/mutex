@@ -6,17 +6,25 @@ export async function DELETE(
   _req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = await context.params;
+    const deleted = await deleteProject(id, user.id);
+
+    if (!deleted) {
+      return NextResponse.json({ error: "Project not found." }, { status: 404 });
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Delete project error:", error);
+    return NextResponse.json(
+      { error: "Unable to delete project." },
+      { status: 500 }
+    );
   }
-
-  const { id } = await context.params;
-  const deleted = deleteProject(id, user.id);
-
-  if (!deleted) {
-    return NextResponse.json({ error: "Project not found." }, { status: 404 });
-  }
-
-  return NextResponse.json({ ok: true });
 }

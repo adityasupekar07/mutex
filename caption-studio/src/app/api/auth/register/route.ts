@@ -1,6 +1,10 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { createUser, findUserByEmail } from "@/lib/db";
+import {
+  createUser,
+  DuplicateEmailError,
+  findUserByEmail,
+} from "@/lib/db";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -48,7 +52,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const existing = findUserByEmail(email);
+    const existing = await findUserByEmail(email);
     if (existing) {
       return NextResponse.json(
         { error: "An account with this email already exists." },
@@ -56,7 +60,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const user = createUser({
+    const user = await createUser({
       id: crypto.randomUUID(),
       name,
       email,
@@ -67,6 +71,12 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ user }, { status: 201 });
   } catch (error) {
+    if (error instanceof DuplicateEmailError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 409 }
+      );
+    }
     console.error("Register error:", error);
     return NextResponse.json(
       { error: "Unable to create account. Please try again." },

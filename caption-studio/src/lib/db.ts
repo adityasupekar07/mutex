@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { MongoServerError } from "mongodb";
+import { getProjectsCollection, getUsersCollection } from "@/lib/mongodb";
 import type { CaptionSegment, CaptionStyle } from "@/types/captions";
 
 export type DbUser = {
@@ -22,145 +21,109 @@ export type ProjectRecord = {
   updatedAt: string;
 };
 
-let dbInstance: DatabaseSync | null = null;
-
-function getDb(): DatabaseSync {
-  if (dbInstance) return dbInstance;
-
-  const dataDir = path.join(process.cwd(), "data");
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true });
+export class DuplicateEmailError extends Error {
+  constructor(message = "An account with this email already exists.") {
+    super(message);
+    this.name = "DuplicateEmailError";
   }
-
-  const dbPath = path.join(dataDir, "caption-studio.db");
-  const db = new DatabaseSync(dbPath);
-
-  db.exec(`
-    PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS users (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL UNIQUE,
-      password_hash TEXT NOT NULL,
-      created_at TEXT NOT NULL
-    );
-    CREATE TABLE IF NOT EXISTS projects (
-      id TEXT PRIMARY KEY,
-      user_id TEXT NOT NULL,
-      title TEXT NOT NULL,
-      segments_json TEXT NOT NULL,
-      style_json TEXT NOT NULL,
-      created_at TEXT NOT NULL,
-      updated_at TEXT NOT NULL,
-      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-    );
-  `);
-
-  dbInstance = db;
-  return db;
 }
 
-export function findUserByEmail(email: string): DbUser | null {
-  const db = getDb();
-  const row = db
-    .prepare("SELECT id, name, email, password_hash, created_at FROM users WHERE email = ?")
-    .get(email.toLowerCase().trim());
-
-  return (row as DbUser | undefined) ?? null;
+export async function findUserByEmail(email: string): Promise<DbUser | null> {
+  const users = await getUsersCollection();
+  const doc = await users.findOne(
+    { email: email.toLowerCase().trim() },
+    { projection: { _id: 0 } }
+  );
+  return doc ?? null;
 }
 
-export function findUserById(id: string): Omit<DbUser, "password_hash"> | null {
-  const db = getDb();
-  const row = db
-    .prepare("SELECT id, name, email, created_at FROM users WHERE id = ?")
-    .get(id);
-
-  return (row as Omit<DbUser, "password_hash"> | undefined) ?? null;
+export async function findUserById(
+  id: string
+): Promise<Omit<DbUser, "password_hash"> | null> {
+  const users = await getUsersCollection();
+  const doc = await users.findOne(
+    { id },
+    { projection: { _id: 0, password_hash: 0 } }
+  );
+  return doc ?? null;
 }
 
-export function createUser(input: {
+export async function createUser(input: {
   id: string;
   name: string;
   email: string;
   passwordHash: string;
-}): Omit<DbUser, "password_hash"> {
-  const db = getDb();
+}): Promise<Omit<DbUser, "password_hash">> {
+  const users = await getUsersCollection();
   const createdAt = new Date().toISOString();
   const normalizedEmail = input.email.toLowerCase().trim();
+  const cleanName = input.name.trim();
 
-  db.prepare(
-    "INSERT INTO users (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)"
-  ).run(input.id, input.name.trim(), normalizedEmail, input.passwordHash, createdAt);
+  try {
+    await users.insertOne({
+      id: input.id,
+      name: cleanName,
+      email: normalizedEmail,
+      password_hash: input.passwordHash,
+      created_at: createdAt,
+    });
+  } catch (error) {
+    if (error instanceof MongoServerError && error.code === 11000) {
+      throw new DuplicateEmailError();
+    }
+    throw error;
+  }
 
   return {
     id: input.id,
-    name: input.name.trim(),
+    name: cleanName,
     email: normalizedEmail,
     created_at: createdAt,
   };
 }
 
-export function listProjectsByUser(userId: string): ProjectRecord[] {
-  const db = getDb();
-  const rows = db
-    .prepare(
-      "SELECT id, user_id, title, segments_json, style_json, created_at, updated_at FROM projects WHERE user_id = ? ORDER BY updated_at DESC"
-    )
-    .all(userId);
-
-  return rows.map((row) => ({
-    id: String(row.id),
-    userId: String(row.user_id),
-    title: String(row.title),
-    segments: JSON.parse(String(row.segments_json)) as CaptionSegment[],
-    style: JSON.parse(String(row.style_json)) as CaptionStyle,
-    createdAt: String(row.created_at),
-    updatedAt: String(row.updated_at),
-  }));
+export async function listProjectsByUser(
+  userId: string
+): Promise<ProjectRecord[]> {
+  const projects = await getProjectsCollection();
+  return projects
+    .find({ userId }, { projection: { _id: 0 } })
+    .sort({ updatedAt: -1 })
+    .toArray();
 }
 
-export function saveProject(input: {
+export async function saveProject(input: {
   id?: string;
   userId: string;
   title: string;
   segments: CaptionSegment[];
   style: CaptionStyle;
-}): ProjectRecord {
-  const db = getDb();
+}): Promise<ProjectRecord> {
+  const projects = await getProjectsCollection();
   const now = new Date().toISOString();
   const cleanTitle = input.title.trim() || "Untitled Project";
-  const segmentsJson = JSON.stringify(input.segments);
-  const styleJson = JSON.stringify(input.style);
 
   if (input.id) {
-    const existing = db
-      .prepare("SELECT id, created_at FROM projects WHERE id = ? AND user_id = ?")
-      .get(input.id, input.userId);
+    const updated = await projects.findOneAndUpdate(
+      { id: input.id, userId: input.userId },
+      {
+        $set: {
+          title: cleanTitle,
+          segments: input.segments,
+          style: input.style,
+          updatedAt: now,
+        },
+      },
+      { returnDocument: "after", projection: { _id: 0 } }
+    );
 
-    if (existing) {
-      db.prepare(
-        "UPDATE projects SET title = ?, segments_json = ?, style_json = ?, updated_at = ? WHERE id = ? AND user_id = ?"
-      ).run(cleanTitle, segmentsJson, styleJson, now, input.id, input.userId);
-
-      return {
-        id: input.id,
-        userId: input.userId,
-        title: cleanTitle,
-        segments: input.segments,
-        style: input.style,
-        createdAt: String(existing.created_at),
-        updatedAt: now,
-      };
+    if (updated) {
+      return updated;
     }
   }
 
-  const newId = crypto.randomUUID();
-  db.prepare(
-    "INSERT INTO projects (id, user_id, title, segments_json, style_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
-  ).run(newId, input.userId, cleanTitle, segmentsJson, styleJson, now, now);
-
-  return {
-    id: newId,
+  const newDoc: ProjectRecord = {
+    id: crypto.randomUUID(),
     userId: input.userId,
     title: cleanTitle,
     segments: input.segments,
@@ -168,12 +131,16 @@ export function saveProject(input: {
     createdAt: now,
     updatedAt: now,
   };
+
+  await projects.insertOne(newDoc);
+  return newDoc;
 }
 
-export function deleteProject(id: string, userId: string): boolean {
-  const db = getDb();
-  const result = db
-    .prepare("DELETE FROM projects WHERE id = ? AND user_id = ?")
-    .run(id, userId);
-  return Number(result.changes) > 0;
+export async function deleteProject(
+  id: string,
+  userId: string
+): Promise<boolean> {
+  const projects = await getProjectsCollection();
+  const result = await projects.deleteOne({ id, userId });
+  return result.deletedCount > 0;
 }

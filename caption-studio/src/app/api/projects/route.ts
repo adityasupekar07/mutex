@@ -8,13 +8,21 @@ import {
 } from "@/types/captions";
 
 export async function GET() {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-  const projects = listProjectsByUser(user.id);
-  return NextResponse.json({ projects });
+    const projects = await listProjectsByUser(user.id);
+    return NextResponse.json({ projects });
+  } catch (error) {
+    console.error("List projects error:", error);
+    return NextResponse.json(
+      { error: "Unable to load projects." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: Request) {
@@ -38,7 +46,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const project = saveProject({
+    const project = await saveProject({
       id: body.id,
       userId: user.id,
       title: body.title?.trim() || "Untitled Project",
