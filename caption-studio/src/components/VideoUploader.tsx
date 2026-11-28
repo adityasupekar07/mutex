@@ -396,8 +396,10 @@ export default function VideoUploader() {
   return (
     <section className="w-full text-left">
       {!video ? (
-        <div
-          onDragOver={(event) => {
+        <div className="drop-shadow-[0_18px_40px_rgba(0,0,0,0.08)]">
+          <div className="torn-card-c bg-white/95 p-6 sm:p-8">
+            <div
+              onDragOver={(event) => {
             event.preventDefault();
             setDragging(true);
           }}
@@ -449,11 +451,13 @@ export default function VideoUploader() {
           >
             Choose video
           </button>
+            </div>
+          </div>
         </div>
       ) : (
-        <div className="cracked-border overflow-hidden rounded-2xl border border-neutral-200 bg-white">
+        <div className="relative left-1/2 w-[calc(100vw-2rem)] max-w-[1440px] -translate-x-1/2 overflow-hidden rounded-3xl border border-white/60 bg-white/35 shadow-[0_24px_80px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-xl sm:w-[calc(100vw-4rem)]">
           {/* Top NLE Editor Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 bg-neutral-50/80 px-4 py-3 sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/50 bg-white/45 px-4 py-3 backdrop-blur-md sm:px-6">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
@@ -542,9 +546,9 @@ export default function VideoUploader() {
           )}
 
           {/* Main 2-Pane NLE Editor Split */}
-          <div className="grid divide-y divide-neutral-200 lg:grid-cols-[1.4fr_1fr] lg:divide-x lg:divide-y-0">
+          <div className="grid divide-y divide-white/50 lg:grid-cols-[1.4fr_1fr] lg:divide-x lg:divide-y-0">
             {/* Left Pane: Video Canvas + Visual Timeline Track */}
-            <div className="flex flex-col justify-between bg-neutral-50/40 p-4 sm:p-5">
+            <div className="flex flex-col justify-between bg-white/20 p-4 backdrop-blur-xs sm:p-6">
               <div
                 ref={playerContainerRef}
                 className={`relative overflow-hidden border border-neutral-800 bg-neutral-950 shadow-inner ${

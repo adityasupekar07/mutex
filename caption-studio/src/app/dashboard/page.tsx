@@ -65,10 +65,8 @@ export default function DashboardPage() {
           export — all in one place.
         </p>
 
-        <div className="mt-10 drop-shadow-[0_18px_40px_rgba(0,0,0,0.08)]">
-          <div className="torn-card-c bg-white/95 p-6 sm:p-8">
-            <VideoUploader />
-          </div>
+        <div className="mt-10">
+          <VideoUploader />
         </div>
 
         <h2 className="mt-14 text-sm font-semibold tracking-wider text-neutral-500 uppercase">
