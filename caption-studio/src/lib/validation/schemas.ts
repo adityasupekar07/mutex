@@ -7,9 +7,14 @@ export const loginSchema = z
   })
   .strict();
 
+const sanitizedName = z
+  .string()
+  .transform((v) => v.replace(/[\r\n\x00-\x1F\x7F]/g, " ").trim())
+  .pipe(z.string().min(1, "Please enter your name.").max(100));
+
 export const registerSchema = z
   .object({
-    name: z.string().trim().min(1, "Please enter your name.").max(100),
+    name: sanitizedName,
     email: z.string().trim().email("Please enter a valid email address.").max(254),
     password: z
       .string()
@@ -104,7 +109,7 @@ export const instagramPublishSchema = z
 
 export const updateAccountSchema = z
   .object({
-    name: z.string().trim().min(1, "Name is required.").max(100),
+    name: sanitizedName,
   })
   .strict();
 

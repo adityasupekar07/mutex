@@ -39,6 +39,14 @@ function getTrustedOrigins(req: Request): Set<string> {
  * Returns a 403 NextResponse if the request originates from an untrusted origin.
  */
 export function verifyTrustedOrigin(req: Request): NextResponse | null {
+  const fetchSite = req.headers.get("sec-fetch-site");
+  if (fetchSite === "cross-site") {
+    return NextResponse.json(
+      { error: "Cross-origin request forbidden." },
+      { status: 403 }
+    );
+  }
+
   const originHeader = req.headers.get("origin");
   const refererHeader = req.headers.get("referer");
   const trusted = getTrustedOrigins(req);

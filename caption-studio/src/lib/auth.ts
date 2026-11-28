@@ -122,6 +122,10 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     return null;
   }
 
+  if (user.emailVerified === false) {
+    return null;
+  }
+
   return {
     id: user.id,
     name: user.name,

@@ -30,6 +30,7 @@ function hexToAssColor(hex: string, opacity = 1): string {
 
 function escapeAssText(text: string): string {
   return text
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
     .replace(/\r?\n/g, "\\N")
     .replace(/\{/g, "\\{")
     .replace(/\}/g, "\\}");
