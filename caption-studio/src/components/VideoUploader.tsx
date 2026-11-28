@@ -465,18 +465,43 @@ export default function VideoUploader() {
           <div className="space-y-6">
           {/* Top NLE Editor Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-2">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
-                <p className="truncate text-sm font-semibold text-[#111111]">
-                  {video.file.name}
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={removeVideo}
+                disabled={isTranscribing || isExporting}
+                aria-label="Back to studio upload"
+                title="Back to studio upload"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-300 bg-white/80 text-[#111111] shadow-2xs transition hover:border-[#111111] disabled:opacity-40"
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  aria-hidden="true"
+                  className="h-4 w-4"
+                >
+                  <path
+                    d="M12.5 5L7.5 10L12.5 15"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+                  <p className="truncate text-sm font-semibold text-[#111111]">
+                    {video.file.name}
+                  </p>
+                </div>
+                <p className="mt-0.5 font-mono text-[11px] text-neutral-500">
+                  {formatSize(video.file.size)} · {formatDuration(duration)} ·
+                  Lossless source
+                  {language ? ` · ${language.toUpperCase()}` : ""}
                 </p>
               </div>
-              <p className="mt-0.5 font-mono text-[11px] text-neutral-500">
-                {formatSize(video.file.size)} · {formatDuration(duration)} ·
-                Lossless source
-                {language ? ` · ${language.toUpperCase()}` : ""}
-              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
