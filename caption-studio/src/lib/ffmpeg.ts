@@ -371,8 +371,10 @@ def main():
 
     for idx, seg in enumerate(valid_segs):
         text = (seg.get("text") or "").strip()
-        if bool(style.get("uppercase", False)):
-            text = text.upper()
+        is_upper = bool(style.get("uppercase", False))
+        words = text.split()
+        if not words:
+            continue
         start = max(cursor, float(seg.get("start", 0)))
         end = float(seg.get("end", 0))
         if end - start < 0.04:
@@ -382,58 +384,73 @@ def main():
             concat_lines.append("file 'blank.png'")
             concat_lines.append(f"duration {start - cursor:.3f}")
 
-        single_line = " ".join(text.split())
-        if not single_line:
-            continue
+        word_styles = seg.get("wordStyles") or {}
+        seg_h = float(seg.get("horizontalOffset", h_offset))
+        seg_v = float(seg.get("verticalOffset", v_offset))
+        base_family = style.get("fontFamily", "sans")
+        space_w = max(6, int(round(font_size * 0.28)))
 
-        cue_font = font
-        cue_stroke_w = stroke_w
+        def measure_words(cur_size):
+            total_w = 0
+            max_h = 0
+            items = []
+            for w_idx, raw_w in enumerate(words):
+                ws = word_styles.get(str(w_idx)) or {}
+                w_text = raw_w.upper() if is_upper else raw_w
+                w_bold = bool(ws.get("bold")) or bold
+                w_fam = ws.get("fontFamily") or base_family
+                w_font = load_font(w_fam, w_bold, cur_size)
+                w_stroke = max(1, int(round(cur_size * 0.08))) if (outline and not ws.get("highlightColor")) else 0
+                bb = dummy_draw.textbbox((0, 0), w_text, font=w_font, stroke_width=w_stroke)
+                ww = bb[2] - bb[0]
+                wh = bb[3] - bb[1]
+                hl_pad_x = max(5, int(round(cur_size * 0.2))) if ws.get("highlightColor") else 0
+                items.append((w_text, ws, w_font, w_stroke, ww, wh, bb[0], bb[1], hl_pad_x))
+                total_w += ww + hl_pad_x * 2 + (space_w if w_idx > 0 else 0)
+                max_h = max(max_h, wh)
+            return items, total_w, max_h
+
+        cur_size = font_size
+        word_items, lw, lh = measure_words(cur_size)
         max_single_w = max(120, int(width * 0.90))
-        bbox = dummy_draw.textbbox((0, 0), single_line, font=cue_font, stroke_width=cue_stroke_w)
-        if (bbox[2] - bbox[0]) > max_single_w and (bbox[2] - bbox[0]) > 0:
-            shrink = max_single_w / float(bbox[2] - bbox[0])
-            fitted_size = max(12, int(font_size * shrink))
-            cue_font = load_font(style.get("fontFamily", "sans"), bold, fitted_size)
-            cue_stroke_w = max(1, int(round(fitted_size * 0.08))) if outline else 0
-            bbox = dummy_draw.textbbox((0, 0), single_line, font=cue_font, stroke_width=cue_stroke_w)
+        if lw > max_single_w and lw > 0:
+            cur_size = max(12, int(font_size * (max_single_w / float(lw))))
+            word_items, lw, lh = measure_words(cur_size)
 
-        lw = bbox[2] - bbox[0]
-        lh = bbox[3] - bbox[1]
-        line_metrics = [(single_line, lw, lh, bbox[0], bbox[1])]
-        max_w = lw
-        total_h = lh
-
-        box_w = min(width, max_w + pad_x * 2)
-        box_h = min(height, total_h + pad_y * 2)
+        box_w = min(width, lw + pad_x * 2)
+        box_h = min(height, lh + pad_y * 2)
         frame = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         draw = ImageDraw.Draw(frame)
 
-        cx = int(round((h_offset / 100.0) * width))
-        cy = int(round((v_offset / 100.0) * height))
+        cx = int(round((seg_h / 100.0) * width))
+        cy = int(round((seg_v / 100.0) * height))
         x = max(0, min(width - box_w, cx - box_w // 2))
         y = max(0, min(height - box_h, cy - box_h // 2))
 
         if bg_opacity > 0.02:
-            radius = min(16, int(round(font_size * 0.35)))
+            radius = min(16, int(round(cur_size * 0.35)))
             draw.rounded_rectangle([(x, y), (x + box_w - 1, y + box_h - 1)], radius=radius, fill=bg_rgba)
 
+        cur_x = x + pad_x
         cur_y = y + pad_y
-        for line, lw, lh, bx0, by0 in line_metrics:
-            if align == "left":
-                lx = x + pad_x - bx0
-            elif align == "right":
-                lx = x + box_w - pad_x - lw - bx0
-            else:
-                lx = x + (box_w - lw) // 2 - bx0
+        for w_idx, (w_text, ws, w_font, w_stroke, ww, wh, bx0, by0, hl_pad_x) in enumerate(word_items):
+            if ws.get("highlightColor"):
+                hl_rgba = hex_to_rgba(ws["highlightColor"], 1.0)
+                draw.rounded_rectangle(
+                    [(cur_x, cur_y - 2), (cur_x + ww + hl_pad_x * 2, cur_y + lh + 2)],
+                    radius=6,
+                    fill=hl_rgba,
+                )
+            w_rgba = hex_to_rgba(ws["textColor"], 1.0) if ws.get("textColor") else text_rgba
             draw.text(
-                (lx, cur_y - by0),
-                line,
-                font=cue_font,
-                fill=text_rgba,
-                stroke_width=cue_stroke_w,
-                stroke_fill=stroke_rgba if outline else None,
+                (cur_x + hl_pad_x - bx0, cur_y - by0),
+                w_text,
+                font=w_font,
+                fill=w_rgba,
+                stroke_width=w_stroke,
+                stroke_fill=stroke_rgba if (outline and not ws.get("highlightColor")) else None,
             )
-            cur_y += lh + line_gap
+            cur_x += ww + hl_pad_x * 2 + space_w
 
         out_name = f"cap_{idx}.png"
         frame.save(os.path.join(out_dir, out_name), "PNG")
@@ -513,9 +530,23 @@ export async function burnSubtitlesIntoVideo(
   }
 
   const workDir = path.dirname(outputPath);
-  const { width, height } = await probeVideoDimensions(videoPath);
+  const probed = await probeVideoDimensions(videoPath);
   const segments = options?.segments ?? [];
   const style = options?.style;
+
+  const frameDims: Record<string, VideoStreamInfo> = {
+    "9:16": { width: 1080, height: 1920 },
+    "16:9": { width: 1920, height: 1080 },
+    "1:1": { width: 1080, height: 1080 },
+    "4:5": { width: 1080, height: 1350 },
+  };
+  const ratio = style?.frameRatio ?? "original";
+  const targetDims = frameDims[ratio] ?? probed;
+  const { width, height } = targetDims;
+  const baseFilter =
+    ratio !== "original" && frameDims[ratio]
+      ? `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height}`
+      : "scale=trunc(iw/2)*2:trunc(ih/2)*2";
 
   let overlays: RenderedOverlay[] = [];
   if (segments.length > 0 && style) {
@@ -586,7 +617,7 @@ export async function burnSubtitlesIntoVideo(
       "-i",
       concatPath,
       "-filter_complex",
-      `[0:v]scale=trunc(iw/2)*2:trunc(ih/2)*2[base];[base][1:v]overlay=0:0:eof_action=pass[vout]`,
+      `[0:v]${baseFilter}[base];[base][1:v]overlay=0:0:eof_action=pass[vout]`,
       "-map",
       "[vout]",
       "-map",

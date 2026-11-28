@@ -13,6 +13,7 @@ import {
   type CaptionSegment,
   type CaptionStyle,
   type TranscriptionResponse,
+  type VideoFrameRatio,
 } from "@/types/captions";
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
@@ -33,6 +34,7 @@ export default function VideoUploader() {
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [perFramePosition, setPerFramePosition] = useState(false);
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
 
@@ -245,11 +247,27 @@ export default function VideoUploader() {
 
   function handleUpdateSegment(
     id: number,
-    patch: Partial<Pick<CaptionSegment, "text" | "start" | "end">>
+    patch: Partial<
+      Pick<
+        CaptionSegment,
+        "text" | "start" | "end" | "wordStyles" | "horizontalOffset" | "verticalOffset"
+      >
+    >
   ) {
     setSegments((prev) =>
       prev.map((seg) => (seg.id === id ? { ...seg, ...patch } : seg))
     );
+  }
+
+  function stepFrame(deltaSeconds: number) {
+    if (!videoRef.current) return;
+    const maxT = duration ?? videoRef.current.duration ?? 0;
+    const next = Math.max(
+      0,
+      Math.min(maxT > 0 ? maxT : 9999, videoRef.current.currentTime + deltaSeconds)
+    );
+    videoRef.current.currentTime = next;
+    setCurrentTime(next);
   }
 
   function handleAddSegment() {
@@ -619,7 +637,18 @@ export default function VideoUploader() {
                   className={
                     isFullscreen
                       ? "h-full w-full bg-neutral-950 object-contain"
-                      : "max-h-[460px] w-full bg-neutral-950"
+                      : captionStyle.frameRatio &&
+                          captionStyle.frameRatio !== "original"
+                        ? `mx-auto max-h-[460px] w-full bg-neutral-950 object-cover ${
+                            captionStyle.frameRatio === "9:16"
+                              ? "aspect-[9/16] max-w-[270px]"
+                              : captionStyle.frameRatio === "16:9"
+                                ? "aspect-video"
+                                : captionStyle.frameRatio === "1:1"
+                                  ? "aspect-square max-w-[420px]"
+                                  : "aspect-[4/5] max-w-[340px]"
+                          }`
+                        : "max-h-[460px] w-full bg-neutral-950"
                   }
                 >
                   Your browser does not support video playback.
@@ -639,7 +668,14 @@ export default function VideoUploader() {
                     segment={activeSegment}
                     style={captionStyle}
                     videoRef={videoRef}
-                    onPositionChange={({ horizontalOffset, verticalOffset }) =>
+                    onPositionChange={({ horizontalOffset, verticalOffset }) => {
+                      if (perFramePosition && activeSegment) {
+                        handleUpdateSegment(activeSegment.id, {
+                          horizontalOffset,
+                          verticalOffset,
+                        });
+                        return;
+                      }
                       setCaptionStyle((prev) => ({
                         ...prev,
                         horizontalOffset,
@@ -650,10 +686,75 @@ export default function VideoUploader() {
                             : verticalOffset > 70
                               ? "bottom"
                               : "center",
-                      }))
-                    }
+                      }));
+                    }}
                   />
                 )}
+              </div>
+
+              {/* Frame Aspect Ratio & Frame-by-Frame Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-300/70 px-3 py-2 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-mono text-[10px] font-semibold text-neutral-500 uppercase">
+                    Frame:
+                  </span>
+                  {(
+                    [
+                      { value: "original", label: "Original" },
+                      { value: "9:16", label: "9:16" },
+                      { value: "16:9", label: "16:9" },
+                      { value: "1:1", label: "1:1" },
+                      { value: "4:5", label: "4:5" },
+                    ] as Array<{ value: VideoFrameRatio; label: string }>
+                  ).map((ratio) => (
+                    <button
+                      key={ratio.value}
+                      type="button"
+                      onClick={() =>
+                        setCaptionStyle((prev) => ({
+                          ...prev,
+                          frameRatio: ratio.value,
+                        }))
+                      }
+                      className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold transition ${
+                        (captionStyle.frameRatio ?? "original") === ratio.value
+                          ? "border-neutral-800 bg-neutral-800 text-white"
+                          : "border-neutral-300/80 text-neutral-700 hover:border-neutral-500"
+                      }`}
+                    >
+                      {ratio.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => stepFrame(-1 / 30)}
+                    className="rounded border border-neutral-300 px-2 py-0.5 font-mono text-[10px] font-semibold text-neutral-700 hover:border-neutral-800"
+                  >
+                    −1f
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepFrame(1 / 30)}
+                    className="rounded border border-neutral-300 px-2 py-0.5 font-mono text-[10px] font-semibold text-neutral-700 hover:border-neutral-800"
+                  >
+                    +1f
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPerFramePosition((p) => !p)}
+                    className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold transition ${
+                      perFramePosition
+                        ? "border-sky-500 bg-sky-500 text-white"
+                        : "border-neutral-300 text-neutral-700 hover:border-neutral-800"
+                    }`}
+                    title="Drag caption to set position only for the active cue frame"
+                  >
+                    {perFramePosition ? "This Frame Pos" : "Global Pos"}
+                  </button>
+                </div>
               </div>
 
               <EditorTimeline

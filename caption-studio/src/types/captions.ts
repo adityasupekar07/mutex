@@ -1,10 +1,3 @@
-export type CaptionSegment = {
-  id: number;
-  start: number; // seconds
-  end: number; // seconds
-  text: string;
-};
-
 export type CaptionFontFamily =
   | "sans"
   | "serif"
@@ -21,6 +14,26 @@ export type CaptionFontFamily =
   | "jetbrains"
   | "bangers";
 
+export type CaptionWordStyle = {
+  bold?: boolean;
+  italic?: boolean;
+  highlightColor?: string;
+  textColor?: string;
+  fontFamily?: CaptionFontFamily;
+};
+
+export type CaptionSegment = {
+  id: number;
+  start: number; // seconds
+  end: number; // seconds
+  text: string;
+  wordStyles?: Record<string, CaptionWordStyle>;
+  horizontalOffset?: number;
+  verticalOffset?: number;
+};
+
+export type VideoFrameRatio = "original" | "9:16" | "16:9" | "1:1" | "4:5";
+
 export type CaptionStyle = {
   fontFamily: CaptionFontFamily;
   fontSize: number;
@@ -35,6 +48,7 @@ export type CaptionStyle = {
   position: "top" | "center" | "bottom";
   verticalOffset: number; // % from top (5 to 90)
   horizontalOffset?: number; // % from left (8 to 92)
+  frameRatio?: VideoFrameRatio;
   outline: boolean;
 };
 
@@ -52,6 +66,7 @@ export const DEFAULT_CAPTION_STYLE: CaptionStyle = {
   position: "bottom",
   verticalOffset: 84,
   horizontalOffset: 50,
+  frameRatio: "original",
   outline: true,
 };
 

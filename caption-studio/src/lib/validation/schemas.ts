@@ -18,30 +18,43 @@ export const registerSchema = z
   })
   .strict();
 
+const fontFamilyEnum = z.enum([
+  "sans",
+  "serif",
+  "mono",
+  "display",
+  "modern",
+  "hand",
+  "anton",
+  "oswald",
+  "montserrat",
+  "poppins",
+  "cinzel",
+  "lora",
+  "jetbrains",
+  "bangers",
+]);
+
+export const captionWordStyleSchema = z.object({
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  highlightColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  textColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  fontFamily: fontFamilyEnum.optional(),
+});
+
 export const captionSegmentSchema = z.object({
   id: z.union([z.number().finite(), z.string()]).transform((v) => Number(v) || 0),
   start: z.number().min(0).finite(),
   end: z.number().min(0).finite(),
   text: z.string().max(1000),
+  wordStyles: z.record(z.string(), captionWordStyleSchema).optional(),
+  horizontalOffset: z.number().min(0).max(100).finite().optional(),
+  verticalOffset: z.number().min(0).max(100).finite().optional(),
 });
 
 export const captionStyleSchema = z.object({
-  fontFamily: z.enum([
-    "sans",
-    "serif",
-    "mono",
-    "display",
-    "modern",
-    "hand",
-    "anton",
-    "oswald",
-    "montserrat",
-    "poppins",
-    "cinzel",
-    "lora",
-    "jetbrains",
-    "bangers",
-  ]),
+  fontFamily: fontFamilyEnum,
   fontSize: z.number().min(10).max(120).finite(),
   fontWeight: z.enum(["normal", "bold", "extrabold"]),
   italic: z.boolean(),
@@ -54,6 +67,7 @@ export const captionStyleSchema = z.object({
   position: z.enum(["top", "center", "bottom"]),
   verticalOffset: z.number().min(0).max(100).finite(),
   horizontalOffset: z.number().min(0).max(100).finite().optional(),
+  frameRatio: z.enum(["original", "9:16", "16:9", "1:1", "4:5"]).optional(),
   outline: z.boolean(),
 });
 

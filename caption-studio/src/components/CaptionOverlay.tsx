@@ -130,10 +130,11 @@ export default function CaptionOverlay({
         : "font-normal";
 
   const topPercent =
-    style.position === "center" && style.verticalOffset === 84
+    segment.verticalOffset ??
+    (style.position === "center" && style.verticalOffset === 84
       ? 50
-      : style.verticalOffset;
-  const leftPercent = style.horizontalOffset ?? 50;
+      : style.verticalOffset);
+  const leftPercent = segment.horizontalOffset ?? style.horizontalOffset ?? 50;
 
   const updateFromPointer = (clientX: number, clientY: number) => {
     if (!onPositionChange || !containerRef.current) return;
@@ -229,7 +230,40 @@ export default function CaptionOverlay({
             style.italic ? "italic" : ""
           } ${style.uppercase ? "uppercase" : ""}`}
         >
-          {segment.text}
+          {segment.text
+            .trim()
+            .split(/\s+/)
+            .map((word, wIdx, arr) => {
+              const wStyle = segment.wordStyles?.[String(wIdx)];
+              const wFontClass = wStyle?.fontFamily
+                ? FONT_CLASS_MAP[wStyle.fontFamily]
+                : "";
+              const displayWord = style.uppercase ? word.toUpperCase() : word;
+
+              return (
+                <span key={`${segment.id}-ov-${wIdx}`}>
+                  <span
+                    style={{
+                      ...(wStyle?.textColor ? { color: wStyle.textColor } : {}),
+                      ...(wStyle?.highlightColor
+                        ? {
+                            backgroundColor: wStyle.highlightColor,
+                            padding: "1px 6px",
+                            borderRadius: "6px",
+                            textShadow: "none",
+                          }
+                        : {}),
+                    }}
+                    className={`${wFontClass} ${wStyle?.bold ? "font-extrabold" : ""} ${
+                      wStyle?.italic ? "italic" : ""
+                    }`}
+                  >
+                    {displayWord}
+                  </span>
+                  {wIdx < arr.length - 1 ? " " : ""}
+                </span>
+              );
+            })}
         </p>
       </div>
       </div>
