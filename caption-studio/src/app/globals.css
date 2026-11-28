@@ -276,5 +276,5 @@ body {
 }
 
 .animate-marquee {
-  animation: marquee-scroll 28s linear infinite;
+  animation: marquee-scroll 56s linear infinite;
 }
