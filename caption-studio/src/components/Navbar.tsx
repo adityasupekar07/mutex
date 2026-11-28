@@ -39,6 +39,19 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2.5">
           <Link
+            href="/account"
+            title="Account & Profile"
+            aria-label="Account & Profile"
+            className="inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-neutral-300 bg-white shadow-2xs transition hover:border-[#111111]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/profile-logo.jpg"
+              alt="Profile"
+              className="h-full w-full object-cover"
+            />
+          </Link>
+          <Link
             href="/login"
             className="rounded-full border border-neutral-200 px-3.5 py-2 text-xs font-medium text-neutral-700 transition hover:border-[#111111] md:hidden"
           >

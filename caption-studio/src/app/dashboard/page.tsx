@@ -16,9 +16,17 @@ async function AuthenticatedUserBadge() {
   return (
     <Link
       href="/account"
-      className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 transition hover:border-emerald-400 hover:bg-emerald-100 sm:inline-block"
+      className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 py-1 pl-1 pr-3 text-xs font-medium text-emerald-700 transition hover:border-emerald-400 hover:bg-emerald-100 sm:inline-flex"
     >
-      {user.name} · {user.credits} credits
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={user.avatarUrl || "/profile-logo.jpg"}
+        alt={user.name}
+        className="h-6 w-6 rounded-full border border-emerald-200 bg-white object-cover"
+      />
+      <span>
+        {user.name} · {user.credits} credits
+      </span>
     </Link>
   );
 }

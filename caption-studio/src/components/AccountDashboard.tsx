@@ -170,18 +170,12 @@ export default function AccountDashboard() {
       {/* Transparent Profile Card */}
       <section className="mx-auto max-w-2xl rounded-3xl border border-neutral-300/75 bg-transparent p-7 sm:p-9">
         <div className="flex flex-col items-center text-center">
-          {user.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={user.avatarUrl}
-              alt={user.name}
-              className="h-24 w-24 rounded-full border-4 border-white/70 object-cover shadow-md"
-            />
-          ) : (
-            <span className="inline-flex h-24 w-24 items-center justify-center rounded-full border-4 border-white/70 bg-neutral-800 font-mono text-2xl font-bold text-white shadow-md">
-              {user.name.slice(0, 2).toUpperCase()}
-            </span>
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={user.avatarUrl || "/profile-logo.jpg"}
+            alt={user.name}
+            className="h-24 w-24 rounded-full border-4 border-white/80 bg-white object-cover shadow-md"
+          />
 
           <h2 className="mt-4 text-2xl font-bold tracking-tight text-[#111111]">
             {user.name}
