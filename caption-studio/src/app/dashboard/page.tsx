@@ -7,12 +7,20 @@ import HowItWorksCarousel from "@/components/HowItWorksCarousel";
 import SignOutButton from "@/components/SignOutButton";
 import VideoUploader from "@/components/VideoUploader";
 
-async function AuthenticatedWorkspace() {
+async function AuthenticatedUserBadge() {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
   }
 
+  return (
+    <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 sm:inline-block">
+      {user.name}
+    </span>
+  );
+}
+
+export default function DashboardPage() {
   return (
     <main className="studio-grid relative min-h-screen overflow-x-hidden text-[#111111]">
       <BlueprintBg />
@@ -28,9 +36,13 @@ async function AuthenticatedWorkspace() {
         </Link>
 
         <div className="flex items-center gap-3">
-          <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 sm:inline-block">
-            {user.name}
-          </span>
+          <Suspense
+            fallback={
+              <span className="hidden h-6 w-24 animate-pulse rounded-full bg-neutral-100 sm:inline-block" />
+            }
+          >
+            <AuthenticatedUserBadge />
+          </Suspense>
           <SignOutButton />
         </div>
       </header>
@@ -66,19 +78,5 @@ async function AuthenticatedWorkspace() {
         <HowItWorksCarousel />
       </section>
     </main>
-  );
-}
-
-export default function DashboardPage() {
-  return (
-    <Suspense
-      fallback={
-        <main className="studio-grid flex min-h-screen items-center justify-center bg-white text-sm text-neutral-500">
-          Loading studio...
-        </main>
-      }
-    >
-      <AuthenticatedWorkspace />
-    </Suspense>
   );
 }

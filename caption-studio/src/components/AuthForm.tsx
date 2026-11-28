@@ -79,7 +79,6 @@ export default function AuthForm({ mode, isModal = false }: AuthFormProps) {
       }
 
       router.push("/dashboard");
-      router.refresh();
     } catch {
       setError("Network error. Please try again.");
     } finally {
