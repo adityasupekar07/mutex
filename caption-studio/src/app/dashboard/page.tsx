@@ -14,7 +14,7 @@ async function AuthenticatedWorkspace() {
   }
 
   return (
-    <main className="studio-grid relative min-h-screen text-[#111111]">
+    <main className="studio-grid relative min-h-screen overflow-x-hidden text-[#111111]">
       <BlueprintBg />
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-neutral-200 bg-white/90 px-6 py-4 backdrop-blur-md md:px-12">
         <Link
