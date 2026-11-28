@@ -8,6 +8,12 @@ import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { getCurrentUser } from "@/lib/auth";
 import {
+  deductUserCredits,
+  recordUserTask,
+  refundUserCredits,
+} from "@/lib/db";
+import { TASK_COSTS } from "@/lib/plans";
+import {
   chunkSegmentsToShortCues,
   wordsToShortCues,
   type WhisperWord,
@@ -170,7 +176,20 @@ export async function POST(req: Request) {
     }
     const ext = sig.ext;
 
-    const result: TranscriptionResponse = await withTempDir(async (tempDir) => {
+    const creditCost = TASK_COSTS.transcribe;
+    const creditRes = await deductUserCredits(user.id, creditCost);
+    if (!creditRes.ok) {
+      return NextResponse.json(
+        {
+          error: `Not enough credits (need ${creditCost}, have ${creditRes.credits}). Upgrade your plan in Account.`,
+        },
+        { status: 402 }
+      );
+    }
+
+    let result: TranscriptionResponse;
+    try {
+      result = await withTempDir(async (tempDir) => {
       const inputPath = path.join(tempDir, `input${ext}`);
       const audioPath = path.join(tempDir, "audio.mp3");
 
@@ -253,8 +272,34 @@ export async function POST(req: Request) {
         segments,
       };
     });
+    } catch (innerErr) {
+      await refundUserCredits(user.id, creditCost).catch(() => {});
+      await recordUserTask({
+        userId: user.id,
+        type: "transcribe",
+        title: `Transcribe: ${uploaded.name}`,
+        videoName: uploaded.name,
+        creditsUsed: 0,
+        status: "failed",
+      }).catch(() => {});
+      throw innerErr;
+    }
 
-    return NextResponse.json(result);
+    await recordUserTask({
+      userId: user.id,
+      type: "transcribe",
+      title: `Transcribed ${uploaded.name}`,
+      videoName: uploaded.name,
+      durationSeconds: result.duration,
+      segmentsCount: result.segments.length,
+      creditsUsed: creditCost,
+      status: "completed",
+    }).catch(() => {});
+
+    return NextResponse.json({
+      ...result,
+      creditsRemaining: creditRes.credits,
+    });
   } catch (error) {
     if (error instanceof NoAudioStreamError) {
       return NextResponse.json({ error: error.message }, { status: 400 });

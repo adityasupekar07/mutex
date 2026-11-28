@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
-import { listProjectsByUser, saveProject } from "@/lib/db";
+import {
+  listProjectsByUser,
+  recordUserTask,
+  saveProject,
+} from "@/lib/db";
 import { toErrorResponse } from "@/lib/errors/http";
 import { runWithRequestContext } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -58,6 +62,15 @@ export async function POST(req: Request) {
         segments: parsed.data.segments,
         style: { ...DEFAULT_CAPTION_STYLE, ...(parsed.data.style ?? {}) },
       });
+
+      await recordUserTask({
+        userId: user.id,
+        type: "project_save",
+        title: `Saved project: ${project.title}`,
+        segmentsCount: project.segments.length,
+        creditsUsed: 0,
+        status: "completed",
+      }).catch(() => {});
 
       return NextResponse.json({ project }, { status: 201 });
     } catch (error) {

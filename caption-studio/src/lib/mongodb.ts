@@ -30,6 +30,33 @@ export type MongoProjectDoc = {
   updatedAt: string;
 };
 
+export type TaskType = "transcribe" | "export" | "project_save";
+export type TaskStatus = "completed" | "failed";
+
+export type MongoTaskDoc = {
+  id: string;
+  userId: string;
+  type: TaskType;
+  title: string;
+  videoName?: string;
+  durationSeconds?: number;
+  segmentsCount?: number;
+  creditsUsed: number;
+  status: TaskStatus;
+  createdAt: string;
+};
+
+export type MongoOrderDoc = {
+  id: string;
+  userId: string;
+  planId: UserPlan;
+  amountCents: number;
+  creditsAdded: number;
+  idempotencyKey: string;
+  status: "completed";
+  createdAt: string;
+};
+
 declare global {
   var __captionStudioMongoClientPromise: Promise<MongoClient> | undefined;
   var __captionStudioMongoIndexesPromise: Promise<void> | undefined;
@@ -66,6 +93,12 @@ async function ensureIndexes(db: Db): Promise<void> {
         .collection("projects")
         .createIndex({ id: 1, userId: 1 }, { unique: true }),
       db.collection("projects").createIndex({ userId: 1, updatedAt: -1 }),
+      db.collection("tasks").createIndex({ id: 1, userId: 1 }, { unique: true }),
+      db.collection("tasks").createIndex({ userId: 1, createdAt: -1 }),
+      db
+        .collection("orders")
+        .createIndex({ userId: 1, idempotencyKey: 1 }, { unique: true }),
+      db.collection("orders").createIndex({ userId: 1, createdAt: -1 }),
     ]).then(() => undefined);
   }
   return globalThis.__captionStudioMongoIndexesPromise;
@@ -91,4 +124,16 @@ export async function getProjectsCollection(): Promise<
 > {
   const db = await getMongoDb();
   return db.collection<MongoProjectDoc>("projects");
+}
+
+export async function getTasksCollection(): Promise<Collection<MongoTaskDoc>> {
+  const db = await getMongoDb();
+  return db.collection<MongoTaskDoc>("tasks");
+}
+
+export async function getOrdersCollection(): Promise<
+  Collection<MongoOrderDoc>
+> {
+  const db = await getMongoDb();
+  return db.collection<MongoOrderDoc>("orders");
 }

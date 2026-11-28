@@ -7,9 +7,15 @@ import type { ReadableStream as WebReadableStream } from "node:stream/web";
 import { NextResponse } from "next/server";
 import { segmentsToAss } from "@/lib/ass";
 import { getCurrentUser } from "@/lib/auth";
+import {
+  deductUserCredits,
+  recordUserTask,
+  refundUserCredits,
+} from "@/lib/db";
 import { toErrorResponse } from "@/lib/errors/http";
 import { burnSubtitlesIntoVideo, withTempDir } from "@/lib/ffmpeg";
 import { runWithRequestContext } from "@/lib/logger";
+import { TASK_COSTS } from "@/lib/plans";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyVideoUpload } from "@/lib/security/file-signature";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
@@ -109,31 +115,67 @@ export async function POST(req: Request) {
     }
 
     const assContent = segmentsToAss(segments, style);
-
-    const outputBytes = await withTempDir(async (tempDir) => {
-      const inputPath = path.join(tempDir, `input${ext}`);
-      const assPath = path.join(tempDir, "captions.ass");
-      const outputPath = path.join(tempDir, "output.mp4");
-
-      await pipeline(
-        Readable.fromWeb(uploaded.stream() as unknown as WebReadableStream),
-        fs.createWriteStream(inputPath)
+    const creditCost = TASK_COSTS.export;
+    const creditRes = await deductUserCredits(user.id, creditCost);
+    if (!creditRes.ok) {
+      return NextResponse.json(
+        {
+          error: `Not enough credits to export (need ${creditCost}, have ${creditRes.credits}). Upgrade your plan in Account.`,
+        },
+        { status: 402 }
       );
+    }
 
-      await fsp.writeFile(assPath, assContent, "utf8");
-      await burnSubtitlesIntoVideo(inputPath, assPath, outputPath, {
-        segments,
-        style,
+    let outputBytes: Buffer;
+    try {
+      outputBytes = await withTempDir(async (tempDir) => {
+        const inputPath = path.join(tempDir, `input${ext}`);
+        const assPath = path.join(tempDir, "captions.ass");
+        const outputPath = path.join(tempDir, "output.mp4");
+
+        await pipeline(
+          Readable.fromWeb(uploaded.stream() as unknown as WebReadableStream),
+          fs.createWriteStream(inputPath)
+        );
+
+        await fsp.writeFile(assPath, assContent, "utf8");
+        await burnSubtitlesIntoVideo(inputPath, assPath, outputPath, {
+          segments,
+          style,
+        });
+
+        return fsp.readFile(outputPath);
       });
+    } catch (innerErr) {
+      await refundUserCredits(user.id, creditCost).catch(() => {});
+      await recordUserTask({
+        userId: user.id,
+        type: "export",
+        title: `Export MP4: ${uploaded.name}`,
+        videoName: uploaded.name,
+        segmentsCount: segments.length,
+        creditsUsed: 0,
+        status: "failed",
+      }).catch(() => {});
+      throw innerErr;
+    }
 
-      return fsp.readFile(outputPath);
-    });
+    await recordUserTask({
+      userId: user.id,
+      type: "export",
+      title: `Exported MP4: ${uploaded.name}`,
+      videoName: uploaded.name,
+      segmentsCount: segments.length,
+      creditsUsed: creditCost,
+      status: "completed",
+    }).catch(() => {});
 
-    return new NextResponse(outputBytes, {
+    return new NextResponse(new Uint8Array(outputBytes), {
       status: 200,
       headers: {
         "Content-Type": "video/mp4",
         "Content-Disposition": 'attachment; filename="captioned-video.mp4"',
+        "X-Credits-Remaining": String(creditRes.credits),
         "Cache-Control": "no-store",
       },
     });

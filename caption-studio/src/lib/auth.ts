@@ -12,6 +12,11 @@ export type SessionUser = {
   id: string;
   name: string;
   email: string;
+  avatarUrl?: string;
+  authProvider: "password" | "google" | "both";
+  plan: "free" | "pro" | "studio";
+  credits: number;
+  createdAt: string;
 };
 
 type SessionPayload = {
@@ -121,5 +126,10 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     id: user.id,
     name: user.name,
     email: user.email,
+    avatarUrl: user.avatarUrl,
+    authProvider: user.authProvider ?? "password",
+    plan: user.plan ?? "free",
+    credits: typeof user.credits === "number" ? user.credits : 10,
+    createdAt: user.created_at,
   };
 }

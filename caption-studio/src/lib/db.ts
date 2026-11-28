@@ -2,11 +2,18 @@ import "server-only";
 import crypto from "node:crypto";
 import { MongoServerError } from "mongodb";
 import {
+  getOrdersCollection,
   getProjectsCollection,
+  getTasksCollection,
   getUsersCollection,
   type AuthProvider,
+  type MongoOrderDoc,
+  type MongoTaskDoc,
+  type TaskStatus,
+  type TaskType,
   type UserPlan,
 } from "@/lib/mongodb";
+import { PLANS } from "@/lib/plans";
 import type { CaptionSegment, CaptionStyle } from "@/types/captions";
 
 export type DbUser = {
@@ -227,4 +234,204 @@ export async function deleteProject(
   const projects = await getProjectsCollection();
   const result = await projects.deleteOne({ id, userId });
   return result.deletedCount > 0;
+}
+
+export async function updateUserName(
+  userId: string,
+  name: string
+): Promise<Omit<DbUser, "password_hash"> | null> {
+  const users = await getUsersCollection();
+  const updated = await users.findOneAndUpdate(
+    { id: userId },
+    { $set: { name: name.trim() } },
+    { returnDocument: "after", projection: { _id: 0, password_hash: 0 } }
+  );
+  return updated ?? null;
+}
+
+/**
+ * Atomically deducts credits if the user has at least `cost` credits remaining.
+ * Backfills starter credits once for legacy accounts created before credits existed.
+ */
+export async function deductUserCredits(
+  userId: string,
+  cost: number
+): Promise<{ ok: true; credits: number } | { ok: false; credits: number }> {
+  const users = await getUsersCollection();
+  await users.updateOne(
+    { id: userId, credits: { $exists: false } },
+    { $set: { credits: 10, plan: "free" } }
+  );
+
+  const updated = await users.findOneAndUpdate(
+    { id: userId, credits: { $gte: cost } },
+    { $inc: { credits: -cost } },
+    { returnDocument: "after", projection: { _id: 0, credits: 1 } }
+  );
+
+  if (updated) {
+    return { ok: true, credits: updated.credits ?? 0 };
+  }
+
+  const current = await users.findOne(
+    { id: userId },
+    { projection: { _id: 0, credits: 1 } }
+  );
+  return { ok: false, credits: current?.credits ?? 0 };
+}
+
+export async function refundUserCredits(
+  userId: string,
+  cost: number
+): Promise<void> {
+  if (cost <= 0) return;
+  const users = await getUsersCollection();
+  await users.updateOne({ id: userId }, { $inc: { credits: cost } });
+}
+
+export async function recordUserTask(input: {
+  userId: string;
+  type: TaskType;
+  title: string;
+  videoName?: string;
+  durationSeconds?: number;
+  segmentsCount?: number;
+  creditsUsed: number;
+  status: TaskStatus;
+}): Promise<MongoTaskDoc> {
+  const tasks = await getTasksCollection();
+  const doc: MongoTaskDoc = {
+    id: crypto.randomUUID(),
+    userId: input.userId,
+    type: input.type,
+    title: input.title,
+    ...(input.videoName ? { videoName: input.videoName } : {}),
+    ...(typeof input.durationSeconds === "number"
+      ? { durationSeconds: input.durationSeconds }
+      : {}),
+    ...(typeof input.segmentsCount === "number"
+      ? { segmentsCount: input.segmentsCount }
+      : {}),
+    creditsUsed: input.creditsUsed,
+    status: input.status,
+    createdAt: new Date().toISOString(),
+  };
+  await tasks.insertOne(doc);
+  return doc;
+}
+
+export async function listUserTasks(
+  userId: string,
+  limit = 40
+): Promise<MongoTaskDoc[]> {
+  const tasks = await getTasksCollection();
+  return tasks
+    .find({ userId }, { projection: { _id: 0 } })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .toArray();
+}
+
+export async function listUserOrders(
+  userId: string,
+  limit = 20
+): Promise<MongoOrderDoc[]> {
+  const orders = await getOrdersCollection();
+  return orders
+    .find({ userId }, { projection: { _id: 0 } })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .toArray();
+}
+
+/**
+ * Grants a plan upgrade and credits idempotently using `(userId, idempotencyKey)` uniqueness.
+ */
+export async function purchasePlanWithIdempotency(input: {
+  userId: string;
+  planId: "pro" | "studio";
+  idempotencyKey: string;
+}): Promise<{
+  order: MongoOrderDoc;
+  plan: UserPlan;
+  credits: number;
+  replayed: boolean;
+}> {
+  const plan = PLANS[input.planId];
+  const orders = await getOrdersCollection();
+  const users = await getUsersCollection();
+
+  const existing = await orders.findOne(
+    { userId: input.userId, idempotencyKey: input.idempotencyKey },
+    { projection: { _id: 0 } }
+  );
+
+  if (existing) {
+    const userDoc = await users.findOne(
+      { id: input.userId },
+      { projection: { _id: 0, plan: 1, credits: 1 } }
+    );
+    return {
+      order: existing,
+      plan: userDoc?.plan ?? input.planId,
+      credits: userDoc?.credits ?? existing.creditsAdded,
+      replayed: true,
+    };
+  }
+
+  const orderDoc: MongoOrderDoc = {
+    id: crypto.randomUUID(),
+    userId: input.userId,
+    planId: plan.id,
+    amountCents: plan.priceCents,
+    creditsAdded: plan.creditsAdded,
+    idempotencyKey: input.idempotencyKey,
+    status: "completed",
+    createdAt: new Date().toISOString(),
+  };
+
+  try {
+    await orders.insertOne(orderDoc);
+  } catch (error) {
+    if (error instanceof MongoServerError && error.code === 11000) {
+      const replay = await orders.findOne(
+        { userId: input.userId, idempotencyKey: input.idempotencyKey },
+        { projection: { _id: 0 } }
+      );
+      const userDoc = await users.findOne(
+        { id: input.userId },
+        { projection: { _id: 0, plan: 1, credits: 1 } }
+      );
+      if (replay) {
+        return {
+          order: replay,
+          plan: userDoc?.plan ?? input.planId,
+          credits: userDoc?.credits ?? replay.creditsAdded,
+          replayed: true,
+        };
+      }
+    }
+    throw error;
+  }
+
+  await users.updateOne(
+    { id: input.userId, credits: { $exists: false } },
+    { $set: { credits: 10 } }
+  );
+
+  const updatedUser = await users.findOneAndUpdate(
+    { id: input.userId },
+    {
+      $set: { plan: plan.id },
+      $inc: { credits: plan.creditsAdded },
+    },
+    { returnDocument: "after", projection: { _id: 0, plan: 1, credits: 1 } }
+  );
+
+  return {
+    order: orderDoc,
+    plan: updatedUser?.plan ?? plan.id,
+    credits: updatedUser?.credits ?? plan.creditsAdded,
+    replayed: false,
+  };
 }

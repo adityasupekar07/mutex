@@ -84,3 +84,16 @@ export const instagramPublishSchema = z
     caption: z.string().max(2200).optional(),
   })
   .strict();
+
+export const updateAccountSchema = z
+  .object({
+    name: z.string().trim().min(1, "Name is required.").max(100),
+  })
+  .strict();
+
+export const purchasePlanSchema = z
+  .object({
+    planId: z.enum(["pro", "studio"]),
+    idempotencyKey: z.string().trim().min(8).max(128),
+  })
+  .strict();
