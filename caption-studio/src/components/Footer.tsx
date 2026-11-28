@@ -48,7 +48,7 @@ export default function Footer() {
               <img
                 src="/brand/logo-wordmark-light.png"
                 alt="Caption Studio"
-                className="h-12 w-auto object-contain"
+                className="h-16 w-auto object-contain"
               />
             </Link>
           </div>

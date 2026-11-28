@@ -86,7 +86,7 @@ export default function Navbar() {
             <img
               src="/brand/logo-wordmark.png"
               alt="Caption Studio"
-              className="h-11 w-auto object-contain"
+              className="h-14 w-auto object-contain"
             />
           </Link>
 
@@ -114,7 +114,7 @@ export default function Navbar() {
           </Suspense>
         </nav>
       </header>
-      <div aria-hidden="true" className="h-[77px]" />
+      <div aria-hidden="true" className="h-[88px]" />
     </>
   );
 }
