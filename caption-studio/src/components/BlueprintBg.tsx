@@ -1,8 +1,14 @@
-export default function BlueprintBg() {
+type BlueprintBgProps = {
+  positioning?: "fixed" | "absolute";
+};
+
+export default function BlueprintBg({
+  positioning = "fixed",
+}: BlueprintBgProps) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 select-none overflow-hidden opacity-45"
+      className={`pointer-events-none ${positioning} inset-0 z-0 select-none overflow-hidden opacity-45`}
     >
       <svg
         viewBox="0 0 1440 900"

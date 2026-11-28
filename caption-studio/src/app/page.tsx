@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
+import BlueprintBg from "@/components/BlueprintBg";
 import ShowcaseCollage from "@/components/ShowcaseCollage";
 import ShareShowcase from "@/components/ShareShowcase";
 import PipelineDiagram from "@/components/PipelineDiagram";
@@ -17,7 +18,8 @@ export default function HomePage() {
 
       {/* Interactive Light Studio Canvas Hero */}
       <section className="studio-grid relative overflow-hidden border-b border-neutral-200 px-6 pb-24 pt-16 md:px-12 md:pb-32 md:pt-24">
-        <div className="mx-auto max-w-6xl">
+        <BlueprintBg positioning="absolute" />
+        <div className="relative z-10 mx-auto max-w-6xl">
           {/* Top floating pills row */}
           <div className="mb-10 flex flex-wrap items-center justify-center gap-4">
             <div className="inline-flex items-center gap-3 rounded-full border border-neutral-200 bg-white px-4 py-2 shadow-[0_6px_24px_rgba(0,0,0,0.05)]">
