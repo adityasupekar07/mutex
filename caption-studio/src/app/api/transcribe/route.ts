@@ -23,7 +23,7 @@ import {
   NoAudioStreamError,
   withTempDir,
 } from "@/lib/ffmpeg";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkDistributedRateLimit } from "@/lib/rate-limit";
 import { verifyVideoUpload } from "@/lib/security/file-signature";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
 import type { CaptionSegment, TranscriptionResponse } from "@/types/captions";
@@ -128,6 +128,8 @@ async function transcribeWithOpenRouter(
   };
 }
 
+export const maxDuration = 300;
+
 export async function POST(req: Request) {
   try {
     const originErr = verifyTrustedOrigin(req);
@@ -141,7 +143,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const rl = checkRateLimit(`transcribe:${user.id}`, 10, 10 * 60 * 1000);
+    const rl = await checkDistributedRateLimit(
+      `transcribe:${user.id}`,
+      10,
+      10 * 60 * 1000
+    );
     if (!rl.allowed) {
       return NextResponse.json(
         { error: "Transcription rate limit reached. Please wait a few minutes." },

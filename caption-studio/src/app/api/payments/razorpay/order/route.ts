@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { toErrorResponse } from "@/lib/errors/http";
 import { runWithRequestContext } from "@/lib/logger";
 import { PLANS } from "@/lib/plans";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkDistributedRateLimit } from "@/lib/rate-limit";
 import { createRazorpayOrder, getRazorpayConfig } from "@/lib/razorpay";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
 import { razorpayOrderSchema } from "@/lib/validation/schemas";
@@ -19,7 +19,11 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
 
-      const rl = checkRateLimit(`rzp-order:${user.id}`, 15, 10 * 60 * 1000);
+      const rl = await checkDistributedRateLimit(
+        `rzp-order:${user.id}`,
+        15,
+        10 * 60 * 1000
+      );
       if (!rl.allowed) {
         return NextResponse.json(
           { error: "Too many checkout attempts. Please wait a moment." },

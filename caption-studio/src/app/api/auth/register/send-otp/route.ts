@@ -12,7 +12,7 @@ import {
   OTP_MAX_ATTEMPTS,
   OTP_TTL_MS,
 } from "@/lib/otp";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
 import { registerSchema } from "@/lib/validation/schemas";
 
@@ -23,7 +23,11 @@ export async function POST(req: Request) {
       if (originErr) return originErr;
 
       const ip = getClientIp(req);
-      const ipRl = checkRateLimit(`register-otp-ip:${ip}`, 10, 15 * 60 * 1000);
+      const ipRl = await checkDistributedRateLimit(
+        `register-otp-ip:${ip}`,
+        10,
+        15 * 60 * 1000
+      );
       if (!ipRl.allowed) {
         return NextResponse.json(
           { error: "Too many verification requests. Please try again later." },
@@ -46,7 +50,7 @@ export async function POST(req: Request) {
       const email = parsed.data.email.toLowerCase();
       const password = parsed.data.password;
 
-      const emailRl = checkRateLimit(
+      const emailRl = await checkDistributedRateLimit(
         `register-otp-email:${email}`,
         5,
         15 * 60 * 1000

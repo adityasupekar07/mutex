@@ -16,7 +16,7 @@ import { toErrorResponse } from "@/lib/errors/http";
 import { burnSubtitlesIntoVideo, withTempDir } from "@/lib/ffmpeg";
 import { runWithRequestContext } from "@/lib/logger";
 import { TASK_COSTS } from "@/lib/plans";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkDistributedRateLimit } from "@/lib/rate-limit";
 import { verifyVideoUpload } from "@/lib/security/file-signature";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
 import {
@@ -28,6 +28,8 @@ import {
   type CaptionSegment,
   type CaptionStyle,
 } from "@/types/captions";
+
+export const maxDuration = 300;
 
 export async function POST(req: Request) {
   return runWithRequestContext(req, async () => {
@@ -43,7 +45,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const rl = checkRateLimit(`export:${user.id}`, 10, 10 * 60 * 1000);
+    const rl = await checkDistributedRateLimit(
+      `export:${user.id}`,
+      10,
+      10 * 60 * 1000
+    );
     if (!rl.allowed) {
       return NextResponse.json(
         { error: "Export rate limit reached. Please wait a few minutes." },

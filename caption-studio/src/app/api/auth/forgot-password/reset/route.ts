@@ -6,7 +6,7 @@ import { toErrorResponse } from "@/lib/errors/http";
 import { runWithRequestContext } from "@/lib/logger";
 import { getPasswordResetOtpsCollection } from "@/lib/mongodb";
 import { verifyEmailOtpHash } from "@/lib/otp";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
 import { resetPasswordSchema } from "@/lib/validation/schemas";
 
@@ -17,7 +17,11 @@ export async function POST(req: Request) {
       if (originErr) return originErr;
 
       const ip = getClientIp(req);
-      const ipRl = checkRateLimit(`forgot-reset-ip:${ip}`, 15, 15 * 60 * 1000);
+      const ipRl = await checkDistributedRateLimit(
+        `forgot-reset-ip:${ip}`,
+        15,
+        15 * 60 * 1000
+      );
       if (!ipRl.allowed) {
         return NextResponse.json(
           { error: "Too many reset attempts. Please try again later." },

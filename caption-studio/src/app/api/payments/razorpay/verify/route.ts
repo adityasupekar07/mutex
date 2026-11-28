@@ -3,7 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { purchasePlanWithIdempotency } from "@/lib/db";
 import { toErrorResponse } from "@/lib/errors/http";
 import { runWithRequestContext } from "@/lib/logger";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkDistributedRateLimit } from "@/lib/rate-limit";
 import {
   fetchRazorpayOrder,
   fetchRazorpayPayment,
@@ -25,7 +25,11 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
 
-      const rl = checkRateLimit(`rzp-verify:${user.id}`, 20, 10 * 60 * 1000);
+      const rl = await checkDistributedRateLimit(
+        `rzp-verify:${user.id}`,
+        20,
+        10 * 60 * 1000
+      );
       if (!rl.allowed) {
         return NextResponse.json(
           { error: "Too many payment verification attempts. Please wait." },

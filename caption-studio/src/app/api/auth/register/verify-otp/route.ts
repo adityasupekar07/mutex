@@ -7,7 +7,7 @@ import { toErrorResponse } from "@/lib/errors/http";
 import { runWithRequestContext } from "@/lib/logger";
 import { getEmailOtpsCollection } from "@/lib/mongodb";
 import { verifyEmailOtpHash } from "@/lib/otp";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTrustedOrigin } from "@/lib/security/origin";
 import { verifyOtpRegisterSchema } from "@/lib/validation/schemas";
 
@@ -18,7 +18,7 @@ export async function POST(req: Request) {
       if (originErr) return originErr;
 
       const ip = getClientIp(req);
-      const ipRl = checkRateLimit(
+      const ipRl = await checkDistributedRateLimit(
         `register-verify-ip:${ip}`,
         15,
         15 * 60 * 1000
