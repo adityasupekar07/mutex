@@ -275,6 +275,55 @@ export default function CaptionStyleControls({
         />
       </div>
 
+      {/* Horizontal Placement + Fine Horizontal Offset */}
+      <div>
+        <label className="mb-2 block font-mono text-[10px] font-semibold tracking-widest text-neutral-500 uppercase">
+          Horizontal Placement &amp; Offset ({style.horizontalOffset ?? 50}%)
+        </label>
+        <div className="grid grid-cols-3 gap-2">
+          {(
+            [
+              { label: "left", value: 20 },
+              { label: "center", value: 50 },
+              { label: "right", value: 80 },
+            ] as const
+          ).map((preset) => {
+            const currentH = style.horizontalOffset ?? 50;
+            const isActive =
+              preset.label === "left"
+                ? currentH < 35
+                : preset.label === "right"
+                  ? currentH > 65
+                  : currentH >= 35 && currentH <= 65;
+
+            return (
+              <button
+                key={preset.label}
+                type="button"
+                onClick={() => update("horizontalOffset", preset.value)}
+                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition ${
+                  isActive
+                    ? "border-[#111111] bg-[#111111] text-white"
+                    : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400"
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+        <input
+          aria-label="Fine horizontal position"
+          type="range"
+          min={8}
+          max={92}
+          step={1}
+          value={style.horizontalOffset ?? 50}
+          onChange={(e) => update("horizontalOffset", Number(e.target.value))}
+          className="mt-2.5 w-full accent-[#111111]"
+        />
+      </div>
+
       {/* Colors & Opacity */}
       <div className="grid grid-cols-2 gap-3">
         <div>
