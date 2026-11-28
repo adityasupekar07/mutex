@@ -1,6 +1,6 @@
 "use client";
 
-type WorkflowCard = {
+export type WorkflowCard = {
   number: string;
   title: string;
   description: string;
@@ -8,7 +8,7 @@ type WorkflowCard = {
   badgeClass: string;
 };
 
-const workflowCards: WorkflowCard[] = [
+const defaultWorkflowCards: WorkflowCard[] = [
   {
     number: "01 · UPLOAD",
     title: "Upload video",
@@ -123,10 +123,16 @@ const workflowCards: WorkflowCard[] = [
   },
 ];
 
-function MarqueeCardList({ keyPrefix }: { keyPrefix: string }) {
+function MarqueeCardList({
+  cards,
+  keyPrefix,
+}: {
+  cards: WorkflowCard[];
+  keyPrefix: string;
+}) {
   return (
     <div className="flex shrink-0 items-stretch gap-5 pr-5">
-      {workflowCards.map((card, idx) => {
+      {cards.map((card, idx) => {
         const tornClass =
           idx % 3 === 0
             ? "torn-card-a"
@@ -165,12 +171,16 @@ function MarqueeCardList({ keyPrefix }: { keyPrefix: string }) {
   );
 }
 
-export default function HowItWorksCarousel() {
+export default function HowItWorksCarousel({
+  cards = defaultWorkflowCards,
+}: {
+  cards?: WorkflowCard[];
+}) {
   return (
     <div className="group relative left-1/2 mt-6 w-screen -translate-x-1/2 overflow-hidden py-4">
       <div className="flex w-max animate-marquee will-change-transform group-hover:[animation-play-state:paused]">
-        <MarqueeCardList keyPrefix="set-a" />
-        <MarqueeCardList keyPrefix="set-b" />
+        <MarqueeCardList cards={cards} keyPrefix="set-a" />
+        <MarqueeCardList cards={cards} keyPrefix="set-b" />
       </div>
     </div>
   );

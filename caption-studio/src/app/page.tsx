@@ -7,7 +7,97 @@ import ShareShowcase from "@/components/ShareShowcase";
 import PipelineDiagram from "@/components/PipelineDiagram";
 import MonumentalBanner from "@/components/MonumentalBanner";
 import OrbitingIcons from "@/components/OrbitingIcons";
+import HowItWorksCarousel, {
+  type WorkflowCard,
+} from "@/components/HowItWorksCarousel";
 import Footer from "@/components/Footer";
+
+const designThinkingCards: WorkflowCard[] = [
+  {
+    number: "01 · HIERARCHY",
+    title: "Contrast before ornament",
+    description: "One bold focal line beats three competing weights on a busy frame.",
+    bgClass: "bg-sky-50 border-sky-200",
+    badgeClass: "bg-sky-100 text-sky-800",
+  },
+  {
+    number: "02 · RHYTHM",
+    title: "Edit to the breath",
+    description: "Cut captions where the speaker pauses so reading feels effortless.",
+    bgClass: "bg-emerald-50 border-emerald-200",
+    badgeClass: "bg-emerald-100 text-emerald-800",
+  },
+  {
+    number: "03 · NEGATIVE SPACE",
+    title: "Frame the speaker",
+    description: "Leave breathing room around eyes and hands—let the story breathe.",
+    bgClass: "bg-violet-50 border-violet-200",
+    badgeClass: "bg-violet-100 text-violet-800",
+  },
+  {
+    number: "04 · EMPATHY",
+    title: "Design for muted feeds",
+    description: "Most viewers meet your video silently; captions carry the emotion.",
+    bgClass: "bg-amber-50 border-amber-200",
+    badgeClass: "bg-amber-100 text-amber-800",
+  },
+  {
+    number: "05 · TYPOGRAPHY",
+    title: "Voice has a typeface",
+    description: "Match font personality to your subject—editorial serif or sharp sans.",
+    bgClass: "bg-rose-50 border-rose-200",
+    badgeClass: "bg-rose-100 text-rose-800",
+  },
+  {
+    number: "06 · RETENTION",
+    title: "Micro-reveals win",
+    description: "2–3 word phrases create momentum and pull viewers to the payoff.",
+    bgClass: "bg-indigo-50 border-indigo-200",
+    badgeClass: "bg-indigo-100 text-indigo-800",
+  },
+  {
+    number: "07 · SAFE ZONES",
+    title: "Respect the edges",
+    description: "Keep text clear of Reels icons, scrub bars, and notched screens.",
+    bgClass: "bg-teal-50 border-teal-200",
+    badgeClass: "bg-teal-100 text-teal-800",
+  },
+  {
+    number: "08 · COLOR",
+    title: "Two tones beat five",
+    description: "High-contrast ink + subtle backing pill stays readable on any scene.",
+    bgClass: "bg-orange-50 border-orange-200",
+    badgeClass: "bg-orange-100 text-orange-800",
+  },
+  {
+    number: "09 · CLARITY",
+    title: "Subtract the filler",
+    description: "Every word on screen competes for attention—keep only what sparks.",
+    bgClass: "bg-cyan-50 border-cyan-200",
+    badgeClass: "bg-cyan-100 text-cyan-800",
+  },
+  {
+    number: "10 · ACCESSIBILITY",
+    title: "Legible for everyone",
+    description: "Generous size, letter spacing, and outline shadows welcome every viewer.",
+    bgClass: "bg-fuchsia-50 border-fuchsia-200",
+    badgeClass: "bg-fuchsia-100 text-fuchsia-800",
+  },
+  {
+    number: "11 · MOTION",
+    title: "Sync to the frame",
+    description: "Words landing on the exact syllable make edits feel tactile and alive.",
+    bgClass: "bg-lime-50 border-lime-200",
+    badgeClass: "bg-lime-100 text-lime-800",
+  },
+  {
+    number: "12 · CRAFT",
+    title: "Systems scale taste",
+    description: "Save your signature typography once and ship every reel in minutes.",
+    bgClass: "bg-stone-50 border-stone-200",
+    badgeClass: "bg-stone-200 text-stone-800",
+  },
+];
 
 export default function HomePage() {
   return (
@@ -124,59 +214,9 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Floating Studio Preview Cards */}
-          <div className="mt-16 grid gap-5 md:grid-cols-3">
-            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.05)]">
-              <div className="flex items-center justify-between text-xs text-neutral-500">
-                <span className="font-mono uppercase">01 · Audio &amp; Sync</span>
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">
-                  Whisper-1
-                </span>
-              </div>
-              <p className="mt-3 text-sm font-semibold text-[#111111]">
-                &ldquo;Sync every word to the exact video frame.&rdquo;
-              </p>
-              <p className="mt-1 font-mono text-xs text-neutral-400">
-                00:01.20 → 00:04.85
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.05)]">
-              <div className="flex items-center justify-between text-xs text-neutral-500">
-                <span className="font-mono uppercase">02 · Typography</span>
-                <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700">
-                  Live Preview
-                </span>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                <span className="rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-1 font-medium text-neutral-800">
-                  Geist Sans · 28px
-                </span>
-                <span className="rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-1 font-medium text-neutral-800">
-                  Bottom 12%
-                </span>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.05)]">
-              <div className="flex items-center justify-between text-xs text-neutral-500">
-                <span className="font-mono uppercase">03 · Export &amp; Share</span>
-                <span className="rounded-full bg-rose-50 px-2 py-0.5 font-medium text-rose-700">
-                  YT + IG
-                </span>
-              </div>
-              <div className="mt-3 flex items-center gap-2 text-xs font-medium">
-                <span className="rounded-full bg-[#111111] px-3 py-1 text-white">
-                  MP4 Burn-in
-                </span>
-                <span className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-neutral-700">
-                  .SRT
-                </span>
-                <span className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-neutral-700">
-                  Reels
-                </span>
-              </div>
-            </div>
+          {/* Design Thinking & Creative Ideas Marquee */}
+          <div className="mt-12">
+            <HowItWorksCarousel cards={designThinkingCards} />
           </div>
         </div>
       </section>
