@@ -455,9 +455,9 @@ export default function VideoUploader() {
           </div>
         </div>
       ) : (
-        <div className="relative left-1/2 w-[calc(100vw-2rem)] max-w-[1440px] -translate-x-1/2 overflow-hidden rounded-3xl border border-white/65 bg-white/20 shadow-[0_24px_80px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-[3px] sm:w-[calc(100vw-4rem)]">
+        <div className="relative left-1/2 w-[calc(100vw-2rem)] max-w-[1440px] -translate-x-1/2 overflow-hidden rounded-3xl border border-neutral-300/70 bg-transparent sm:w-[calc(100vw-4rem)]">
           {/* Top NLE Editor Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/60 bg-white/35 px-4 py-3 backdrop-blur-sm sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-300/60 bg-transparent px-4 py-3 sm:px-6">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
@@ -630,15 +630,15 @@ export default function VideoUploader() {
             </div>
 
             {/* Right Pane: Tabbed Pro Inspector */}
-            <div className="flex flex-col bg-white/20 backdrop-blur-[2px]">
-              <div className="grid grid-cols-2 border-b border-neutral-200/60">
+            <div className="flex flex-col bg-transparent">
+              <div className="grid grid-cols-2 border-b border-neutral-300/60">
                 <button
                   type="button"
                   onClick={() => setInspectorTab("cues")}
                   className={`py-3 font-mono text-xs font-semibold tracking-wider uppercase transition ${
                     inspectorTab === "cues"
-                      ? "border-b-2 border-neutral-800 bg-white/45 text-[#111111]"
-                      : "bg-transparent text-neutral-600 hover:bg-white/25 hover:text-[#111111]"
+                      ? "border-b-2 border-neutral-800 bg-transparent text-[#111111]"
+                      : "bg-transparent text-neutral-600 hover:text-[#111111]"
                   }`}
                 >
                   Cues ({segments.length})
@@ -648,8 +648,8 @@ export default function VideoUploader() {
                   onClick={() => setInspectorTab("style")}
                   className={`py-3 font-mono text-xs font-semibold tracking-wider uppercase transition ${
                     inspectorTab === "style"
-                      ? "border-b-2 border-neutral-800 bg-white/45 text-[#111111]"
-                      : "bg-transparent text-neutral-600 hover:bg-white/25 hover:text-[#111111]"
+                      ? "border-b-2 border-neutral-800 bg-transparent text-[#111111]"
+                      : "bg-transparent text-neutral-600 hover:text-[#111111]"
                   }`}
                 >
                   Style &amp; Fonts
@@ -660,7 +660,7 @@ export default function VideoUploader() {
                 {inspectorTab === "cues" ? (
                   <div className="space-y-4">
                     {transcriptText && (
-                      <div className="rounded-xl border border-white/60 bg-white/40 p-3 backdrop-blur-xs">
+                      <div className="rounded-xl border border-neutral-300/70 bg-transparent p-3">
                         <p className="font-mono text-[10px] font-semibold tracking-wider text-neutral-500 uppercase">
                           Transcript
                         </p>
