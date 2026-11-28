@@ -60,7 +60,7 @@ export default function DashboardPage() {
 
       <section className="relative z-10 mx-auto max-w-6xl px-6 pb-12 pt-28 md:px-12">
         <div className="flex items-center gap-3">
-          <BackButton fallbackHref="/" />
+          <BackButton href="/" />
           <div className="inline-block rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-semibold text-neutral-600 shadow-2xs">
             Your Studio Workspace
           </div>
