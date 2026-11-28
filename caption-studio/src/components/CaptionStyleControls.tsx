@@ -118,7 +118,7 @@ export default function CaptionStyleControls({
               onClick={() => update("fontFamily", opt.value)}
               className={`rounded-lg border px-2.5 py-2 text-xs transition ${opt.previewClass} ${
                 style.fontFamily === opt.value
-                  ? "border-[#111111] bg-[#111111] text-white"
+                  ? "border-neutral-800 bg-neutral-800 text-white"
                   : "border-neutral-200 bg-neutral-50 text-neutral-800 hover:border-neutral-400"
               }`}
             >
@@ -141,7 +141,7 @@ export default function CaptionStyleControls({
               onClick={() => update("fontWeight", w)}
               className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold capitalize transition ${
                 style.fontWeight === w
-                  ? "border-[#111111] bg-[#111111] text-white"
+                  ? "border-neutral-800 bg-neutral-800 text-white"
                   : "border-neutral-200 bg-neutral-50 text-neutral-700"
               }`}
             >
@@ -153,7 +153,7 @@ export default function CaptionStyleControls({
             onClick={() => update("italic", !style.italic)}
             className={`rounded-lg border px-3 py-1.5 text-xs italic transition ${
               style.italic
-                ? "border-[#111111] bg-[#111111] text-white"
+                ? "border-neutral-800 bg-neutral-800 text-white"
                 : "border-neutral-200 bg-neutral-50 text-neutral-700"
             }`}
           >
@@ -164,7 +164,7 @@ export default function CaptionStyleControls({
             onClick={() => update("uppercase", !style.uppercase)}
             className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs font-semibold transition ${
               style.uppercase
-                ? "border-[#111111] bg-[#111111] text-white"
+                ? "border-neutral-800 bg-neutral-800 text-white"
                 : "border-neutral-200 bg-neutral-50 text-neutral-700"
             }`}
           >
@@ -177,7 +177,7 @@ export default function CaptionStyleControls({
               onClick={() => update("textAlign", align)}
               className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs uppercase transition ${
                 style.textAlign === align
-                  ? "border-[#111111] bg-[#111111] text-white"
+                  ? "border-neutral-800 bg-neutral-800 text-white"
                   : "border-neutral-200 bg-neutral-50 text-neutral-700"
               }`}
             >
@@ -209,7 +209,7 @@ export default function CaptionStyleControls({
             step={1}
             value={style.fontSize}
             onChange={(e) => update("fontSize", Number(e.target.value))}
-            className="w-full accent-[#111111]"
+            className="w-full accent-neutral-800"
           />
         </div>
 
@@ -233,7 +233,7 @@ export default function CaptionStyleControls({
             step={0.5}
             value={style.letterSpacing}
             onChange={(e) => update("letterSpacing", Number(e.target.value))}
-            className="w-full accent-[#111111]"
+            className="w-full accent-neutral-800"
           />
         </div>
       </div>
@@ -251,7 +251,7 @@ export default function CaptionStyleControls({
               onClick={() => handlePositionChange(pos)}
               className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition ${
                 style.position === pos
-                  ? "border-[#111111] bg-[#111111] text-white"
+                  ? "border-neutral-800 bg-neutral-800 text-white"
                   : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400"
               }`}
             >
@@ -271,7 +271,7 @@ export default function CaptionStyleControls({
             const pos = val < 35 ? "top" : val > 65 ? "bottom" : "center";
             onChange({ ...style, verticalOffset: val, position: pos });
           }}
-          className="mt-2.5 w-full accent-[#111111]"
+          className="mt-2.5 w-full accent-neutral-800"
         />
       </div>
 
@@ -303,7 +303,7 @@ export default function CaptionStyleControls({
                 onClick={() => update("horizontalOffset", preset.value)}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition ${
                   isActive
-                    ? "border-[#111111] bg-[#111111] text-white"
+                    ? "border-neutral-800 bg-neutral-800 text-white"
                     : "border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-400"
                 }`}
               >
@@ -320,7 +320,7 @@ export default function CaptionStyleControls({
           step={1}
           value={style.horizontalOffset ?? 50}
           onChange={(e) => update("horizontalOffset", Number(e.target.value))}
-          className="mt-2.5 w-full accent-[#111111]"
+          className="mt-2.5 w-full accent-neutral-800"
         />
       </div>
 
@@ -389,7 +389,7 @@ export default function CaptionStyleControls({
           step={0.05}
           value={style.backgroundOpacity}
           onChange={(e) => update("backgroundOpacity", Number(e.target.value))}
-          className="w-full accent-[#111111]"
+          className="w-full accent-neutral-800"
         />
       </div>
 
@@ -410,7 +410,7 @@ export default function CaptionStyleControls({
           onClick={() => update("outline", !style.outline)}
           className={`inline-flex h-5 w-10 items-center rounded-full p-0.5 transition ${
             style.outline
-              ? "justify-end bg-[#111111]"
+              ? "justify-end bg-neutral-800"
               : "justify-start bg-neutral-300"
           }`}
         >

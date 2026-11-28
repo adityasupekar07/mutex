@@ -445,7 +445,7 @@ export default function VideoUploader() {
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="mt-6 rounded-full bg-[#111111] px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-neutral-800"
+            className="mt-6 rounded-full bg-neutral-800 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-neutral-700"
           >
             Choose video
           </button>
@@ -473,7 +473,7 @@ export default function VideoUploader() {
                 type="button"
                 onClick={handleGenerateCaptions}
                 disabled={isTranscribing}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#111111] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-full bg-neutral-800 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-700 disabled:opacity-60"
               >
                 {isTranscribing && (
                   <span
@@ -510,7 +510,7 @@ export default function VideoUploader() {
                 type="button"
                 onClick={handleExportMp4}
                 disabled={segments.length === 0 || isExporting}
-                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-900 bg-neutral-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-700 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800 bg-neutral-800 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-700 disabled:opacity-40"
               >
                 {isExporting ? "Rendering..." : "Export MP4"}
               </button>
