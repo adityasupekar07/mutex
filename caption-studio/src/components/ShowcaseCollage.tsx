@@ -233,12 +233,6 @@ export default function ShowcaseCollage() {
             const ty = frame.spreadY * spreadFactor;
             const rot = frame.spreadRotate * spreadFactor;
             const scale = 0.94 + progress * 0.06;
-            const tornClass =
-              index % 3 === 0
-                ? "torn-card-a"
-                : index % 3 === 1
-                  ? "torn-card-b"
-                  : "torn-card-c";
 
             return (
               <div
@@ -246,27 +240,21 @@ export default function ShowcaseCollage() {
                 style={{
                   transform: `translate3d(${tx}px, ${ty}px, 0) rotate(${rot}deg) scale(${scale})`,
                 }}
-                className={`absolute transition-[transform,filter,z-index] duration-500 ease-out will-change-transform hover:z-40 ${frame.className.replace("overflow-hidden", "").replace(/rounded-\S+/g, "").replace(/border[^\s]*/g, "").replace(/ring[^\s]*/g, "").replace(/bg-white/g, "").replace(/p-\d+(\.\d+)?/g, "")}`}
+                className={`absolute overflow-hidden transition-[transform,box-shadow,z-index] duration-500 ease-out will-change-transform hover:z-40 ${frame.className}`}
               >
-                <div className={`${tornClass} relative bg-white p-1.5`}>
-                  <Image
-                    src={frame.src}
-                    alt={frame.alt}
-                    width={600}
-                    height={800}
-                    className="aspect-[3/4] w-full object-cover"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="paper-crease pointer-events-none absolute inset-0"
-                  />
-                </div>
+                <Image
+                  src={frame.src}
+                  alt={frame.alt}
+                  width={600}
+                  height={800}
+                  className="aspect-[3/4] w-full rounded-[inherit] object-cover"
+                />
               </div>
             );
           })}
         </div>
 
-        {/* Mobile staggered collage with STUDIO© watermark, torn edges & scroll motion */}
+        {/* Mobile staggered collage with STUDIO© watermark & scroll motion */}
         <div className="relative mx-auto py-8 md:hidden">
           <p
             aria-hidden="true"
@@ -281,69 +269,57 @@ export default function ShowcaseCollage() {
               style={{
                 transform: `translate3d(${-24 * spreadFactor}px, ${-18 * spreadFactor}px, 0) rotate(${-3 - 4 * spreadFactor}deg)`,
               }}
-              className="drop-shadow-lg transition-transform duration-500 ease-out"
+              className="overflow-hidden rounded-xl border border-neutral-200 bg-white p-1 shadow-lg transition-transform duration-500 ease-out"
             >
-              <div className="torn-card-a relative bg-white p-1">
-                <Image
-                  src="/showcase/frame-1.jpg"
-                  alt="Creator filming in minimalist studio"
-                  width={600}
-                  height={800}
-                  className="aspect-[3/4] w-full object-cover"
-                />
-                <div aria-hidden="true" className="paper-crease pointer-events-none absolute inset-0" />
-              </div>
+              <Image
+                src="/showcase/frame-1.jpg"
+                alt="Creator filming in minimalist studio"
+                width={600}
+                height={800}
+                className="aspect-[3/4] w-full rounded-lg object-cover"
+              />
             </div>
             <div
               style={{
                 transform: `translate3d(${24 * spreadFactor}px, ${-10 * spreadFactor}px, 0) rotate(${2 + 4 * spreadFactor}deg)`,
               }}
-              className="mt-6 drop-shadow-lg transition-transform duration-500 ease-out"
+              className="mt-6 overflow-hidden rounded-xl ring-1 ring-black/10 shadow-lg transition-transform duration-500 ease-out"
             >
-              <div className="torn-card-b relative bg-white p-1">
-                <Image
-                  src="/showcase/frame-2.jpg"
-                  alt="Podcaster in clean studio with microphone"
-                  width={600}
-                  height={800}
-                  className="aspect-[3/4] w-full object-cover"
-                />
-                <div aria-hidden="true" className="paper-crease pointer-events-none absolute inset-0" />
-              </div>
+              <Image
+                src="/showcase/frame-2.jpg"
+                alt="Podcaster in clean studio with microphone"
+                width={600}
+                height={800}
+                className="aspect-[3/4] w-full object-cover"
+              />
             </div>
             <div
               style={{
                 transform: `translate3d(${-20 * spreadFactor}px, ${18 * spreadFactor}px, 0) rotate(${2 + 3 * spreadFactor}deg)`,
               }}
-              className="-mt-2 drop-shadow-lg transition-transform duration-500 ease-out"
+              className="-mt-2 overflow-hidden rounded-xl ring-1 ring-black/10 shadow-lg transition-transform duration-500 ease-out"
             >
-              <div className="torn-card-c relative bg-white p-1">
-                <Image
-                  src="/showcase/frame-3.jpg"
-                  alt="Editorial lifestyle reel shoot"
-                  width={600}
-                  height={800}
-                  className="aspect-[3/4] w-full object-cover"
-                />
-                <div aria-hidden="true" className="paper-crease pointer-events-none absolute inset-0" />
-              </div>
+              <Image
+                src="/showcase/frame-3.jpg"
+                alt="Editorial lifestyle reel shoot"
+                width={600}
+                height={800}
+                className="aspect-[3/4] w-full object-cover"
+              />
             </div>
             <div
               style={{
                 transform: `translate3d(${20 * spreadFactor}px, ${22 * spreadFactor}px, 0) rotate(${-2 - 3 * spreadFactor}deg)`,
               }}
-              className="mt-4 drop-shadow-lg transition-transform duration-500 ease-out"
+              className="mt-4 overflow-hidden rounded-xl border border-neutral-200 bg-white p-1 shadow-lg transition-transform duration-500 ease-out"
             >
-              <div className="torn-card-a relative bg-white p-1">
-                <Image
-                  src="/showcase/frame-8.jpg"
-                  alt="Creative director reviewing video frames"
-                  width={600}
-                  height={800}
-                  className="aspect-[3/4] w-full object-cover"
-                />
-                <div aria-hidden="true" className="paper-crease pointer-events-none absolute inset-0" />
-              </div>
+              <Image
+                src="/showcase/frame-8.jpg"
+                alt="Creative director reviewing video frames"
+                width={600}
+                height={800}
+                className="aspect-[3/4] w-full rounded-lg object-cover"
+              />
             </div>
           </div>
         </div>
