@@ -7,12 +7,18 @@ import {
 } from "@/lib/errors";
 import { verifyVideoUpload } from "@/lib/security/file-signature";
 import {
+  captionWordStyleSchema,
+  forgotPasswordSendOtpSchema,
   loginSchema,
   projectIdSchema,
   purchasePlanSchema,
+  razorpayOrderSchema,
+  razorpayVerifySchema,
   registerSchema,
+  resetPasswordSchema,
   saveProjectSchema,
   updateAccountSchema,
+  verifyOtpRegisterSchema,
 } from "@/lib/validation/schemas";
 
 describe("Zod validation schemas", () => {
@@ -141,5 +147,85 @@ describe("Video magic-byte signature verification", () => {
     const realWebm = new File([bytes], "clip.webm", { type: "video/webm" });
     const res = await verifyVideoUpload(realWebm);
     expect(res).toEqual({ ok: true, ext: ".webm" });
+  });
+});
+
+describe("Sanitization, OTP, Razorpay & WordStyle security validation", () => {
+  it("strips CRLF and control characters from user names", () => {
+    const res = updateAccountSchema.safeParse({
+      name: "Alice\r\nBcc: attacker@evil.com\x00",
+    });
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.name).not.toMatch(/[\r\n\x00]/);
+    }
+  });
+
+  it("enforces strict 6-digit OTPs and password rules on OTP & reset schemas", () => {
+    expect(
+      verifyOtpRegisterSchema.safeParse({
+        email: "user@example.com",
+        otp: "12345",
+      }).success
+    ).toBe(false);
+
+    expect(
+      verifyOtpRegisterSchema.safeParse({
+        email: "user@example.com",
+        otp: "123456",
+        extra: true,
+      }).success
+    ).toBe(false);
+
+    expect(
+      forgotPasswordSendOtpSchema.safeParse({
+        email: "user@example.com",
+      }).success
+    ).toBe(true);
+
+    expect(
+      resetPasswordSchema.safeParse({
+        email: "user@example.com",
+        otp: "654321",
+        newPassword: "123",
+      }).success
+    ).toBe(false);
+
+    expect(
+      resetPasswordSchema.safeParse({
+        email: "user@example.com",
+        otp: "654321",
+        newPassword: "StrongPassword123",
+      }).success
+    ).toBe(true);
+  });
+
+  it("enforces strict Razorpay order/verify payloads and word style bounds", () => {
+    expect(razorpayOrderSchema.safeParse({ planId: "free" }).success).toBe(false);
+    expect(razorpayOrderSchema.safeParse({ planId: "pro" }).success).toBe(true);
+    expect(
+      razorpayVerifySchema.safeParse({
+        planId: "studio",
+        razorpay_order_id: "order_123456",
+        razorpay_payment_id: "pay_123456",
+        razorpay_signature: "sig_1234567890abcdef",
+        amount: 1, // unexpected field must be rejected
+      }).success
+    ).toBe(false);
+
+    expect(
+      captionWordStyleSchema.safeParse({ fontSize: 5 }).success
+    ).toBe(false);
+    expect(
+      captionWordStyleSchema.safeParse({ textColor: "javascript:alert(1)" }).success
+    ).toBe(false);
+    expect(
+      captionWordStyleSchema.safeParse({
+        fontSize: 32,
+        textColor: "#FFFFFF",
+        highlightColor: "#FACC15",
+        underline: true,
+      }).success
+    ).toBe(true);
   });
 });
