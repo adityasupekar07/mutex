@@ -49,6 +49,7 @@ export default function CaptionOverlay({
 }: CaptionOverlayProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const dragOffsetRef = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [frameBox, setFrameBox] = useState<{
     left: number;
@@ -141,8 +142,10 @@ export default function CaptionOverlay({
     const rect = containerRef.current.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
 
-    const rawX = ((clientX - rect.left) / rect.width) * 100;
-    const rawY = ((clientY - rect.top) / rect.height) * 100;
+    const rawX =
+      ((clientX - dragOffsetRef.current.dx - rect.left) / rect.width) * 100;
+    const rawY =
+      ((clientY - dragOffsetRef.current.dy - rect.top) / rect.height) * 100;
 
     onPositionChange({
       horizontalOffset: Math.round(Math.max(8, Math.min(92, rawX))),
@@ -154,7 +157,7 @@ export default function CaptionOverlay({
     <div
       ref={outerRef}
       aria-live="polite"
-      className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
     >
       <div
         ref={containerRef}
@@ -172,21 +175,37 @@ export default function CaptionOverlay({
       >
       <div
         onPointerDown={(event) => {
-          if (!onPositionChange) return;
+          if (!onPositionChange || !containerRef.current) return;
+          event.preventDefault();
           event.stopPropagation();
-          event.currentTarget.setPointerCapture(event.pointerId);
+          const rect = containerRef.current.getBoundingClientRect();
+          const centerX = rect.left + (leftPercent / 100) * rect.width;
+          const centerY = rect.top + (topPercent / 100) * rect.height;
+          dragOffsetRef.current = {
+            dx: event.clientX - centerX,
+            dy: event.clientY - centerY,
+          };
+          try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            // Ignore if pointer capture is unsupported
+          }
           setIsDragging(true);
-          updateFromPointer(event.clientX, event.clientY);
         }}
         onPointerMove={(event) => {
           if (!isDragging || !onPositionChange) return;
+          event.preventDefault();
           event.stopPropagation();
           updateFromPointer(event.clientX, event.clientY);
         }}
         onPointerUp={(event) => {
           if (!isDragging) return;
           event.stopPropagation();
-          event.currentTarget.releasePointerCapture(event.pointerId);
+          try {
+            event.currentTarget.releasePointerCapture(event.pointerId);
+          } catch {
+            // Ignore if already released
+          }
           setIsDragging(false);
         }}
         onPointerCancel={() => setIsDragging(false)}
@@ -194,11 +213,12 @@ export default function CaptionOverlay({
           left: `${leftPercent}%`,
           top: `${topPercent}%`,
           transform: "translate(-50%, -50%)",
+          touchAction: "none",
         }}
         title={onPositionChange ? "Drag anywhere on video to position captions" : undefined}
-        className={`group absolute max-w-[96%] ${
+        className={`group absolute max-w-[96%] p-1.5 sm:p-0 ${
           onPositionChange
-            ? "pointer-events-auto cursor-grab select-none active:cursor-grabbing"
+            ? "pointer-events-auto touch-none cursor-grab select-none active:cursor-grabbing"
             : "pointer-events-none"
         }`}
       >
